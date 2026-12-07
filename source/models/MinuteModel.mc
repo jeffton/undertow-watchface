@@ -14,7 +14,6 @@ class MinuteModel {
   var recoveryTime as Number;
   var activeMinutes as DailyWeekly;
   var steps as DailyWeekly;
-  var battery as Number;
   var sunTimes as Array<String>;
   var altitude as String;
   var pressure as Float?;
@@ -31,7 +30,6 @@ class MinuteModel {
     self.recoveryTime = getRecoveryTime(activityMonitorInfo);
     self.activeMinutes = getActiveMinutes(activityMonitorInfo);
     self.steps = getSteps(activityMonitorInfo);
-    self.battery = getBattery();
     self.sunTimes = getNextSunTimes(tenMinuteModel, now);
     self.altitude = getAltitude(activityInfo);
     self.pressure = getPressure(activityInfo);
@@ -112,10 +110,6 @@ class MinuteModel {
 
   private function getSteps(activityMonitorInfo as ActivityMonitor.Info) as DailyWeekly {
     return new DailyWeekly(activityMonitorInfo.steps, activityMonitorInfo.steps, activityMonitorInfo.stepGoal);
-  }
-
-  private function getBattery() {
-    return System.getSystemStats().battery;
   }
 
   private function getNextSunTimes(tenMinuteModel as TenMinuteModel, now as Moment) as Array<String> {

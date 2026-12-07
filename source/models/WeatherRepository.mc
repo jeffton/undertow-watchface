@@ -43,7 +43,23 @@ class WeatherRepository {
 
   function getWeatherModel() as WeatherModel {
     var model = new WeatherModel();
-    var forecast = findNextForecast();
+    if (self.weatherData == null) {
+      return model;
+    }
+
+    var hours = self.weatherData.get("forecast");
+    if (!(hours instanceof Array)) {
+      return model;
+    }
+
+    var now = Time.now().value();
+    var firstHour = now - now % CloudForecast.SECONDS_PER_HOUR;
+    var cloudForecast = new CloudForecast(hours, firstHour);
+    if (cloudForecast.hasLayers) {
+      model.cloudForecast = cloudForecast;
+    }
+
+    var forecast = findNextForecast(hours, firstHour);
     if (forecast == null) {
       return model;
     }
@@ -87,20 +103,13 @@ class WeatherRepository {
     return model;
   }
  
-  private function findNextForecast() as Array? {
-    if (self.weatherData != null && self.weatherData.hasKey("forecast")) {
-      var hours = self.weatherData.get("forecast");
-      if (hours instanceof Array && hours.size() > 0) {
-        var now = Time.now().value();
-        now -= now % 3600;
-        for (var i = 0; i < hours.size(); i++) {
-          var entry = hours[i];
-          if (entry instanceof Array && entry.size() > FORECAST_IDX_TIME) {
-            var time = entry[FORECAST_IDX_TIME];
-            if (time instanceof Number && now <= time) {
-              return entry;
-            }
-          }
+  private function findNextForecast(hours as Array, firstHour as Number) as Array? {
+    for (var i = 0; i < hours.size(); i++) {
+      var entry = hours[i];
+      if (entry instanceof Array && entry.size() > FORECAST_IDX_TIME) {
+        var time = entry[FORECAST_IDX_TIME];
+        if (time instanceof Number && firstHour <= time) {
+          return entry;
         }
       }
     }

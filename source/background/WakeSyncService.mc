@@ -103,6 +103,7 @@ class WakeSyncService {
   function getBody(lastWorkout as Number) as Dictionary {
     return {
       "format" => "compact",
+      "cloudLayers" => 1,
       "awake" => 1,
       "lastWorkout" => 0
     };
@@ -112,6 +113,7 @@ class WakeSyncService {
   function getBody(lastWorkout as Number) as Dictionary {
     return {
       "format" => "compact",
+      "cloudLayers" => 1,
       "awake" => 1,
       "lastWorkout" => lastWorkout
     };

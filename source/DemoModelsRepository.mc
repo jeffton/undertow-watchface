@@ -47,6 +47,7 @@ class DemoModelsRepository {
         self.weatherModel.waveDirection = 60;
         self.weatherModel.uvIndex = 3;
         self.weatherModel.precipitation = 88;
+        self.weatherModel.cloudForecast = demoCloudForecast();
 
         self.sunModel = new SunModel();
         self.sunModel.minSunAzimuth = 75.0f;
@@ -65,11 +66,28 @@ class DemoModelsRepository {
         self.minuteModel.recoveryTime = 17;
         self.minuteModel.activeMinutes = new DailyWeekly(50, 150, 300);
         self.minuteModel.steps = new DailyWeekly(8000, 8000, 10000);
-        self.minuteModel.battery = 88;
         self.minuteModel.sunTimes = ["20:03", "6:02"];
         self.minuteModel.altitude = "2200m";
         self.minuteModel.pressure = 1030.0;
         self.minuteModel.seaLevelPressure = 1030.0;
+    }
+
+    private function demoCloudForecast() as CloudForecast {
+        var firstHour = Time.today().value() + self.demoHour * CloudForecast.SECONDS_PER_HOUR;
+        var covers = [
+            [80, 10, 5], [95, 10, 20], [100, 30, 50], [70, 50, 85],
+            [75, 65, 100], [50, 85, 100], [30, 100, 90], [20, 85, 70],
+            [10, 60, 45], [5, 65, 25], [0, 40, 0], [15, 20, 0]
+        ];
+        var hours = new Array<Array<Number?>>[CloudForecast.HOURS];
+        for (var i = 0; i < covers.size(); i++) {
+            var layers = covers[i];
+            var row = new Array<Number?>[CloudForecast.ROW_INDEX + 1];
+            row[0] = firstHour + i * CloudForecast.SECONDS_PER_HOUR;
+            row[CloudForecast.ROW_INDEX] = (layers[0] << 16) | (layers[1] << 8) | layers[2];
+            hours[i] = row;
+        }
+        return new CloudForecast(hours, firstHour);
     }
 
     function onWeatherUpdated(data as Dictionary) as Void {}

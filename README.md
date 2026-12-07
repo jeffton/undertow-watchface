@@ -14,7 +14,8 @@ Garmin watchface for Instinct 2 with weather, ocean data, plenty of stats and a 
 
 ### Weather
 - Weather & ocean data provided by [YR](https://www.yr.no/) via [Wake Service](https://github.com/jeffton/wake-service)
-- Ocean data falls back to altidude display when far from the ocean
+- Ocean data falls back to altitude display when far from the ocean
+- Cloud cover graph shows high, middle and low clouds from top to bottom. Each band has 12 slots for the current hour and the next 11 hours; small dots mark unavailable samples. Requires Wake's compact `cloudLayers` option.
 
 A larger version of the sun position is [available as a widget](https://github.com/jeffton/daylight-widget).
 

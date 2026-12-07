@@ -10,6 +10,7 @@ class WeatherModel {
   var waveDirection as Numeric?;
   var uvIndex as Number?;
   var precipitation as Numeric?;
+  var cloudForecast as CloudForecast?;
 
   function initialize() {}
 }

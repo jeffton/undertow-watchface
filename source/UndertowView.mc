@@ -133,7 +133,7 @@ class UndertowView extends WatchUi.WatchFace {
     }
     drawTime(dc);
     drawAlarm(dc);
-    drawBattery(dc);
+    CloudGraph.draw(dc, self.models.weatherModel.cloudForecast);
     drawRecoveryTime(dc);
     drawBarometer(dc);
 
@@ -186,7 +186,7 @@ class UndertowView extends WatchUi.WatchFace {
   function drawUvIndex(dc as Dc) as Boolean {
     var uvIndex = self.models.weatherModel.uvIndex;
     if (uvIndex != null && uvIndex > 0) {
-      var x = 58;
+      var x = 49;
       var y = 127;
 
       dc.fillRectangle(x-10, y+4, 20, 17);
@@ -305,7 +305,7 @@ class UndertowView extends WatchUi.WatchFace {
   }
 
   function drawSteps(dc as Dc) {
-    var x = 138;
+    var x = 160;
     var y = 132;
 
     var steps = self.models.minuteModel.steps;
@@ -437,7 +437,7 @@ class UndertowView extends WatchUi.WatchFace {
     value = value % max;
     var valueAsAngle = 90 - Utils.scaleValue(value, max, 360);
     if (valueAsAngle != 90) {
-      dc.setPenWidth(14);
+      dc.setPenWidth(8);
       dc.drawArc(x, y, radius, Graphics.ARC_CLOCKWISE, 90, valueAsAngle);
     }
     drawProgressComplete(dc, x, y, fullCircles);
@@ -477,17 +477,8 @@ class UndertowView extends WatchUi.WatchFace {
     }
   }
 
-  function drawBattery(dc as Dc) {
-    var x = 161;
-    var y = 122;
-
-    dc.drawBitmap(x, y, bitmaps.battery.getBitmap());
-    var height = Utils.scaleValue(self.models.minuteModel.battery, 100, 10);
-    dc.fillRectangle(x + 2, y + 4 + 10 - height, 5, height);
-  }
-
   function drawPrecipitation(dc as Dc) as Boolean {
-    var x = 74;
+    var x = 62;
     var y = 134;
 
     var precipitation = self.models.weatherModel.precipitation;
@@ -499,7 +490,7 @@ class UndertowView extends WatchUi.WatchFace {
   }
 
   function drawSunTime(dc as Dc, showBothSunTimes as Boolean) {
-    var x = 85;
+    var x = 73;
     var y = 110;
     var sunTimes = self.models.minuteModel.sunTimes;
 
@@ -527,11 +518,11 @@ class UndertowView extends WatchUi.WatchFace {
       return;
     }
     
-    var x = 23;
+    var x = 18;
     var y = 132;
-    
-    var radius = 16;
-    var sunRadius = 4;
+
+    var radius = 13;
+    var sunRadius = 3;
 
     var minAngle = sunModel.minSunAzimuth;
     var maxAngle = sunModel.maxSunAzimuth;
@@ -577,7 +568,7 @@ class UndertowView extends WatchUi.WatchFace {
   }
 
   function drawBarometer(dc as Dc) {
-    var x = 104;
+    var x = 139;
     var y = 132;
 
     /* If close to the sea (where sea temperature is available), use absolute pressure. Altitude is often
@@ -590,8 +581,8 @@ class UndertowView extends WatchUi.WatchFace {
       return;
     }
 
-    var r = 12.0;
-    var rOpposite = 6.0;
+    var r = 9.0;
+    var rOpposite = 4.5;
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     dc.fillCircle(x, y, r);
 
