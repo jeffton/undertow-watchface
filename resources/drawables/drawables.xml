@@ -7,7 +7,6 @@
     <bitmap dithering="none" id="heartStressHigh" filename="heart-stress-high.png" />
     <bitmap dithering="none" id="starTiny" filename="star-tiny.png" />
     <bitmap dithering="none" id="steps" filename="steps.png" />
-    <bitmap dithering="none" id="sunrise" filename="sunrise.png" />
     <bitmap dithering="none" id="alarm" filename="alarm.png" />
     <bitmap dithering="none" id="check" filename="check.png" />
     <bitmap dithering="none" id="waves" filename="waves3.png" />

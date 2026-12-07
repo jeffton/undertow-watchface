@@ -2,17 +2,14 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 class LazyBitmap {
-  var resourceId as ResourceId;
-  var bitmap as BitmapResource?;
+  private var currentId as ResourceId?;
+  private var bitmap as BitmapResource?;
 
-  function initialize(resourceId as ResourceId) {
-    self.resourceId = resourceId;
-  }
-
-  function getBitmap() as BitmapResource {
-    if (self.bitmap == null) {
-      self.bitmap = WatchUi.loadResource(resourceId);
+  function getBitmap(resourceId as ResourceId) as BitmapResource {
+    if (currentId != resourceId) {
+      bitmap = WatchUi.loadResource(resourceId) as BitmapResource;
+      currentId = resourceId;
     }
-    return self.bitmap;
+    return bitmap as BitmapResource;
   }
 }

@@ -208,54 +208,29 @@ class UndertowView extends WatchUi.WatchFace {
     }
 
     var condition = conditionValue as String;
+    var overlay = getCloudOverlayBitmap(condition);
+    var useSunOrMoon = overlay != null || condition.equals("clear") || condition.equals("fair");
+    var base = useSunOrMoon
+      ? (isDaytime ? Rez.Drawables.weatherSun : Rez.Drawables.weatherMoon)
+      : getWeatherBitmap(condition);
 
-    if (condition.equals("clear") || condition.equals("fair")) {
-      var baseBitmap = isDaytime ? bitmaps.weatherSun : bitmaps.weatherMoon;
-      dc.drawBitmap(x, y, baseBitmap.getBitmap());
-      return;
+    dc.drawBitmap(x, y, bitmaps.weather.getBitmap(base));
+    if (overlay != null) {
+      dc.drawBitmap(x, y, bitmaps.overlay.getBitmap(overlay));
     }
-
-    var overlayBitmap = getCloudOverlayBitmap(condition);
-    if (overlayBitmap != null) {
-      var baseBitmap = isDaytime ? bitmaps.weatherSun : bitmaps.weatherMoon;
-      dc.drawBitmap(x, y, baseBitmap.getBitmap());
-      dc.drawBitmap(x, y, overlayBitmap.getBitmap());
-      return;
-    }
-
-    var cloudBitmap = getCloudBitmap(condition);
-    if (cloudBitmap != null) {
-      dc.drawBitmap(x, y, cloudBitmap.getBitmap());
-      return;
-    }
-
-    var fallbackBitmap = getFallbackWeatherBitmap(condition);
-    dc.drawBitmap(x, y, fallbackBitmap.getBitmap());
   }
 
-  function getCloudOverlayBitmap(condition as String) as LazyBitmap? {
+  function getCloudOverlayBitmap(condition as String) as ResourceId? {
     switch (condition) {
       case "partly cloudy":
       case "partly cloudy 40":
-        return bitmaps.weatherCloud40;
+        return Rez.Drawables.weatherCloud40;
       case "partly cloudy 20":
-        return bitmaps.weatherCloud20;
+        return Rez.Drawables.weatherCloud20;
       case "partly cloudy 60":
-        return bitmaps.weatherCloud60;
+        return Rez.Drawables.weatherCloud60;
       case "partly cloudy 80":
-        return bitmaps.weatherCloud80;
-    }
-    return null;
-  }
-
-  function getCloudBitmap(condition as String) as LazyBitmap? {
-    switch (condition) {
-      case "cloudy":
-        return bitmaps.weatherCloud;
-      case "heavy clouds":
-        return bitmaps.weatherCloudyLow;
-      case "high clouds":
-        return bitmaps.weatherCloudyHigh;
+        return Rez.Drawables.weatherCloud80;
     }
     return null;
   }
@@ -286,21 +261,25 @@ class UndertowView extends WatchUi.WatchFace {
         [Math.round(x + cos2), Math.round(y + sin2)]]);
   }
 
-  function getFallbackWeatherBitmap(condition as String) as LazyBitmap {
+  function getWeatherBitmap(condition as String) as ResourceId {
     switch (condition) {
+      case "heavy clouds":
+        return Rez.Drawables.weatherCloudyLow;
+      case "high clouds":
+        return Rez.Drawables.weatherCloudyHigh;
       case "light rain":
-        return bitmaps.weatherRainLight;
+        return Rez.Drawables.weatherRainLight;
       case "rain":
-        return bitmaps.weatherRain;
+        return Rez.Drawables.weatherRain;
       case "thunder":
-        return bitmaps.weatherThunder;
+        return Rez.Drawables.weatherThunder;
       case "snow":
       case "hail":
-        return bitmaps.weatherSnow;
+        return Rez.Drawables.weatherSnow;
       case "fog":
-        return bitmaps.weatherFog;
+        return Rez.Drawables.weatherFog;
       default:
-        return bitmaps.weatherCloud;
+        return Rez.Drawables.weatherCloud;
     }
   }
 
@@ -312,7 +291,7 @@ class UndertowView extends WatchUi.WatchFace {
 
     drawProgress(dc, x, y, steps.daily, steps.goal);
     if (steps.daily < steps.goal) {
-      dc.drawBitmap(x - 8, y - 8, bitmaps.steps.getBitmap());
+      dc.drawBitmap(x - 8, y - 8, bitmaps.getBitmap(Rez.Drawables.steps));
     }
   }
 
@@ -338,7 +317,7 @@ class UndertowView extends WatchUi.WatchFace {
 
     var splitAsX = Utils.scaleValue(split, max, width);
     if (split > 0) {
-      dc.drawBitmap(x, y, bitmaps.minutesLinearGrey.getBitmap());
+      dc.drawBitmap(x, y, bitmaps.getBitmap(Rez.Drawables.minutesLinearGrey));
       dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
       dc.drawRectangle(x + 1, y, splitAsX - 1, height); // pixel adjustments compensate for 2px penwidth
       dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
@@ -350,7 +329,7 @@ class UndertowView extends WatchUi.WatchFace {
       dc.fillRectangle(x + splitAsX, y-1, valueAsX - splitAsX, height+1);
     }
     // Note the pixels overlap with minutesLinearGrey, allowing us to draw the background on top
-    dc.drawBitmap(x, y-1, bitmaps.minutesLinearBackground.getBitmap());
+    dc.drawBitmap(x, y-1, bitmaps.getBitmap(Rez.Drawables.minutesLinearBackground));
 
     if (fullBars == 0) {
       var weekdayAsX = 1 + Utils.scaleValue(models.dayModel.weekday, 7, width - 2);
@@ -371,7 +350,7 @@ class UndertowView extends WatchUi.WatchFace {
       }
     } else {
       for (var i = 0; i < fullBars && i <= 10; i++) {
-        dc.drawBitmap(x + i * 10, y-10, bitmaps.starTiny.getBitmap());
+        dc.drawBitmap(x + i * 10, y-10, bitmaps.getBitmap(Rez.Drawables.starTiny));
       }
     }
   }
@@ -383,8 +362,8 @@ class UndertowView extends WatchUi.WatchFace {
     var hasWorkoutToday = self.models.dayModel.hasWorkoutToday;
 
     if (hasWorkoutToday) {
-      dc.drawBitmap(x - 15, y, bitmaps.activeLeft.getBitmap());
-      dc.drawBitmap(x + 96, y, bitmaps.activeRight.getBitmap());
+      dc.drawBitmap(x - 15, y, bitmaps.getBitmap(Rez.Drawables.activeLeft));
+      dc.drawBitmap(x + 96, y, bitmaps.getBitmap(Rez.Drawables.activeRight));
     }
   }
 
@@ -446,7 +425,7 @@ class UndertowView extends WatchUi.WatchFace {
   function drawProgressComplete(dc as Dc, x as Number, y as Number, fullCircles as Number) {
     if (fullCircles > 0) {
       if (fullCircles == 1) {
-        dc.drawBitmap(x - 10, y - 8, bitmaps.check.getBitmap());
+        dc.drawBitmap(x - 10, y - 8, bitmaps.getBitmap(Rez.Drawables.check));
       } else {
         dc.fillCircle(x, y, 9);
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
@@ -473,7 +452,7 @@ class UndertowView extends WatchUi.WatchFace {
 
   function drawAlarm(dc) {
     if (self.models.dayModel.alarm) {
-      dc.drawBitmap(176-61, 73, bitmaps.alarm.getBitmap());
+      dc.drawBitmap(176-61, 73, bitmaps.getBitmap(Rez.Drawables.alarm));
     }
   }
 
@@ -483,7 +462,7 @@ class UndertowView extends WatchUi.WatchFace {
 
     var precipitation = self.models.weatherModel.precipitation;
     if (precipitation != null && precipitation >= 80) {
-      dc.drawBitmap(x, y, bitmaps.umbrella.getBitmap());
+      dc.drawBitmap(x, y, bitmaps.getBitmap(Rez.Drawables.umbrella));
       return true;
     }
     return false;
@@ -532,7 +511,7 @@ class UndertowView extends WatchUi.WatchFace {
     var direction = sunModel.isAzimuthClockwise ? Graphics.ARC_CLOCKWISE : Graphics.ARC_COUNTER_CLOCKWISE;
     dc.setPenWidth(radius);
     dc.drawArc(x, y, radius/2, direction, 90 - minAngle, 90 - maxAngle);
-    dc.drawBitmap(x-radius, y-radius, bitmaps.dither.getBitmap());
+    dc.drawBitmap(x-radius, y-radius, bitmaps.getBitmap(Rez.Drawables.dither));
 
     dc.setPenWidth(2);
     dc.drawCircle(x, y, radius);
@@ -550,7 +529,7 @@ class UndertowView extends WatchUi.WatchFace {
     var x = 5;
     var y = 49;
 
-    dc.drawBitmap(x, y, bitmaps.waves.getBitmap());
+    dc.drawBitmap(x, y, bitmaps.getBitmap(Rez.Drawables.waves));
     dc.drawText(x + 18, y - 8, Graphics.FONT_TINY, temperature, Graphics.TEXT_JUSTIFY_LEFT);
     if (self.models.weatherModel.waveDirection != null) {
       drawWindBearing(dc, x + 58, y + 4, self.models.weatherModel.waveDirection);
@@ -563,7 +542,7 @@ class UndertowView extends WatchUi.WatchFace {
   function drawAltitude(dc as Dc) {
     var x = 22;
     var y = 48;
-    dc.drawBitmap(x, y, bitmaps.mountains.getBitmap());
+    dc.drawBitmap(x, y, bitmaps.getBitmap(Rez.Drawables.mountains));
     dc.drawText(x + 18, y - 7, Graphics.FONT_TINY, self.models.minuteModel.altitude, Graphics.TEXT_JUSTIFY_LEFT);
   }
 
@@ -674,7 +653,7 @@ class UndertowView extends WatchUi.WatchFace {
     dc.drawBitmap(
       subscreen.x + 8,
       subscreen.y + 11, 
-      heart.getBitmap()
+      bitmaps.heart.getBitmap(heart)
     );
 
     drawPulse(dc);
@@ -700,21 +679,21 @@ class UndertowView extends WatchUi.WatchFace {
     }
   }
 
-  function getHeartBitmap() as LazyBitmap {
+  function getHeartBitmap() as ResourceId {
     var stress = self.models.minuteModel.stress;
     if (stress == null) {
-      return bitmaps.heart;
+      return Rez.Drawables.heart;
     }
     if (stress > 75) {
-      return bitmaps.heartStressHigh;
+      return Rez.Drawables.heartStressHigh;
     }
     if (stress > 50) {
-      return bitmaps.heartStressMedium;
+      return Rez.Drawables.heartStressMedium;
     }
     if (stress > 25) {
-      return bitmaps.heartStressLow;
+      return Rez.Drawables.heartStressLow;
     }
-    return bitmaps.heartRest;
+    return Rez.Drawables.heartRest;
   }
 
 }
