@@ -431,7 +431,7 @@ class UndertowView extends WatchUi.WatchFace {
 
   function drawProgress(dc as Dc, x as Number, y as Number, value as Number, max as Number) {
     var fullCircles = Math.floor(value / max);
-    var radius = 6;
+    var radius = 7;
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
 
     value = value % max;
@@ -448,7 +448,7 @@ class UndertowView extends WatchUi.WatchFace {
       if (fullCircles == 1) {
         dc.drawBitmap(x - 10, y - 8, bitmaps.check.getBitmap());
       } else {
-        dc.fillCircle(x, y, 8);
+        dc.fillCircle(x, y, 9);
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, y - 12, Graphics.FONT_TINY, fullCircles, Graphics.TEXT_JUSTIFY_CENTER);
       }
