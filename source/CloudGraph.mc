@@ -2,9 +2,9 @@ import Toybox.Graphics;
 import Toybox.Lang;
 
 module CloudGraph {
-  const X as Number = 81;
+  const X as Number = 85;
   const Y as Number = 120;
-  const HOUR_WIDTH as Number = 3;
+  const HOUR_WIDTH as Number = 2;
   const BAND_HEIGHT as Number = 7;
   const BAND_GAP as Number = 2;
 
