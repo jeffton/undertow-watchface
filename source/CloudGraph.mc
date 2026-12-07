@@ -4,7 +4,7 @@ import Toybox.Lang;
 module CloudGraph {
   const X as Number = 86;
   const Y as Number = 120;
-  const HOUR_WIDTH as Number = 2;
+  const HOUR_WIDTH as Number = 1;
   const BAND_HEIGHT as Number = 7;
   const BAND_GAP as Number = 2;
 

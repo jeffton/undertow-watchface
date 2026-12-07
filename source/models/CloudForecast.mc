@@ -2,7 +2,7 @@ import Toybox.Lang;
 
 class CloudForecast {
   enum Compact {
-    HOURS = 12,
+    HOURS = 24,
     SECONDS_PER_HOUR = 3600,
     ROW_INDEX = 10,
     MISSING = 255

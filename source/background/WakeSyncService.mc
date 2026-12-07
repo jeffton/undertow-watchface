@@ -104,6 +104,7 @@ class WakeSyncService {
     return {
       "format" => "compact",
       "cloudLayers" => 1,
+      "hours" => 24,
       "awake" => 1,
       "lastWorkout" => 0
     };
@@ -114,6 +115,7 @@ class WakeSyncService {
     return {
       "format" => "compact",
       "cloudLayers" => 1,
+      "hours" => 24,
       "awake" => 1,
       "lastWorkout" => lastWorkout
     };

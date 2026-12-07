@@ -6,13 +6,29 @@ class Bitmaps {
   var weather as LazyBitmap = new LazyBitmap();
   var overlay as LazyBitmap = new LazyBitmap();
 
-  private var fixed as Dictionary<ResourceId, BitmapResource> = {};
+  enum FixedIcon {
+    STEPS,
+    MINUTES_LINEAR_GREY,
+    MINUTES_LINEAR_BACKGROUND,
+    STAR_TINY,
+    ACTIVE_LEFT,
+    ACTIVE_RIGHT,
+    CHECK,
+    ALARM,
+    UMBRELLA,
+    DITHER,
+    WAVES,
+    MOUNTAINS,
+    FIXED_COUNT
+  }
 
-  function getBitmap(resourceId as ResourceId) as BitmapResource {
-    var bitmap = fixed[resourceId];
+  private var fixed as Array<BitmapResource?> = new Array<BitmapResource?>[FIXED_COUNT];
+
+  function getBitmap(icon as FixedIcon, resourceId as ResourceId) as BitmapResource {
+    var bitmap = fixed[icon];
     if (bitmap == null) {
       bitmap = WatchUi.loadResource(resourceId) as BitmapResource;
-      fixed[resourceId] = bitmap;
+      fixed[icon] = bitmap;
     }
     return bitmap;
   }
