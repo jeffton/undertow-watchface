@@ -568,7 +568,7 @@ class UndertowView extends WatchUi.WatchFace {
   }
 
   function drawBarometer(dc as Dc) {
-    var x = 139;
+    var x = 132;
     var y = 132;
 
     /* If close to the sea (where sea temperature is available), use absolute pressure. Altitude is often

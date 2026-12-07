@@ -1,6 +1,4 @@
 import Toybox.Lang;
-import Toybox.Time;
-import Toybox.Time.Gregorian;
 
 class CloudForecast {
   enum Compact {
@@ -12,8 +10,6 @@ class CloudForecast {
 
   var samples as Array<Number?>;
   var hasLayers as Boolean = false;
-  var firstLabel as String = "";
-  var lastLabel as String = "";
 
   function initialize(rows as Array, firstHour as Number) {
     samples = new Array<Number?>[HOURS];
@@ -29,15 +25,5 @@ class CloudForecast {
         hasLayers = true;
       }
     }
-
-    if (hasLayers) {
-      firstLabel = makeHourLabel(firstHour);
-      lastLabel = makeHourLabel(firstHour + (HOURS - 1) * SECONDS_PER_HOUR);
-    }
-  }
-
-  private function makeHourLabel(timestamp as Number) as String {
-    var moment = new Time.Moment(timestamp);
-    return Gregorian.info(moment, Time.FORMAT_SHORT).hour.format("%02d");
   }
 }
