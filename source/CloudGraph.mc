@@ -3,10 +3,9 @@ import Toybox.Lang;
 
 module CloudGraph {
   const X as Number = 86;
-  const Y as Number = 120;
+  const Y as Number = 122;
   const HOUR_WIDTH as Number = 1;
   const BAND_HEIGHT as Number = 7;
-  const BAND_GAP as Number = 2;
 
   function draw(dc as Dc, forecast as CloudForecast?) as Void {
     if (forecast == null) {
@@ -21,7 +20,7 @@ module CloudGraph {
   }
 
   function drawBand(dc as Dc, samples as Array<Number?>, layer as Number) as Void {
-    var top = Y + layer * (BAND_HEIGHT + BAND_GAP);
+    var top = Y + layer * BAND_HEIGHT;
     var base = top + BAND_HEIGHT;
     var shift = (2 - layer) * 8;
     for (var hour = 0; hour < samples.size(); hour++) {
