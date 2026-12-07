@@ -186,7 +186,7 @@ class UndertowView extends WatchUi.WatchFace {
   function drawUvIndex(dc as Dc) as Boolean {
     var uvIndex = self.models.weatherModel.uvIndex;
     if (uvIndex != null && uvIndex > 0) {
-      var x = 49;
+      var x = 55;
       var y = 127;
 
       dc.fillRectangle(x-10, y+4, 20, 17);
@@ -305,7 +305,7 @@ class UndertowView extends WatchUi.WatchFace {
   }
 
   function drawSteps(dc as Dc) {
-    var x = 160;
+    var x = 155;
     var y = 132;
 
     var steps = self.models.minuteModel.steps;
@@ -478,7 +478,7 @@ class UndertowView extends WatchUi.WatchFace {
   }
 
   function drawPrecipitation(dc as Dc) as Boolean {
-    var x = 62;
+    var x = 68;
     var y = 134;
 
     var precipitation = self.models.weatherModel.precipitation;
@@ -490,7 +490,7 @@ class UndertowView extends WatchUi.WatchFace {
   }
 
   function drawSunTime(dc as Dc, showBothSunTimes as Boolean) {
-    var x = 73;
+    var x = 79;
     var y = 110;
     var sunTimes = self.models.minuteModel.sunTimes;
 
@@ -518,7 +518,7 @@ class UndertowView extends WatchUi.WatchFace {
       return;
     }
     
-    var x = 18;
+    var x = 24;
     var y = 132;
 
     var radius = 13;
@@ -568,7 +568,7 @@ class UndertowView extends WatchUi.WatchFace {
   }
 
   function drawBarometer(dc as Dc) {
-    var x = 128;
+    var x = 126;
     var y = 132;
 
     /* If close to the sea (where sea temperature is available), use absolute pressure. Altitude is often
