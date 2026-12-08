@@ -3,9 +3,9 @@ import Toybox.Lang;
 
 module CloudGraph {
   const X as Number = 86;
-  const Y as Number = 122;
+  const Y as Number = 121;
   const HOUR_WIDTH as Number = 1;
-  const BAND_HEIGHT as Number = 7;
+  const BAND_HEIGHT as Number = 8;
 
   function draw(dc as Dc, forecast as CloudForecast?) as Void {
     if (forecast == null) {
@@ -27,7 +27,7 @@ module CloudGraph {
       var packed = samples[hour];
       var coverage = packed == null ? CloudForecast.MISSING : (packed >> shift) & 255;
       if (coverage == CloudForecast.MISSING) {
-        dc.fillRectangle(x + HOUR_WIDTH / 2, top + BAND_HEIGHT / 2, 1, 1);
+        dc.fillRectangle(x + HOUR_WIDTH / 2, top + (BAND_HEIGHT - 1) / 2, 1, 1);
       } else {
         var height = thickness(coverage);
         if (height > 0) {
