@@ -21,7 +21,6 @@ module CloudGraph {
 
   function drawBand(dc as Dc, samples as Array<Number?>, layer as Number) as Void {
     var top = Y + layer * BAND_HEIGHT;
-    var base = top + BAND_HEIGHT;
     var shift = (2 - layer) * 8;
     for (var hour = 0; hour < samples.size(); hour++) {
       var x = X + hour * HOUR_WIDTH;
@@ -32,7 +31,7 @@ module CloudGraph {
       } else {
         var height = thickness(coverage);
         if (height > 0) {
-          dc.fillRectangle(x, base - height, HOUR_WIDTH, height);
+          dc.fillRectangle(x, top + (BAND_HEIGHT - height) / 2, HOUR_WIDTH, height);
         }
       }
     }
