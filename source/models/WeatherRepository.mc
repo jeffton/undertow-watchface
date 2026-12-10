@@ -1,7 +1,6 @@
-import Toybox.Time;
 import Toybox.Lang;
 import Toybox.Application.Storage;
-import Toybox.Position;
+import Toybox.Math;
 
 class WeatherRepository {
   var weatherData as Dictionary?;
@@ -28,36 +27,20 @@ class WeatherRepository {
     self.weatherData = data;
   }
 
-  function getLocation() as Position.Location? {
-    if (self.weatherData == null) {
-      return null;
-    }
-
-    var requestPosition = self.weatherData.get("requestPosition") as [Double, Double];
-    return new Position.Location({
-      :latitude => requestPosition[0],
-      :longitude => requestPosition[1],
-      :format => :degrees
-    });
-  }
-
-  function getWeatherModel() as WeatherModel {
+  function getWeatherModel(now as Number) as WeatherModel {
     var model = new WeatherModel();
     if (self.weatherData == null) {
       return model;
     }
 
-    var hours = self.weatherData.get("forecast");
-    if (!(hours instanceof Array)) {
-      return model;
+    var position = self.weatherData.get("requestPosition") as [Double, Double]?;
+    if (position != null) {
+      model.sun = new SunModel(position[0].toFloat(), position[1].toFloat());
     }
 
-    var now = Time.now().value();
+    var hours = self.weatherData.get("forecast") as Array;
     var firstHour = now - now % CloudForecast.SECONDS_PER_HOUR;
-    var cloudForecast = new CloudForecast(hours, firstHour);
-    if (cloudForecast.hasLayers) {
-      model.cloudForecast = cloudForecast;
-    }
+    model.cloudForecast = new CloudForecast(hours);
 
     var forecast = findNextForecast(hours, firstHour);
     if (forecast == null) {
@@ -94,10 +77,12 @@ class WeatherRepository {
     model.windDirection = getForecastValue(forecast, FORECAST_IDX_WIND_DIRECTION) as Numeric?;
     model.condition = getForecastValue(forecast, FORECAST_IDX_CONDITION) as String?;
 
-    model.precipitation = getForecastValue(forecast, FORECAST_IDX_PRECIPITATION) as Numeric?;
-    var uvIndex = getForecastValue(forecast, FORECAST_IDX_UV_INDEX) as Number?;
-    if (uvIndex != null) {
-      model.uvIndex = Math.round(uvIndex).toNumber();
+    if (forecast[FORECAST_IDX_TIME] == firstHour) {
+      model.precipitation = getForecastValue(forecast, FORECAST_IDX_PRECIPITATION) as Numeric?;
+      var uvIndex = getForecastValue(forecast, FORECAST_IDX_UV_INDEX) as Number?;
+      if (uvIndex != null) {
+        model.uvIndex = Math.round(uvIndex).toNumber();
+      }
     }
 
     return model;

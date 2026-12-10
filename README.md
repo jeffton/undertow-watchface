@@ -15,9 +15,9 @@ Garmin watchface for Instinct 2 with weather, ocean data, plenty of stats and a 
 ### Weather
 - Weather & ocean data provided by [YR](https://www.yr.no/) via [Wake Service](https://github.com/jeffton/wake-service)
 - Ocean data falls back to altitude display when far from the ocean
-- Cloud cover graph shows high, middle and low clouds from top to bottom. Each band has 24 slots for the current hour and the next 23 hours; small dots mark unavailable samples. Requires Wake's compact `cloudLayers` and `hours` options.
-
-A larger version of the sun position is [available as a widget](https://github.com/jeffton/daylight-widget).
+- The 12-hour graph starts at the current time. The stippled hill shows the sun's altitude, from the apparent horizon to the local summer-solstice noon height. Solid strokes show high, middle and low cloud cover; their thickness follows coverage. Dots mark unavailable cloud data; an empty band means clear.
+- The graph uses the location and 24 hourly samples cached from Wake's compact `cloudLayers` and `hours` response. Each sample covers its timestamp through the next whole hour; if the visible window reaches beyond the last cached hour, the solar curve continues and cloud data is marked unavailable. UV and rain indicators sit at the right edge when relevant.
+- The solar calculation uses UTC, latitude and longitude and the [NOAA apparent-horizon convention](https://gml.noaa.gov/grad/solcalc/calcdetails.html).
 
 ### OpenClaw integration
 - **Location awareness**: Uses the location stored in [Wake Service](https://github.com/jeffton/wake-service), so that your [OpenClaw](https://openclaw.ai) bot knows where you are.

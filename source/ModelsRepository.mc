@@ -3,10 +3,9 @@ import Toybox.Lang;
 class ModelsRepository {
     var lastUpdateTime as UpdateTime;
     var dayModel as DayModel;
-    var tenMinuteModel as TenMinuteModel;
     var weatherRepository as WeatherRepository;
     var weatherModel as WeatherModel;
-    var sunModel as SunModel?;
+    private var weatherHour as Number;
     var minuteModel as MinuteModel;
     var secondModel as SecondModel;
 
@@ -14,25 +13,34 @@ class ModelsRepository {
         self.lastUpdateTime = new UpdateTime();
         self.dayModel = new DayModel(lastUpdateTime);
         self.weatherRepository = new WeatherRepository();
-        var location = self.weatherRepository.getLocation();
-        self.tenMinuteModel = new TenMinuteModel(lastUpdateTime.today, location);
         self.weatherRepository.update();
-        self.weatherModel = self.weatherRepository.getWeatherModel();
-        self.sunModel = SunFactory.createSunModel(self.tenMinuteModel, location);
+        var now = forecastTime();
+        self.weatherHour = now / CloudForecast.SECONDS_PER_HOUR;
+        self.weatherModel = self.weatherRepository.getWeatherModel(now);
         self.secondModel = new SecondModel(lastUpdateTime);
-        self.minuteModel = new MinuteModel(lastUpdateTime, self.tenMinuteModel);
+        self.minuteModel = new MinuteModel(lastUpdateTime);
+    }
+
+    function forecastTime() as Number {
+        return Time.now().value();
     }
 
     function onWeatherUpdated(data as Dictionary) as Void {
         self.weatherRepository.onWeatherUpdated(data);
-        var location = self.weatherRepository.getLocation();
-        self.weatherModel = self.weatherRepository.getWeatherModel();
-        self.tenMinuteModel = new TenMinuteModel(lastUpdateTime.today, location);
-        self.sunModel = SunFactory.createSunModel(self.tenMinuteModel, location);
-        self.minuteModel = new MinuteModel(lastUpdateTime, self.tenMinuteModel);
+        refreshWeather(forecastTime());
+    }
+
+    private function refreshWeather(now as Number) as Void {
+        self.weatherHour = now / CloudForecast.SECONDS_PER_HOUR;
+        self.weatherModel = self.weatherRepository.getWeatherModel(now);
     }
 
     function updateModels() as Boolean {
+        var now = forecastTime();
+        if (now / CloudForecast.SECONDS_PER_HOUR != self.weatherHour) {
+            refreshWeather(now);
+        }
+
         var updateTime = new UpdateTime();
         var diff = updateTime.compare(lastUpdateTime);
         lastUpdateTime = updateTime;
@@ -41,13 +49,9 @@ class ModelsRepository {
         case UpdateTime.DAY:
             self.dayModel = new DayModel(updateTime);
         case UpdateTime.TEN_MINUTES:
-            var location = self.weatherRepository.getLocation();
-            self.tenMinuteModel = new TenMinuteModel(lastUpdateTime.today, location);
             self.weatherRepository.update();
-            self.weatherModel = self.weatherRepository.getWeatherModel();
-            self.sunModel = SunFactory.createSunModel(self.tenMinuteModel, location);
         case UpdateTime.MINUTE:
-            self.minuteModel = new MinuteModel(updateTime, self.tenMinuteModel);
+            self.minuteModel = new MinuteModel(updateTime);
         case UpdateTime.SECOND:
             self.secondModel = new SecondModel(updateTime);
             return true;
@@ -58,10 +62,7 @@ class ModelsRepository {
 
     function updateModelsPartial() as Boolean {
         var updateTime = new UpdateTime();
-        var diff = updateTime.compareSeconds(lastUpdateTime);
-        lastUpdateTime = updateTime;
-
-        if (diff == UpdateTime.SECOND) {
+        if (self.secondModel.clockTime.sec != updateTime.clockTime.sec) {
             self.secondModel = new SecondModel(updateTime);
             return true;
         } else {

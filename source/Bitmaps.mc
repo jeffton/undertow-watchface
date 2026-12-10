@@ -16,7 +16,6 @@ class Bitmaps {
     CHECK,
     ALARM,
     UMBRELLA,
-    DITHER,
     WAVES,
     MOUNTAINS,
     FIXED_COUNT

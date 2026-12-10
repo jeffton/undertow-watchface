@@ -14,13 +14,11 @@ class MinuteModel {
   var recoveryTime as Number;
   var activeMinutes as DailyWeekly;
   var steps as DailyWeekly;
-  var sunTimes as Array<String>;
   var altitude as String;
   var pressure as Float?;
   var seaLevelPressure as Float?;
  
-  function initialize(updateTime as UpdateTime, tenMinuteModel as TenMinuteModel) {
-    var now = Time.now();
+  function initialize(updateTime as UpdateTime) {
     var activityMonitorInfo = ActivityMonitor.getInfo();
     var activityInfo = Activity.getActivityInfo();
 
@@ -30,7 +28,6 @@ class MinuteModel {
     self.recoveryTime = getRecoveryTime(activityMonitorInfo);
     self.activeMinutes = getActiveMinutes(activityMonitorInfo);
     self.steps = getSteps(activityMonitorInfo);
-    self.sunTimes = getNextSunTimes(tenMinuteModel, now);
     self.altitude = getAltitude(activityInfo);
     self.pressure = getPressure(activityInfo);
     self.seaLevelPressure = getSeaLevelPressure(activityInfo);
@@ -110,9 +107,5 @@ class MinuteModel {
 
   private function getSteps(activityMonitorInfo as ActivityMonitor.Info) as DailyWeekly {
     return new DailyWeekly(activityMonitorInfo.steps, activityMonitorInfo.steps, activityMonitorInfo.stepGoal);
-  }
-
-  private function getNextSunTimes(tenMinuteModel as TenMinuteModel, now as Moment) as Array<String> {
-    return tenMinuteModel.getNextSunTimes(now);
   }
 }

@@ -11,6 +11,7 @@ class WeatherModel {
   var uvIndex as Number?;
   var precipitation as Numeric?;
   var cloudForecast as CloudForecast?;
+  var sun as SunModel?;
 
   function initialize() {}
 }

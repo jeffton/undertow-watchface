@@ -26,21 +26,13 @@ class UpdateTime {
       return DAY;
     } 
     
-    if (previous.clockTime.min != self.clockTime.min) {
+    if (previous.clockTime.hour != self.clockTime.hour || previous.clockTime.min != self.clockTime.min) {
       if (self.clockTime.min % 10 == 0) {
         return TEN_MINUTES; // not actually ten minutes since last, but we return this once every ten minutes
       } else {
         return MINUTE;
       }
     } 
-    if (previous.clockTime.sec != self.clockTime.sec) {
-      return SECOND;
-    }
-
-    return EQUAL;
-  }
-
-  function compareSeconds(previous as UpdateTime) as Diff {
     if (previous.clockTime.sec != self.clockTime.sec) {
       return SECOND;
     }

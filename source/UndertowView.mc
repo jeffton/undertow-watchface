@@ -121,19 +121,22 @@ class UndertowView extends WatchUi.WatchFace {
     dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
     dc.fillRectangle(0, 0, 176, 176);
 
-    var isDaytime = self.models.tenMinuteModel.isDaytime(Time.now());
+    var now = self.models.forecastTime();
+    var weather = self.models.weatherModel;
+    var sun = weather.sun;
+    var isDaytime = sun == null || sun.height(now) >= 0;
 
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     // all of these need white on transparent
     drawDate(dc);
     drawWeather(dc, isDaytime);
-    drawSun(dc);
     if (!drawSeaTemperature(dc)) {
       drawAltitude(dc);
     }
     drawTime(dc);
     drawAlarm(dc);
-    CloudGraph.draw(dc, self.models.weatherModel.cloudForecast);
+    DaylightGraph.draw(dc, weather, now);
+    drawWeatherBadges(dc);
     drawRecoveryTime(dc);
     drawBarometer(dc);
 
@@ -176,26 +179,31 @@ class UndertowView extends WatchUi.WatchFace {
     if (self.models.weatherModel.windDirection != null) {
       drawWindBearing(dc, 68, 33, self.models.weatherModel.windDirection);
     }
-
-    var showUvIndex = drawUvIndex(dc);
-    var showPrecipitation = drawPrecipitation(dc);
-    var showBothSunTimes = !showUvIndex && !showPrecipitation;
-    drawSunTime(dc, showBothSunTimes);
   }
 
-  function drawUvIndex(dc as Dc) as Boolean {
-    var uvIndex = self.models.weatherModel.uvIndex;
-    if (uvIndex != null && uvIndex > 0) {
-      var x = 55;
-      var y = 127;
-
-      dc.fillRectangle(x-10, y+4, 20, 17);
+  function drawWeatherBadges(dc as Dc) as Void {
+    var uv = self.models.weatherModel.uvIndex;
+    var precipitation = self.models.weatherModel.precipitation;
+    var umbrella = precipitation != null && precipitation >= 80;
+    var right = DaylightGraph.RIGHT;
+    var bottom = DaylightGraph.HORIZON + 1;
+    if (umbrella) {
       dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-      dc.drawText(x, y, Graphics.FONT_TINY, uvIndex, Graphics.TEXT_JUSTIFY_CENTER);
-      dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-      return true;
+      dc.fillRectangle(right - 13, bottom - 13, 14, 13);
+      dc.drawBitmap(right - 11, bottom - 11, bitmaps.getBitmap(Bitmaps.UMBRELLA, Rez.Drawables.umbrella));
+      bottom -= 13;
     }
-    return false;
+    if (uv != null && uv > 0) {
+      var label = uv.toString();
+      var width = dc.getTextWidthInPixels(label, Graphics.FONT_TINY) + 4;
+      dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+      dc.fillRectangle(right - width, bottom - 18, width + 1, 18);
+      dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+      dc.fillRectangle(right - width + 1, bottom - 17, width, 16);
+      dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+      dc.drawText(right - width / 2 + 1, bottom - 21, Graphics.FONT_TINY, label, Graphics.TEXT_JUSTIFY_CENTER);
+    }
+    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
   }
 
   function drawWeatherCondition(dc as Dc, isDaytime as Boolean) {
@@ -454,70 +462,6 @@ class UndertowView extends WatchUi.WatchFace {
     if (self.models.dayModel.alarm) {
       dc.drawBitmap(176-61, 73, bitmaps.getBitmap(Bitmaps.ALARM, Rez.Drawables.alarm));
     }
-  }
-
-  function drawPrecipitation(dc as Dc) as Boolean {
-    var x = 68;
-    var y = 134;
-
-    var precipitation = self.models.weatherModel.precipitation;
-    if (precipitation != null && precipitation >= 80) {
-      dc.drawBitmap(x, y, bitmaps.getBitmap(Bitmaps.UMBRELLA, Rez.Drawables.umbrella));
-      return true;
-    }
-    return false;
-  }
-
-  function drawSunTime(dc as Dc, showBothSunTimes as Boolean) {
-    var x = 79;
-    var y = 110;
-    var sunTimes = self.models.minuteModel.sunTimes;
-
-    dc.drawText(
-      x,
-      y,
-      Graphics.FONT_TINY,
-      sunTimes[0],
-      Graphics.TEXT_JUSTIFY_RIGHT
-    );
-    if (showBothSunTimes && sunTimes.size() > 1) {
-      dc.drawText(
-        x,
-        y + 17,
-        Graphics.FONT_TINY,
-        sunTimes[1],
-        Graphics.TEXT_JUSTIFY_RIGHT
-      );
-    }
-  }
-
-  function drawSun(dc as Dc) {
-    var sunModel = self.models.sunModel;
-    if (sunModel == null) {
-      return;
-    }
-    
-    var x = 24;
-    var y = 132;
-
-    var radius = 13;
-    var sunRadius = 3;
-
-    var minAngle = sunModel.minSunAzimuth;
-    var maxAngle = sunModel.maxSunAzimuth;
-    var currentAngle = sunModel.currentSunAzimuth;
-
-    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-    var direction = sunModel.isAzimuthClockwise ? Graphics.ARC_CLOCKWISE : Graphics.ARC_COUNTER_CLOCKWISE;
-    dc.setPenWidth(radius);
-    dc.drawArc(x, y, radius/2, direction, 90 - minAngle, 90 - maxAngle);
-    dc.drawBitmap(x-radius, y-radius, bitmaps.getBitmap(Bitmaps.DITHER, Rez.Drawables.dither));
-
-    dc.setPenWidth(2);
-    dc.drawCircle(x, y, radius);
-
-    var sunPoint = Utils.getPointAtAngle(x, y, radius-sunRadius, currentAngle);
-    dc.fillCircle(sunPoint[0], sunPoint[1], sunRadius);
   }
 
   function drawSeaTemperature(dc as Dc) as Boolean {
