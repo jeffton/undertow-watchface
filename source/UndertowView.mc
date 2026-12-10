@@ -136,7 +136,7 @@ class UndertowView extends WatchUi.WatchFace {
     drawTime(dc);
     drawAlarm(dc);
     DaylightGraph.draw(dc, weather, now);
-    drawWeatherBadges(dc);
+    drawWeatherBadges(dc, now);
     drawRecoveryTime(dc);
     drawBarometer(dc);
 
@@ -181,29 +181,27 @@ class UndertowView extends WatchUi.WatchFace {
     }
   }
 
-  function drawWeatherBadges(dc as Dc) as Void {
+  function drawWeatherBadges(dc as Dc, now as Number) as Void {
     var uv = self.models.weatherModel.uvIndex;
     var precipitation = self.models.weatherModel.precipitation;
-    var umbrella = precipitation != null && precipitation >= 80;
-    var right = DaylightGraph.RIGHT;
-    var bottom = DaylightGraph.HORIZON + 1;
-    if (umbrella) {
+    var showUv = uv != null && uv > 0;
+    var showUmbrella = precipitation != null && precipitation >= 80;
+
+    if (showUv) {
+      dc.fillRectangle(45, 131, 20, 17);
       dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-      dc.fillRectangle(right - 13, bottom - 13, 14, 13);
-      dc.drawBitmap(right - 11, bottom - 11, bitmaps.getBitmap(Bitmaps.UMBRELLA, Rez.Drawables.umbrella));
-      bottom -= 13;
-    }
-    if (uv != null && uv > 0) {
-      var label = uv.toString();
-      var width = dc.getTextWidthInPixels(label, Graphics.FONT_TINY) + 4;
-      dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-      dc.fillRectangle(right - width, bottom - 18, width + 1, 18);
+      dc.drawText(55, 127, Graphics.FONT_TINY, uv, Graphics.TEXT_JUSTIFY_CENTER);
       dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-      dc.fillRectangle(right - width + 1, bottom - 17, width, 16);
-      dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-      dc.drawText(right - width / 2 + 1, bottom - 21, Graphics.FONT_TINY, label, Graphics.TEXT_JUSTIFY_CENTER);
     }
-    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+    if (showUmbrella) {
+      dc.drawBitmap(68, 134, bitmaps.getBitmap(Bitmaps.UMBRELLA, Rez.Drawables.umbrella));
+    }
+
+    var events = self.models.sunTimes.next(now);
+    dc.drawText(79, 110, Graphics.FONT_TINY, Utils.formatTimeMoment(events[0]), Graphics.TEXT_JUSTIFY_RIGHT);
+    if (!showUv && !showUmbrella && events[1] != null) {
+      dc.drawText(79, 127, Graphics.FONT_TINY, Utils.formatTimeMoment(events[1]), Graphics.TEXT_JUSTIFY_RIGHT);
+    }
   }
 
   function drawWeatherCondition(dc as Dc, isDaytime as Boolean) {

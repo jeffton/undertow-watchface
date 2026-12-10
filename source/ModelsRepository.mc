@@ -6,6 +6,7 @@ class ModelsRepository {
     var weatherRepository as WeatherRepository;
     var weatherModel as WeatherModel;
     private var weatherHour as Number;
+    var sunTimes as SunTimes;
     var minuteModel as MinuteModel;
     var secondModel as SecondModel;
 
@@ -17,6 +18,7 @@ class ModelsRepository {
         var now = forecastTime();
         self.weatherHour = now / CloudForecast.SECONDS_PER_HOUR;
         self.weatherModel = self.weatherRepository.getWeatherModel(now);
+        self.sunTimes = new SunTimes(self.lastUpdateTime.today, self.weatherModel.sun);
         self.secondModel = new SecondModel(lastUpdateTime);
         self.minuteModel = new MinuteModel(lastUpdateTime);
     }
@@ -28,6 +30,7 @@ class ModelsRepository {
     function onWeatherUpdated(data as Dictionary) as Void {
         self.weatherRepository.onWeatherUpdated(data);
         refreshWeather(forecastTime());
+        self.sunTimes = new SunTimes(Time.today(), self.weatherModel.sun);
     }
 
     private function refreshWeather(now as Number) as Void {
@@ -48,6 +51,7 @@ class ModelsRepository {
         switch (diff) {
         case UpdateTime.DAY:
             self.dayModel = new DayModel(updateTime);
+            self.sunTimes = new SunTimes(updateTime.today, self.weatherModel.sun);
         case UpdateTime.TEN_MINUTES:
             self.weatherRepository.update();
         case UpdateTime.MINUTE:

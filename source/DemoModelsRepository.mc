@@ -1,14 +1,16 @@
 import Toybox.Lang;
+import Toybox.Time;
 
 (:debug)
 class DemoModelsRepository {
     var lastUpdateTime as UpdateTime;
     var dayModel as DayModel;
     var weatherModel as WeatherModel;
+    var sunTimes as SunTimes;
     var minuteModel as MinuteModel;
     var secondModel as SecondModel;
     const DEMO_DAY_UTC as Number = 1791936000;
-    const DEMO_OFFSET as Number = 7200;
+    const DEMO_OFFSET as Number = 0;
     var demoHour as Number;
     var demoMinute as Number;
     var demoSecond as Number;
@@ -40,6 +42,7 @@ class DemoModelsRepository {
         self.weatherModel.cloudForecast = demoCloudForecast();
 
         self.weatherModel.sun = new SunModel(55.68, 12.57);
+        self.sunTimes = new SunTimes(new Time.Moment(DEMO_DAY_UTC), self.weatherModel.sun);
 
         self.secondModel = new SecondModel(self.lastUpdateTime);
         self.secondModel.heartRate = 67;

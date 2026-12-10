@@ -3,13 +3,14 @@ import Toybox.Lang;
 import Toybox.Math;
 
 module DaylightGraph {
-  const LEFT as Number = 14;
-  const RIGHT as Number = 110;
-  const HORIZON as Number = 144;
-  const HEIGHT as Number = 28;
-  const SECONDS_PER_COLUMN as Number = 12 * 3600 / (RIGHT - LEFT);
+  const LEFT as Number = 81;
+  const RIGHT as Number = 113;
+  const TOP as Number = 121;
+  const BAND_HEIGHT as Number = 8;
+  const BOTTOM as Number = TOP + 3 * BAND_HEIGHT;
+  const CURVE_THICKNESS as Number = 2;
   const SOLAR_STEP as Number = 4;
-  const CLOUD_HEIGHT as Number = 7;
+  const SECONDS_PER_COLUMN as Number = 12 * 3600 / (RIGHT - LEFT);
 
   function draw(dc as Dc, weather as WeatherModel, now as Number) as Void {
     var sun = weather.sun;
@@ -32,67 +33,60 @@ module DaylightGraph {
         }
       }
 
+      var daylight = sun != null && height >= 0.0;
+      var crest = BOTTOM - CURVE_THICKNESS;
       dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-      var crest = HORIZON;
-      if (height > 0) {
-        crest -= Math.round((height > 1.0 ? 1.0 : height) * HEIGHT).toNumber();
-        drawSunFill(dc, x, col, crest);
+      if (daylight) {
+        crest -= Math.round((height > 1.0 ? 1.0 : height) * (crest - TOP)).toNumber();
+        drawSunFill(dc, x, crest + CURVE_THICKNESS);
       }
-      var hasCrest = crest < HORIZON && col % 3 < 2;
-      if (hasCrest) {
-        dc.fillRectangle(x, crest, 1, 1);
+
+      if (clouds != null) {
+        var cloudTime = x == RIGHT ? timestamp - 1 : timestamp;
+        drawClouds(dc, x, clouds.at(cloudTime));
       }
-      if (x != RIGHT) {
-        drawClouds(dc, x, col, timestamp, clouds == null ? null : clouds.at(timestamp), hasCrest ? crest : HORIZON);
-      }
-      if (col % 4 == 0) {
-        dc.fillRectangle(x, HORIZON, 1, 1);
+      if (daylight) {
+        dc.setColor(col % 2 == 0 ? Graphics.COLOR_WHITE : Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(x, crest, 1, CURVE_THICKNESS);
       }
       height += increment;
     }
+
+    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
   }
 
-  function drawSunFill(dc as Dc, x as Number, col as Number, crest as Number) as Void {
-    if (col % 2 == 0) {
-      var y = crest + 1;
-      y += (col % 4 + 4 - y % 4) % 4;
-      for (; y < HORIZON; y += 4) {
+  function drawSunFill(dc as Dc, x as Number, top as Number) as Void {
+    for (var y = top; y < BOTTOM; y++) {
+      if ((x + BOTTOM - y) % 6 < 2) {
         dc.fillRectangle(x, y, 1, 1);
       }
     }
   }
 
-  function drawClouds(dc as Dc, x as Number, col as Number, timestamp as Number, layers as Number?, crest as Number) as Void {
-    var hour = CloudForecast.SECONDS_PER_HOUR;
-    var second = timestamp % hour;
-    var gutter = col != 0 && second >= hour - SECONDS_PER_COLUMN;
+  function drawClouds(dc as Dc, x as Number, layers as Number?) as Void {
     for (var layer = 0; layer < 3; layer++) {
-      var center = HORIZON - 23 + 9 * layer;
+      var center = TOP + layer * BAND_HEIGHT + BAND_HEIGHT / 2;
       var coverage = layers == null ? CloudForecast.MISSING : (layers >> (16 - 8 * layer)) & 255;
       if (coverage == CloudForecast.MISSING) {
-        if (col % 4 == 1 || col == 0 || second < SECONDS_PER_COLUMN) {
-          dc.fillRectangle(x, center, 1, 1);
-        }
-      } else if (coverage > 0 && !gutter) {
-        var rounded = (coverage * CLOUD_HEIGHT + 50) / 100;
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(x, center + (x & 1), 1, 1);
+      } else if (coverage > 0) {
+        var rounded = (coverage * BAND_HEIGHT + 50) / 100;
         var thickness = rounded == 0 ? 1 : rounded;
-        drawCloudStroke(dc, x, center - thickness / 2, thickness, crest);
+        drawCloudStroke(dc, x, center - thickness / 2, thickness, layer);
       }
     }
   }
 
-  function drawCloudStroke(dc as Dc, x as Number, top as Number, thickness as Number, crest as Number) as Void {
-    var bottom = top + thickness - 1;
+  function drawCloudStroke(dc as Dc, x as Number, top as Number, thickness as Number, layer as Number) as Void {
+    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     dc.fillRectangle(x, top, 1, thickness);
-    if (thickness >= 4 && crest >= top && crest <= bottom) {
+    if (layer < 2 && thickness > 1) {
+      var phase = layer == 0 ? -x : x + 1;
       dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-      if (crest > top) {
-        dc.fillRectangle(x, crest - 1, 1, 1);
+      for (var y = top + ((phase - top) & 3); y < top + thickness; y += 4) {
+        dc.fillRectangle(x, y, 1, 1);
       }
-      if (crest < bottom) {
-        dc.fillRectangle(x, crest + 1, 1, 1);
-      }
-      dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     }
   }
 }

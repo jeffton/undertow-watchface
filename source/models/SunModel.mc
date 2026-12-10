@@ -1,22 +1,33 @@
 import Toybox.Lang;
 import Toybox.Math;
+import Toybox.Position;
 
 class SunModel {
   const HORIZON as Float = -0.833;
   const SOLSTICE_DECLINATION as Float = 23.44;
   const J2000 as Number = 946728000;
 
+  private var latitudeDegrees as Float;
   private var latitudeSin as Float;
   private var latitudeCos as Float;
-  private var longitude as Float;
+  private var longitudeDegrees as Float;
   private var midsummerRange as Float;
 
   function initialize(latitude as Float, longitude as Float) {
     var lat = Math.toRadians(latitude);
+    self.latitudeDegrees = latitude;
     self.latitudeSin = Math.sin(lat);
     self.latitudeCos = Math.cos(lat);
-    self.longitude = longitude;
+    self.longitudeDegrees = longitude;
     self.midsummerRange = 90.0 - (latitude.abs() - SOLSTICE_DECLINATION).abs() - HORIZON;
+  }
+
+  function location() as Position.Location {
+    return new Position.Location({
+      :latitude => self.latitudeDegrees,
+      :longitude => self.longitudeDegrees,
+      :format => :degrees
+    });
   }
 
   function height(timestamp as Number) as Float {
@@ -48,7 +59,7 @@ class SunModel {
       - 1.25 * eccentricity * eccentricity * Math.sin(2.0 * m)
     );
     var utcMinutes = (timestamp % 86400) / 60.0;
-    var solarAngle = Math.toRadians((utcMinutes + equation) / 4.0 + self.longitude - 180.0);
+    var solarAngle = Math.toRadians((utcMinutes + equation) / 4.0 + self.longitudeDegrees - 180.0);
     var sinElevation = self.latitudeSin * Math.sin(declination)
       + self.latitudeCos * Math.cos(declination) * Math.cos(solarAngle);
     var bounded = sinElevation > 1.0 ? 1.0 : (sinElevation < -1.0 ? -1.0 : sinElevation);
