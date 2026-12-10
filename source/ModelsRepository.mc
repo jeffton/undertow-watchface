@@ -20,7 +20,7 @@ class ModelsRepository {
         self.weatherModel = self.weatherRepository.getWeatherModel(now);
         self.sunTimes = new SunTimes(self.lastUpdateTime.today, self.weatherModel.sun);
         self.secondModel = new SecondModel(lastUpdateTime);
-        self.minuteModel = new MinuteModel(lastUpdateTime);
+        self.minuteModel = new MinuteModel();
     }
 
     function forecastTime() as Number {
@@ -55,7 +55,7 @@ class ModelsRepository {
         case UpdateTime.TEN_MINUTES:
             self.weatherRepository.update();
         case UpdateTime.MINUTE:
-            self.minuteModel = new MinuteModel(updateTime);
+            self.minuteModel = new MinuteModel();
         case UpdateTime.SECOND:
             self.secondModel = new SecondModel(updateTime);
             return true;

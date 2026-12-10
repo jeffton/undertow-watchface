@@ -3,14 +3,15 @@ import Toybox.Lang;
 import Toybox.Math;
 
 module DaylightGraph {
-  const LEFT as Number = 81;
-  const RIGHT as Number = 113;
-  const TOP as Number = 121;
-  const BAND_HEIGHT as Number = 8;
+  const LEFT as Number = 58;
+  const RIGHT as Number = 106;
+  const CENTER_Y as Number = 133;
+  const BAND_HEIGHT as Number = 10;
+  const TOP as Number = CENTER_Y - 3 * BAND_HEIGHT / 2;
   const BOTTOM as Number = TOP + 3 * BAND_HEIGHT;
   const CURVE_THICKNESS as Number = 2;
   const SOLAR_STEP as Number = 4;
-  const SECONDS_PER_COLUMN as Number = 12 * 3600 / (RIGHT - LEFT);
+  const WINDOW_SECONDS as Number = 12 * 3600;
 
   function draw(dc as Dc, weather as WeatherModel, now as Number) as Void {
     var sun = weather.sun;
@@ -22,14 +23,20 @@ module DaylightGraph {
     var nextHeight = sun == null ? 0.0 : sun.height(now);
     var height = nextHeight;
     var increment = 0.0;
-    for (var col = 0; col <= RIGHT - LEFT; col++) {
+    var lastColumn = RIGHT - LEFT;
+    var nextColumn = 0;
+    for (var col = 0; col <= lastColumn; col++) {
       var x = LEFT + col;
-      var timestamp = now + col * SECONDS_PER_COLUMN;
-      if (sun != null && col % SOLAR_STEP == 0) {
+      var timestamp = now + col * WINDOW_SECONDS / lastColumn;
+      if (sun != null && col == nextColumn) {
         height = nextHeight;
-        if (x != RIGHT) {
-          nextHeight = sun.height(timestamp + SOLAR_STEP * SECONDS_PER_COLUMN);
-          increment = (nextHeight - height) / SOLAR_STEP;
+        if (col < lastColumn) {
+          nextColumn = col + SOLAR_STEP;
+          if (nextColumn > lastColumn) {
+            nextColumn = lastColumn;
+          }
+          nextHeight = sun.height(now + nextColumn * WINDOW_SECONDS / lastColumn);
+          increment = (nextHeight - height) / (nextColumn - col);
         }
       }
 

@@ -1,14 +1,9 @@
 import Toybox.Lang;
 import Toybox.System;
 import Toybox.Activity;
-import Toybox.Time.Gregorian;
 import Toybox.ActivityMonitor;
-import Toybox.Time;
-import Toybox.Weather;
-import Toybox.PersistedContent;
 
 class MinuteModel {
-  var time as String;
   var bodyBattery as Number?;
   var battery as Numeric;
   var stress as Numeric?;
@@ -19,11 +14,10 @@ class MinuteModel {
   var pressure as Float?;
   var seaLevelPressure as Float?;
  
-  function initialize(updateTime as UpdateTime) {
+  function initialize() {
     var activityMonitorInfo = ActivityMonitor.getInfo();
     var activityInfo = Activity.getActivityInfo();
 
-    self.time = getTime(updateTime.clockTime);
     self.bodyBattery = getBodyBattery();
     self.battery = System.getSystemStats().battery;
     self.stress = getStress();
@@ -59,13 +53,6 @@ class MinuteModel {
       return null;
     }
     return pressurePa / 100.0;
-  }
-
-  private function getTime(clockTime as ClockTime) {
-    return Utils.formatTime(
-      clockTime.hour,
-      clockTime.min
-    );
   }
 
   private function getBodyBattery() as Number? {

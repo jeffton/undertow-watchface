@@ -50,7 +50,7 @@ class DemoModelsRepository {
         self.secondModel.isPhoneConnected = true;
         self.secondModel.doNotDisturb = false;
 
-        self.minuteModel = new MinuteModel(self.lastUpdateTime);
+        self.minuteModel = new MinuteModel();
         self.minuteModel.bodyBattery = 88;
         self.minuteModel.battery = 88;
         self.minuteModel.stress = 33;

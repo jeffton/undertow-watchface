@@ -1,14 +1,7 @@
 import Toybox.Graphics;
 import Toybox.Math;
 import Toybox.Lang;
-import Toybox.System;
 import Toybox.WatchUi;
-import Toybox.Activity;
-import Toybox.Weather;
-import Toybox.ActivityMonitor;
-import Toybox.Media;
-import Toybox.Time.Gregorian;
-import Toybox.Time;
 
 class UndertowView extends WatchUi.WatchFace {
   var models as IModelsRepository;
@@ -135,14 +128,10 @@ class UndertowView extends WatchUi.WatchFace {
     }
     drawTime(dc);
     drawAlarm(dc);
-    DaylightGraph.draw(dc, weather, now);
-    drawWeatherBadges(dc, now);
+    drawMetricsRow(dc, weather, now);
     drawRecoveryTime(dc);
-    drawBarometer(dc);
 
     // these set varying colors
-    drawSteps(dc);
-    drawBattery(dc);
     drawActiveMinutes(dc);
     drawNotifications(dc);
     drawActivityCount(dc);
@@ -182,26 +171,39 @@ class UndertowView extends WatchUi.WatchFace {
     }
   }
 
-  function drawWeatherBadges(dc as Dc, now as Number) as Void {
-    var uv = self.models.weatherModel.uvIndex;
-    var precipitation = self.models.weatherModel.precipitation;
+  function drawMetricsRow(dc as Dc, weather as WeatherModel, now as Number) as Void {
+    drawSunTimesAndBadges(dc, weather, now);
+    DaylightGraph.draw(dc, weather, now);
+    drawBarometer(dc);
+    drawSteps(dc);
+    drawBattery(dc);
+  }
+
+  function drawSunTimesAndBadges(dc as Dc, weather as WeatherModel, now as Number) as Void {
+    var x = 34;
+    var centerY = DaylightGraph.CENTER_Y;
+    var uv = weather.uvIndex;
+    var precipitation = weather.precipitation;
     var showUv = uv != null && uv > 0;
     var showUmbrella = precipitation != null && precipitation >= 80;
+    var events = self.models.sunTimes.next(now);
+    var firstY = centerY - (showUv || showUmbrella || events[1] != null ? 21 : 12);
+    var secondY = centerY - 4;
 
+    dc.drawText(x, firstY, Graphics.FONT_TINY, Utils.formatTimeMoment(events[0]), Graphics.TEXT_JUSTIFY_CENTER);
     if (showUv) {
-      dc.fillRectangle(45, 131, 20, 17);
+      var uvX = showUmbrella ? x - 7 : x;
+      dc.fillRectangle(uvX - 10, secondY + 4, 20, 17);
       dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-      dc.drawText(55, 127, Graphics.FONT_TINY, uv, Graphics.TEXT_JUSTIFY_CENTER);
+      dc.drawText(uvX, secondY, Graphics.FONT_TINY, uv, Graphics.TEXT_JUSTIFY_CENTER);
       dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     }
     if (showUmbrella) {
-      dc.drawBitmap(68, 134, bitmaps.getBitmap(Bitmaps.UMBRELLA, Rez.Drawables.umbrella));
+      var umbrellaX = showUv ? x + 6 : x - 4;
+      dc.drawBitmap(umbrellaX, secondY + 8, bitmaps.getBitmap(Bitmaps.UMBRELLA, Rez.Drawables.umbrella));
     }
-
-    var events = self.models.sunTimes.next(now);
-    dc.drawText(79, 110, Graphics.FONT_TINY, Utils.formatTimeMoment(events[0]), Graphics.TEXT_JUSTIFY_RIGHT);
     if (!showUv && !showUmbrella && events[1] != null) {
-      dc.drawText(79, 127, Graphics.FONT_TINY, Utils.formatTimeMoment(events[1]), Graphics.TEXT_JUSTIFY_RIGHT);
+      dc.drawText(x, secondY, Graphics.FONT_TINY, Utils.formatTimeMoment(events[1]), Graphics.TEXT_JUSTIFY_CENTER);
     }
   }
 
@@ -291,8 +293,8 @@ class UndertowView extends WatchUi.WatchFace {
   }
 
   function drawSteps(dc as Dc) {
-    var x = 147;
-    var y = 132;
+    var x = 145;
+    var y = DaylightGraph.CENTER_Y;
 
     var steps = self.models.minuteModel.steps;
 
@@ -304,7 +306,7 @@ class UndertowView extends WatchUi.WatchFace {
 
   function drawBattery(dc as Dc) as Void {
     var x = 161;
-    var y = 122;
+    var y = DaylightGraph.CENTER_Y - 8;
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     dc.drawBitmap(x, y, bitmaps.getBitmap(Bitmaps.BATTERY, Rez.Drawables.battery));
     var height = Utils.scaleValue(self.models.minuteModel.battery, 100, 10);
@@ -443,7 +445,7 @@ class UndertowView extends WatchUi.WatchFace {
   function drawProgressComplete(dc as Dc, x as Number, y as Number, fullCircles as Number) {
     if (fullCircles > 0) {
       if (fullCircles == 1) {
-        dc.drawBitmap(x - 10, y - 8, bitmaps.getBitmap(Bitmaps.CHECK, Rez.Drawables.check));
+        dc.drawBitmap(x - 9, y - 9, bitmaps.getBitmap(Bitmaps.CHECK, Rez.Drawables.check));
       } else {
         dc.fillCircle(x, y, 9);
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
@@ -501,8 +503,8 @@ class UndertowView extends WatchUi.WatchFace {
   }
 
   function drawBarometer(dc as Dc) {
-    var x = 124;
-    var y = 132;
+    var x = 120;
+    var y = DaylightGraph.CENTER_Y;
 
     /* If close to the sea (where sea temperature is available), use absolute pressure. Altitude is often
     inaccurate so we're better off assuming it's close to zero.
