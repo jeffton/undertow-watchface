@@ -43,7 +43,7 @@ module DaylightGraph {
 
       if (clouds != null) {
         var cloudTime = x == RIGHT ? timestamp - 1 : timestamp;
-        drawClouds(dc, x, clouds.at(cloudTime), daylight ? crest : null);
+        drawClouds(dc, x, clouds.at(cloudTime));
       }
       if (daylight) {
         dc.setColor(col % 2 == 0 ? Graphics.COLOR_WHITE : Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
@@ -56,38 +56,22 @@ module DaylightGraph {
   }
 
   function drawSunFill(dc as Dc, x as Number, top as Number) as Void {
-    for (var y = top; y < BOTTOM; y++) {
-      if ((x + BOTTOM - y) % 6 < 2) {
-        dc.fillRectangle(x, y, 1, 1);
-      }
+    var phase = (x - LEFT + top - TOP) % 3;
+    for (var y = top + (3 - phase) % 3; y < BOTTOM; y += 3) {
+      dc.fillRectangle(x, y, 1, 1);
     }
   }
 
-  function drawClouds(dc as Dc, x as Number, layers as Number?, crest as Number?) as Void {
+  function drawClouds(dc as Dc, x as Number, layers as Number?) as Void {
     for (var layer = 0; layer < 3; layer++) {
       var center = TOP + layer * BAND_HEIGHT + BAND_HEIGHT / 2;
       var coverage = layers == null ? CloudForecast.MISSING : (layers >> (16 - 8 * layer)) & 255;
       if (coverage == CloudForecast.MISSING) {
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(x, center + (x & 1), 1, 1);
       } else if (coverage > 0) {
         var rounded = (coverage * BAND_HEIGHT + 50) / 100;
         var thickness = rounded == 0 ? 1 : rounded;
-        drawCloudStroke(dc, x, center - thickness / 2, thickness, layer, crest);
-      }
-    }
-  }
-
-  function drawCloudStroke(dc as Dc, x as Number, top as Number, thickness as Number, layer as Number, crest as Number?) as Void {
-    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-    dc.fillRectangle(x, top, 1, thickness);
-    if (layer < 2 && thickness > 1) {
-      var phase = layer == 0 ? -x : x + 1;
-      dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-      for (var y = top + ((phase - top) & 3); y < top + thickness; y += 4) {
-        if (crest == null || y < crest - 1 || y > crest + CURVE_THICKNESS) {
-          dc.fillRectangle(x, y, 1, 1);
-        }
+        dc.fillRectangle(x, center - thickness / 2, 1, thickness);
       }
     }
   }

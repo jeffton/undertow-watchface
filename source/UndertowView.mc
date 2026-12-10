@@ -142,6 +142,7 @@ class UndertowView extends WatchUi.WatchFace {
 
     // these set varying colors
     drawSteps(dc);
+    drawBattery(dc);
     drawActiveMinutes(dc);
     drawNotifications(dc);
     drawActivityCount(dc);
@@ -290,7 +291,7 @@ class UndertowView extends WatchUi.WatchFace {
   }
 
   function drawSteps(dc as Dc) {
-    var x = 155;
+    var x = 147;
     var y = 132;
 
     var steps = self.models.minuteModel.steps;
@@ -298,6 +299,17 @@ class UndertowView extends WatchUi.WatchFace {
     drawProgress(dc, x, y, steps.daily, steps.goal);
     if (steps.daily < steps.goal) {
       dc.drawBitmap(x - 8, y - 8, bitmaps.getBitmap(Bitmaps.STEPS, Rez.Drawables.steps));
+    }
+  }
+
+  function drawBattery(dc as Dc) as Void {
+    var x = 161;
+    var y = 122;
+    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+    dc.drawBitmap(x, y, bitmaps.getBitmap(Bitmaps.BATTERY, Rez.Drawables.battery));
+    var height = Utils.scaleValue(self.models.minuteModel.battery, 100, 10);
+    if (height > 0) {
+      dc.fillRectangle(x + 2, y + 14 - height, 5, height);
     }
   }
 
@@ -489,7 +501,7 @@ class UndertowView extends WatchUi.WatchFace {
   }
 
   function drawBarometer(dc as Dc) {
-    var x = 126;
+    var x = 124;
     var y = 132;
 
     /* If close to the sea (where sea temperature is available), use absolute pressure. Altitude is often

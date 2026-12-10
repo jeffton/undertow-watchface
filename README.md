@@ -10,12 +10,12 @@ Garmin watchface for Instinct 2 with weather, ocean data, plenty of stats and a 
 
 ### The basics
 - Partial updates every second for seconds, heart rate & notifications
-- Battery-optimized updates of everything
+- Battery-optimized updates of everything, with a battery gauge on the right
 
 ### Weather
 - Weather & ocean data provided by [YR](https://www.yr.no/) via [Wake Service](https://github.com/jeffton/wake-service)
 - Ocean data falls back to altitude display when far from the ocean
-- The compact graph shows the next 12 hours from the current time. The hatched hill and alternating black-and-white line show the sun's altitude, from the apparent horizon to the local summer-solstice noon height. The three cloud bands show high, middle and low cloud cover by thickness. A zigzag marks missing cloud data; an empty band means clear.
+- The compact graph shows the next 12 hours from the current time. The sun's altitude, from the apparent horizon to the local summer-solstice noon height, is drawn with the same hatch as previous days' active minutes and an alternating black-and-white line. Three solid bands show high, middle and low cloud cover by thickness. A zigzag marks missing cloud data; an empty band means clear.
 - The graph uses the location and 24 hourly samples cached from Wake's compact `cloudLayers` and `hours` response. Each sample covers its timestamp through the next whole hour. The solar curve can extend beyond the available clouds. Sunrise and sunset times sit next to the graph, with UV and rain indicators taking the lower slot when relevant.
 - The solar calculation uses UTC, latitude and longitude and the [NOAA apparent-horizon convention](https://gml.noaa.gov/grad/solcalc/calcdetails.html).
 

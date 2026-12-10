@@ -16,6 +16,7 @@ class Bitmaps {
     CHECK,
     ALARM,
     UMBRELLA,
+    BATTERY,
     WAVES,
     MOUNTAINS,
     FIXED_COUNT

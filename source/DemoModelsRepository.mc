@@ -52,6 +52,7 @@ class DemoModelsRepository {
 
         self.minuteModel = new MinuteModel(self.lastUpdateTime);
         self.minuteModel.bodyBattery = 88;
+        self.minuteModel.battery = 88;
         self.minuteModel.stress = 33;
         self.minuteModel.recoveryTime = 17;
         self.minuteModel.activeMinutes = new DailyWeekly(50, 150, 300);
