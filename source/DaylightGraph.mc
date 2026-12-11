@@ -9,8 +9,8 @@ module DaylightGraph {
   const BAND_HEIGHT as Number = 10;
   const TOP as Number = CENTER_Y - 3 * BAND_HEIGHT / 2;
   const BOTTOM as Number = TOP + 3 * BAND_HEIGHT;
-  const HORIZON as Number = BOTTOM - 2;
-  const CURVE_THICKNESS as Number = 3;
+  const CORE_THICKNESS as Number = 2;
+  const HORIZON as Number = BOTTOM - CORE_THICKNESS;
   const SOLAR_STEP as Number = 4;
   const WINDOW_SECONDS as Number = 12 * 3600;
 
@@ -46,7 +46,7 @@ module DaylightGraph {
       dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
       if (daylight) {
         crest -= Math.round((height > 1.0 ? 1.0 : height) * (crest - TOP)).toNumber();
-        drawSunFill(dc, x, crest + 2);
+        drawSunFill(dc, x, crest + CORE_THICKNESS);
       }
 
       if (clouds != null) {
@@ -54,14 +54,21 @@ module DaylightGraph {
         drawClouds(dc, x, clouds.at(cloudTime));
       }
       if (daylight) {
-        dc.setColor(col % 2 == 0 ? Graphics.COLOR_WHITE : Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        var top = crest == HORIZON ? crest - 1 : crest;
-        dc.fillRectangle(x, top, 1, CURVE_THICKNESS);
+        drawSunCurve(dc, x, crest);
       }
       height += increment;
     }
 
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+  }
+
+  function drawSunCurve(dc as Dc, x as Number, crest as Number) as Void {
+    var top = crest == TOP ? crest : crest - 1;
+    var bottom = crest == HORIZON ? BOTTOM : crest + CORE_THICKNESS + 1;
+    dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+    dc.fillRectangle(x, top, 1, bottom - top);
+    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+    dc.fillRectangle(x, crest, 1, CORE_THICKNESS);
   }
 
   function drawSunFill(dc as Dc, x as Number, top as Number) as Void {
