@@ -9,7 +9,8 @@ module DaylightGraph {
   const BAND_HEIGHT as Number = 10;
   const TOP as Number = CENTER_Y - 3 * BAND_HEIGHT / 2;
   const BOTTOM as Number = TOP + 3 * BAND_HEIGHT;
-  const CURVE_THICKNESS as Number = 2;
+  const HORIZON as Number = BOTTOM - 2;
+  const CURVE_THICKNESS as Number = 3;
   const SOLAR_STEP as Number = 4;
   const WINDOW_SECONDS as Number = 12 * 3600;
 
@@ -41,11 +42,11 @@ module DaylightGraph {
       }
 
       var daylight = sun != null && height >= 0.0;
-      var crest = BOTTOM - CURVE_THICKNESS;
+      var crest = HORIZON;
       dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
       if (daylight) {
         crest -= Math.round((height > 1.0 ? 1.0 : height) * (crest - TOP)).toNumber();
-        drawSunFill(dc, x, crest + CURVE_THICKNESS);
+        drawSunFill(dc, x, crest + 2);
       }
 
       if (clouds != null) {
@@ -54,7 +55,8 @@ module DaylightGraph {
       }
       if (daylight) {
         dc.setColor(col % 2 == 0 ? Graphics.COLOR_WHITE : Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(x, crest, 1, CURVE_THICKNESS);
+        var top = crest == HORIZON ? crest - 1 : crest;
+        dc.fillRectangle(x, top, 1, CURVE_THICKNESS);
       }
       height += increment;
     }
