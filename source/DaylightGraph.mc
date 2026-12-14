@@ -29,6 +29,7 @@ module DaylightGraph {
     var lastColumn = RIGHT - LEFT;
     var nextColumn = 0;
     var crests = new [lastColumn + 1]b;
+    var hasDaylight = false;
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     for (var col = 0; col <= lastColumn; col++) {
       var x = LEFT + col;
@@ -49,12 +50,14 @@ module DaylightGraph {
       if (sun != null && col % SOLAR_STEP != 0 && col != lastColumn && height.abs() < HORIZON_PIXEL) {
         columnHeight = sun.height(timestamp);
       }
-      var crest = BOTTOM;
-      if (sun != null && columnHeight >= 0.0) {
-        crest = HORIZON - Math.round((columnHeight > 1.0 ? 1.0 : columnHeight) * (HORIZON - TOP)).toNumber();
-        drawSunFill(dc, x, crest + CORE_THICKNESS);
+      if (sun != null) {
+        var crest = HORIZON - Math.round((columnHeight > 1.0 ? 1.0 : columnHeight) * (HORIZON - TOP)).toNumber();
+        crests[col] = crest;
+        if (columnHeight >= 0.0) {
+          hasDaylight = true;
+          drawSunFill(dc, x, crest + CORE_THICKNESS);
+        }
       }
-      crests[col] = crest;
 
       if (clouds != null) {
         var cloudTime = x == RIGHT ? timestamp - 1 : timestamp;
@@ -63,22 +66,22 @@ module DaylightGraph {
       height += increment;
     }
 
-    if (sun != null) {
-      drawSunCurve(dc, crests);
+    if (hasDaylight) {
+      dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+      drawStroke(dc, crests, OUTLINE);
+      dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+      drawStroke(dc, crests, 0);
     }
   }
 
-  function drawSunCurve(dc as Dc, crests as ByteArray) as Void {
-    var lastColumn = RIGHT - LEFT;
-    dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-    for (var col = 0; col <= lastColumn; col++) {
-      var crest = crests[col];
-      if (crest == BOTTOM) {
+  function drawStroke(dc as Dc, crests as ByteArray, margin as Number) as Void {
+    for (var col = 0; col < crests.size(); col++) {
+      var top = crests[col] - margin;
+      if (top >= BOTTOM) {
         continue;
       }
 
-      var top = crest - OUTLINE;
-      var bottom = crest + CORE_THICKNESS + OUTLINE;
+      var bottom = crests[col] + CORE_THICKNESS + margin;
       if (top < TOP) {
         top = TOP;
       }
@@ -86,39 +89,6 @@ module DaylightGraph {
         bottom = BOTTOM;
       }
       dc.fillRectangle(LEFT + col, top, 1, bottom - top);
-
-      if (joinsHorizon(crests, col)) {
-        drawHorizonCap(dc, LEFT + col, crest);
-      }
-    }
-
-    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-    for (var col = 0; col <= lastColumn; col++) {
-      var crest = crests[col];
-      if (crest < BOTTOM) {
-        var thickness = joinsHorizon(crests, col) ? BOTTOM - crest : CORE_THICKNESS;
-        dc.fillRectangle(LEFT + col, crest, 1, thickness);
-      }
-    }
-  }
-
-  function joinsHorizon(crests as ByteArray, col as Number) as Boolean {
-    return (col > 0 && crests[col - 1] == BOTTOM)
-      || (col < RIGHT - LEFT && crests[col + 1] == BOTTOM);
-  }
-
-  function drawHorizonCap(dc as Dc, x as Number, crest as Number) as Void {
-    for (var offset = 1; offset <= OUTLINE; offset++) {
-      var left = x - offset;
-      var right = x + offset;
-      var top = crest - OUTLINE + offset;
-      if (left < LEFT) {
-        left = LEFT;
-      }
-      if (right > RIGHT) {
-        right = RIGHT;
-      }
-      dc.fillRectangle(left, top, right - left + 1, BOTTOM - top);
     }
   }
 
