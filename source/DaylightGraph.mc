@@ -10,6 +10,7 @@ module DaylightGraph {
   const TOP as Number = CENTER_Y - 3 * BAND_HEIGHT / 2;
   const BOTTOM as Number = TOP + 3 * BAND_HEIGHT;
   const CORE_THICKNESS as Number = 2;
+  const OUTLINE as Number = 2;
   const HORIZON as Number = BOTTOM - CORE_THICKNESS;
   const HORIZON_PIXEL as Float = 1.0 / (HORIZON - TOP);
   const SOLAR_STEP as Number = 4;
@@ -27,8 +28,8 @@ module DaylightGraph {
     var increment = 0.0;
     var lastColumn = RIGHT - LEFT;
     var nextColumn = 0;
-    var previousCrest = BOTTOM;
-    var previousStartsDaylight = false;
+    var crests = new [lastColumn + 1]b;
+    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     for (var col = 0; col <= lastColumn; col++) {
       var x = LEFT + col;
       var timestamp = now + col * WINDOW_SECONDS / lastColumn;
@@ -48,42 +49,77 @@ module DaylightGraph {
       if (sun != null && col % SOLAR_STEP != 0 && col != lastColumn && height.abs() < HORIZON_PIXEL) {
         columnHeight = sun.height(timestamp);
       }
-      var daylight = sun != null && columnHeight >= 0.0;
-      var startsDaylight = col > 0 && previousCrest == BOTTOM;
-      if (previousCrest < BOTTOM) {
-        drawSunCurve(dc, x - 1, previousCrest, previousStartsDaylight || !daylight);
-      }
-
-      var crest = HORIZON;
-      dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-      if (daylight) {
-        crest -= Math.round((columnHeight > 1.0 ? 1.0 : columnHeight) * (crest - TOP)).toNumber();
+      var crest = BOTTOM;
+      if (sun != null && columnHeight >= 0.0) {
+        crest = HORIZON - Math.round((columnHeight > 1.0 ? 1.0 : columnHeight) * (HORIZON - TOP)).toNumber();
         drawSunFill(dc, x, crest + CORE_THICKNESS);
       }
+      crests[col] = crest;
 
       if (clouds != null) {
         var cloudTime = x == RIGHT ? timestamp - 1 : timestamp;
         drawClouds(dc, x, clouds.at(cloudTime));
       }
-      if (daylight && col == lastColumn) {
-        drawSunCurve(dc, x, crest, startsDaylight);
-      }
-      previousCrest = daylight ? crest : BOTTOM;
-      previousStartsDaylight = startsDaylight;
       height += increment;
     }
 
-    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+    if (sun != null) {
+      drawSunCurve(dc, crests);
+    }
   }
 
-  function drawSunCurve(dc as Dc, x as Number, crest as Number, joinsHorizon as Boolean) as Void {
-    var top = crest == TOP ? crest : crest - 1;
-    var coreBottom = joinsHorizon ? BOTTOM : crest + CORE_THICKNESS;
-    var bottom = coreBottom == BOTTOM ? BOTTOM : coreBottom + 1;
+  function drawSunCurve(dc as Dc, crests as ByteArray) as Void {
+    var lastColumn = RIGHT - LEFT;
     dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-    dc.fillRectangle(x, top, 1, bottom - top);
+    for (var col = 0; col <= lastColumn; col++) {
+      var crest = crests[col];
+      if (crest == BOTTOM) {
+        continue;
+      }
+
+      var top = crest - OUTLINE;
+      var bottom = crest + CORE_THICKNESS + OUTLINE;
+      if (top < TOP) {
+        top = TOP;
+      }
+      if (bottom > BOTTOM) {
+        bottom = BOTTOM;
+      }
+      dc.fillRectangle(LEFT + col, top, 1, bottom - top);
+
+      if (joinsHorizon(crests, col)) {
+        drawHorizonCap(dc, LEFT + col, crest);
+      }
+    }
+
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-    dc.fillRectangle(x, crest, 1, coreBottom - crest);
+    for (var col = 0; col <= lastColumn; col++) {
+      var crest = crests[col];
+      if (crest < BOTTOM) {
+        var thickness = joinsHorizon(crests, col) ? BOTTOM - crest : CORE_THICKNESS;
+        dc.fillRectangle(LEFT + col, crest, 1, thickness);
+      }
+    }
+  }
+
+  function joinsHorizon(crests as ByteArray, col as Number) as Boolean {
+    return (col > 0 && crests[col - 1] == BOTTOM)
+      || (col < RIGHT - LEFT && crests[col + 1] == BOTTOM);
+  }
+
+  function drawHorizonCap(dc as Dc, x as Number, crest as Number) as Void {
+    for (var offset = 1; offset <= OUTLINE; offset++) {
+      var left = x - offset;
+      var right = x + offset;
+      var top = crest - OUTLINE + offset;
+      if (left < LEFT) {
+        left = LEFT;
+      }
+      if (right > RIGHT) {
+        right = RIGHT;
+      }
+      dc.fillRectangle(left, top, right - left + 1, BOTTOM - top);
+    }
   }
 
   function drawSunFill(dc as Dc, x as Number, top as Number) as Void {
