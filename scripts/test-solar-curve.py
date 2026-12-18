@@ -29,7 +29,7 @@ def render_overcast_day(folder):
     simulator = shutil.copy(ROOT / "scripts/simulate.sh", scripts)
     subprocess.run(["bash", simulator, folder / "out"], check=True)
     with Image.open(folder / "out/watch-screen.png") as screen:
-        return screen.crop((58, 118, 107, 148)).convert("L")
+        return screen.crop((112, 118, 161, 148)).convert("L")
 
 
 def check_arc(plot):

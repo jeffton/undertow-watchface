@@ -3,8 +3,8 @@ import Toybox.Lang;
 import Toybox.Math;
 
 module DaylightGraph {
-  const LEFT as Number = 58;
-  const RIGHT as Number = 106;
+  const LEFT as Number = 112;
+  const RIGHT as Number = 160;
   const CENTER_Y as Number = 133;
   const BAND_HEIGHT as Number = 10;
   const TOP as Number = CENTER_Y - 3 * BAND_HEIGHT / 2;

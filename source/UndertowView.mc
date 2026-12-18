@@ -8,6 +8,20 @@ class UndertowView extends WatchUi.WatchFace {
   var bitmaps as Bitmaps;
   var previousSecond as SecondModel?;
 
+  private const SECONDS_X as Number = 106;
+  private const SECONDS_Y as Number = 70;
+  private const SECONDS_WIDTH as Number = 21;
+  private const SECONDS_HEIGHT as Number = 22;
+  private const PULSE_X as Number = 129;
+  private const PULSE_Y as Number = 32;
+  private const PULSE_WIDTH as Number = 31;
+  private const PULSE_HEIGHT as Number = 20;
+  private const NOTIFICATIONS_X as Number = 147;
+  private const NOTIFICATIONS_Y as Number = 94;
+  private const NOTIFICATIONS_RADIUS as Number = 16;
+  private const NOTIFICATIONS_PAD as Number = NOTIFICATIONS_RADIUS + 1;
+  private const NOTIFICATIONS_SIZE as Number = 2 * NOTIFICATIONS_PAD + 1;
+
   (:debug)
   function initialize() {
     WatchFace.initialize();
@@ -54,62 +68,37 @@ class UndertowView extends WatchUi.WatchFace {
       return;
     }
 
-    var diff = self.models.secondModel.compare(previousSecond);
-    previousSecond = self.models.secondModel;
-    
-    switch (diff) {
-      case SecondModel.UPDATE_DIFF_SECONDS:
-        drawSeconds(dc, true);
-        break;
-      case SecondModel.UPDATE_DIFF_SECONDS_AND_PULSE:
-        dc.setClip(
-            176 - 67, // left of seconds
-            26, // top of pulse number
-            55, // to right of pulse number
-            82 // to bottom of seconds
-          ); 
+    var previous = previousSecond;
+    var current = models.secondModel;
+    previousSecond = current;
+    dc.setClip(SECONDS_X, SECONDS_Y, SECONDS_WIDTH, SECONDS_HEIGHT);
+    drawSeconds(dc);
 
-          drawPulse(dc);
-          drawSeconds(dc, false);
-        break;
-      case SecondModel.UPDATE_DIFF_ALL:
-          dc.setClip(
-            176 - 67, // left of seconds
-            26, // top of pulse number
-            65, // to right edge -2px
-            88 // to bottom of pulse
-          );
-
-          drawPulse(dc);
-          drawSeconds(dc, false);
-          drawNotifications(dc);
-        break;
+    if (previous == null || !current.heartRate.equals(previous.heartRate)) {
+      dc.setClip(PULSE_X, PULSE_Y, PULSE_WIDTH, PULSE_HEIGHT);
+      drawPulse(dc);
+    }
+    if (previous == null || current.notificationsChanged(previous)) {
+      dc.setClip(NOTIFICATIONS_X - NOTIFICATIONS_PAD, NOTIFICATIONS_Y - NOTIFICATIONS_PAD,
+                 NOTIFICATIONS_SIZE, NOTIFICATIONS_SIZE);
+      drawNotifications(dc);
     }
   }
 
-  function drawSeconds(dc as Dc, setClip as Boolean) {
-    var x = 176 - 67;
-    var y = 80;
-
-    if (setClip) {
-      dc.setClip(x, y + 5, 21, 22);
-    }
-
-    // custom background to not overlap alarm indicator
+  function drawSeconds(dc as Dc) as Void {
     dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-    dc.fillRectangle(x, y + 5, 21, 22);
-
+    dc.fillRectangle(SECONDS_X, SECONDS_Y, SECONDS_WIDTH, SECONDS_HEIGHT);
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     dc.drawText(
-      x,
-      y,
+      SECONDS_X,
+      SECONDS_Y - 5,
       Graphics.FONT_GLANCE_NUMBER,
       self.models.secondModel.seconds,
       Graphics.TEXT_JUSTIFY_LEFT
     );
   }
 
-  function drawMainScreen(dc as Dc) {
+  function drawMainScreen(dc as Dc) as Void {
     // Background
     dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
     dc.fillRectangle(0, 0, 176, 176);
@@ -120,86 +109,90 @@ class UndertowView extends WatchUi.WatchFace {
     var isDaytime = sun == null || sun.height(now) >= 0;
 
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-    // all of these need white on transparent
     drawDate(dc);
-    drawWeather(dc, isDaytime);
-    if (!drawSeaTemperature(dc)) {
-      drawAltitude(dc);
-    }
     drawTime(dc);
     drawAlarm(dc);
-    drawMetricsRow(dc, weather, now);
+    drawBattery(dc);
+    drawWeather(dc, isDaytime);
+    drawSeaAndSun(dc, weather, now);
+    DaylightGraph.draw(dc, weather, now);
+    drawBarometer(dc);
     drawRecoveryTime(dc);
-
-    // these set varying colors
     drawActiveMinutes(dc);
-    drawNotifications(dc);
     drawActivityCount(dc);
+    drawSteps(dc);
+    drawNotifications(dc);
   }
 
-  function drawDate(dc as Dc) {
+  function drawDate(dc as Dc) as Void {
     dc.drawText(
-      68,
-      0,
+      70,
+      3,
       Graphics.FONT_GLANCE,
       self.models.dayModel.date,
       Graphics.TEXT_JUSTIFY_CENTER
     );
   }
 
-  function drawWeather(dc as Dc, isDaytime as Boolean) {
+  function drawWeather(dc as Dc, isDaytime as Boolean) as Void {
     drawWeatherCondition(dc, isDaytime);
 
     dc.drawText(
-      30,
-      20,
+      28,
+      92,
       Graphics.FONT_GLANCE,
       self.models.weatherModel.temperature,
       Graphics.TEXT_JUSTIFY_LEFT
     );
 
     dc.drawText(
-      80,
-      20,
+      84,
+      92,
       Graphics.FONT_GLANCE,
       self.models.weatherModel.windSpeed,
       Graphics.TEXT_JUSTIFY_LEFT
     );
 
     if (self.models.weatherModel.windDirection != null) {
-      drawWindBearing(dc, 68, 33, self.models.weatherModel.windDirection);
+      drawWindBearing(dc, 73, 105, self.models.weatherModel.windDirection);
     }
   }
 
-  function drawMetricsRow(dc as Dc, weather as WeatherModel, now as Number) as Void {
-    drawSunTimesAndBadges(dc, weather, now);
-    DaylightGraph.draw(dc, weather, now);
-    drawBarometer(dc);
-    drawSteps(dc);
-    drawBattery(dc);
+  function drawSeaAndSun(dc as Dc, weather as WeatherModel, now as Number) as Void {
+    var solarX = 84;
+    var temperature = weather.seaTemperature;
+    if (temperature == null) {
+      drawAltitude(dc);
+    } else {
+      var wideTemperature = dc.getTextWidthInPixels(temperature, Graphics.FONT_TINY) > 33;
+      if (wideTemperature || dc.getTextWidthInPixels(weather.waveHeight, Graphics.FONT_TINY) > 29) {
+        solarX += 3;
+      }
+      drawSeaTemperature(dc, temperature, wideTemperature ? 6 : 9);
+    }
+    drawSunTimesAndBadges(dc, weather, now, solarX);
   }
 
-  function drawSunTimesAndBadges(dc as Dc, weather as WeatherModel, now as Number) as Void {
-    var x = 34;
+  function drawSunTimesAndBadges(dc as Dc, weather as WeatherModel, now as Number, x as Number) as Void {
     var centerY = DaylightGraph.CENTER_Y;
     var uv = weather.uvIndex;
     var precipitation = weather.precipitation;
     var showUv = uv != null && uv > 0;
     var showUmbrella = precipitation != null && precipitation >= 80;
     var events = self.models.sunTimes.next(now);
-    var firstY = centerY - (showUv || showUmbrella || events[1] != null ? 21 : 12);
+    var firstY = centerY - (showUv || showUmbrella || events[1] != null ? 23 : 12);
     var secondY = centerY - 4;
 
     dc.drawText(x, firstY, Graphics.FONT_TINY, Utils.formatTimeMoment(events[0]), Graphics.TEXT_JUSTIFY_CENTER);
     if (showUv) {
-      var uvX = showUmbrella ? x - 7 : x;
+      var uvX = showUmbrella ? x - 8 : x;
       dc.fillRectangle(uvX - 10, secondY + 4, 20, 17);
       dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
       dc.drawText(uvX, secondY, Graphics.FONT_TINY, uv, Graphics.TEXT_JUSTIFY_CENTER);
       dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     }
     if (showUmbrella) {
-      var umbrellaX = showUv ? x + 6 : x - 4;
+      var umbrellaX = showUv ? x + 5 : x - 5;
       dc.drawBitmap(umbrellaX, secondY + 8, bitmaps.getBitmap(Bitmaps.UMBRELLA, Rez.Drawables.umbrella));
     }
     if (!showUv && !showUmbrella && events[1] != null) {
@@ -207,9 +200,9 @@ class UndertowView extends WatchUi.WatchFace {
     }
   }
 
-  function drawWeatherCondition(dc as Dc, isDaytime as Boolean) {
-    var x = 10;
-    var y = 24;
+  function drawWeatherCondition(dc as Dc, isDaytime as Boolean) as Void {
+    var x = 8;
+    var y = 96;
 
     var conditionValue = self.models.weatherModel.condition;
     if (conditionValue == null) {
@@ -244,7 +237,7 @@ class UndertowView extends WatchUi.WatchFace {
     return null;
   }
 
-  function drawWindBearing(dc as Dc, x, y, angle) {
+  function drawWindBearing(dc as Dc, x as Number, y as Number, angle as Numeric) as Void {
     angle = -angle - 90; // wind bearing is 0 = North and clockwise, also it's actually direction so we flip it 180 (-90 instead of +90)
     var radians = Math.toRadians(angle);
     var radius = 8;
@@ -292,9 +285,9 @@ class UndertowView extends WatchUi.WatchFace {
     }
   }
 
-  function drawSteps(dc as Dc) {
-    var x = 145;
-    var y = DaylightGraph.CENTER_Y;
+  function drawSteps(dc as Dc) as Void {
+    var x = 29;
+    var y = 30;
 
     var steps = self.models.minuteModel.steps;
 
@@ -305,8 +298,8 @@ class UndertowView extends WatchUi.WatchFace {
   }
 
   function drawBattery(dc as Dc) as Void {
-    var x = 161;
-    var y = DaylightGraph.CENTER_Y - 8;
+    var x = 54;
+    var y = 27;
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     dc.drawBitmap(x, y, bitmaps.getBitmap(Bitmaps.BATTERY, Rez.Drawables.battery));
     var height = Utils.scaleValue(self.models.minuteModel.battery, 100, 10);
@@ -447,64 +440,50 @@ class UndertowView extends WatchUi.WatchFace {
       if (fullCircles == 1) {
         dc.drawBitmap(x - 9, y - 9, bitmaps.getBitmap(Bitmaps.CHECK, Rez.Drawables.check));
       } else {
-        dc.fillCircle(x, y, 9);
+        dc.fillCircle(x, y, fullCircles >= 10 ? 12 : 9);
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, y - 12, Graphics.FONT_TINY, fullCircles, Graphics.TEXT_JUSTIFY_CENTER);
       }
     }
   }
 
-  function drawTime(dc as Dc) {
+  function drawTime(dc as Dc) as Void {
     var clockTime = self.models.secondModel.clockTime;
-    var timeString = Lang.format("$1$:$2$", [
-      clockTime.hour,
-      clockTime.min.format("%02d"),
-    ]);
+    var timeString = Utils.formatTime(clockTime.hour, clockTime.min);
     dc.drawText(
-      176 - 72,
-      58,
+      102,
+      40,
       Graphics.FONT_NUMBER_THAI_HOT,
       timeString,
       Graphics.TEXT_JUSTIFY_RIGHT
     );
-    drawSeconds(dc, false);
+    drawSeconds(dc);
   }
 
-  function drawAlarm(dc) {
+  function drawAlarm(dc as Dc) as Void {
     if (self.models.dayModel.alarm) {
-      dc.drawBitmap(176-61, 73, bitmaps.getBitmap(Bitmaps.ALARM, Rez.Drawables.alarm));
+      dc.drawBitmap(78, 30, bitmaps.getBitmap(Bitmaps.ALARM, Rez.Drawables.alarm));
     }
   }
 
-  function drawSeaTemperature(dc as Dc) as Boolean {
-    var temperature = self.models.weatherModel.seaTemperature;
-    if (temperature == null) {
-      return false;
+  function drawSeaTemperature(dc as Dc, temperature as String, x as Number) as Void {
+    dc.drawBitmap(x, 118, bitmaps.getBitmap(Bitmaps.WAVES, Rez.Drawables.waves));
+    dc.drawText(x + 19, 110, Graphics.FONT_TINY, temperature, Graphics.TEXT_JUSTIFY_LEFT);
+    var direction = models.weatherModel.waveDirection;
+    if (direction != null) {
+      drawWindBearing(dc, 21, 141, direction);
     }
-    
-    var x = 5;
-    var y = 49;
-
-    dc.drawBitmap(x, y, bitmaps.getBitmap(Bitmaps.WAVES, Rez.Drawables.waves));
-    dc.drawText(x + 18, y - 8, Graphics.FONT_TINY, temperature, Graphics.TEXT_JUSTIFY_LEFT);
-    if (self.models.weatherModel.waveDirection != null) {
-      drawWindBearing(dc, x + 58, y + 4, self.models.weatherModel.waveDirection);
-    }
-    dc.drawText(x + 72, y - 8, Graphics.FONT_TINY, self.models.weatherModel.waveHeight, Graphics.TEXT_JUSTIFY_LEFT);
-    
-    return true;
+    dc.drawText(32, 129, Graphics.FONT_TINY, models.weatherModel.waveHeight, Graphics.TEXT_JUSTIFY_LEFT);
   }
 
-  function drawAltitude(dc as Dc) {
-    var x = 22;
-    var y = 48;
-    dc.drawBitmap(x, y, bitmaps.getBitmap(Bitmaps.MOUNTAINS, Rez.Drawables.mountains));
-    dc.drawText(x + 18, y - 7, Graphics.FONT_TINY, self.models.minuteModel.altitude, Graphics.TEXT_JUSTIFY_LEFT);
+  function drawAltitude(dc as Dc) as Void {
+    dc.drawBitmap(27, 118, bitmaps.getBitmap(Bitmaps.MOUNTAINS, Rez.Drawables.mountains));
+    dc.drawText(35, 129, Graphics.FONT_TINY, models.minuteModel.altitude, Graphics.TEXT_JUSTIFY_CENTER);
   }
 
-  function drawBarometer(dc as Dc) {
-    var x = 120;
-    var y = DaylightGraph.CENTER_Y;
+  function drawBarometer(dc as Dc) as Void {
+    var x = 117;
+    var y = 105;
 
     /* If close to the sea (where sea temperature is available), use absolute pressure. Altitude is often
     inaccurate so we're better off assuming it's close to zero.
@@ -554,10 +533,12 @@ class UndertowView extends WatchUi.WatchFace {
   }
 
 
-  function drawNotifications(dc as Dc) {
-    var x = 154;
-    var y = 94;
-    var radius = 18;
+  function drawNotifications(dc as Dc) as Void {
+    var x = NOTIFICATIONS_X;
+    var y = NOTIFICATIONS_Y;
+    var radius = NOTIFICATIONS_RADIUS;
+    dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+    dc.fillRectangle(x - NOTIFICATIONS_PAD, y - NOTIFICATIONS_PAD, NOTIFICATIONS_SIZE, NOTIFICATIONS_SIZE);
 
     var notifications = self.models.secondModel.notificationCount;
     if (models.secondModel.doNotDisturb) {
@@ -569,8 +550,6 @@ class UndertowView extends WatchUi.WatchFace {
       dc.fillCircle(x, y, radius);
       dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
     } else {
-      dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-      dc.fillCircle(x, y, radius);
       dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
       dc.setPenWidth(2);
       dc.drawCircle(x, y, radius);
@@ -578,22 +557,23 @@ class UndertowView extends WatchUi.WatchFace {
     dc.drawText(
       x,
       y - 2,
-      Graphics.FONT_NUMBER_MILD,
+      !models.secondModel.doNotDisturb && models.secondModel.notificationCount >= 10
+        ? Graphics.FONT_GLANCE_NUMBER : Graphics.FONT_NUMBER_MILD,
       notifications,
       Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
     );
   }
 
-  function drawPulse(dc as Dc) {
+  function drawPulse(dc as Dc) as Void {
     // small box behind transparent text so text background
     // doesn't overlap heart or ring
     dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-    dc.fillRectangle(129, 32, 31, 20);
+    dc.fillRectangle(PULSE_X, PULSE_Y, PULSE_WIDTH, PULSE_HEIGHT);
 
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     dc.drawText(
-      113 + 31,
-      26,
+      PULSE_X + PULSE_WIDTH / 2,
+      PULSE_Y - 6,
       Graphics.FONT_GLANCE_NUMBER,
       self.models.secondModel.heartRate,
       Graphics.TEXT_JUSTIFY_CENTER

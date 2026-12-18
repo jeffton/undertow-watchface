@@ -4,12 +4,6 @@ import Toybox.Activity;
 
 class SecondModel {
 
-  enum Diff {
-    UPDATE_DIFF_SECONDS,
-    UPDATE_DIFF_SECONDS_AND_PULSE,
-    UPDATE_DIFF_ALL
-  }
-
   var clockTime as ClockTime;
 
   var seconds as String;
@@ -34,20 +28,9 @@ class SecondModel {
     self.heartRate = heartRateNumber == null ? "--" : heartRateNumber;
   }
 
-  function compare(other as SecondModel?) as Diff {
-    if (other == null) {
-      return UPDATE_DIFF_ALL;
-    }
-
-    if (other.notificationCount == self.notificationCount &&
-      other.isPhoneConnected == self.isPhoneConnected &&
-      other.doNotDisturb == self.doNotDisturb) {
-      if (other.heartRate.equals(self.heartRate)) {
-        return UPDATE_DIFF_SECONDS;
-      } else {
-        return UPDATE_DIFF_SECONDS_AND_PULSE;
-      }
-    }
-    return UPDATE_DIFF_ALL;
+  function notificationsChanged(previous as SecondModel) as Boolean {
+    return isPhoneConnected != previous.isPhoneConnected ||
+      doNotDisturb != previous.doNotDisturb ||
+      (!doNotDisturb && notificationCount != previous.notificationCount);
   }
 }
