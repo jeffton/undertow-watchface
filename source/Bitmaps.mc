@@ -5,6 +5,7 @@ class Bitmaps {
   var heart as LazyBitmap = new LazyBitmap();
   var weather as LazyBitmap = new LazyBitmap();
   var overlay as LazyBitmap = new LazyBitmap();
+  var notification as LazyBitmap = new LazyBitmap();
 
   enum FixedIcon {
     STEPS,
@@ -17,6 +18,8 @@ class Bitmaps {
     ALARM,
     UMBRELLA,
     BATTERY,
+    BAROMETER,
+    UV,
     WAVES,
     MOUNTAINS,
     FIXED_COUNT

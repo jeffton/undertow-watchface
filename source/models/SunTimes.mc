@@ -17,6 +17,17 @@ class SunTimes {
     }
   }
 
+  function isSunrise(event as Moment?) as Boolean? {
+    if (event != null) {
+      for (var i = 0; i < self.events.size(); i++) {
+        if (self.events[i] == event) {
+          return i % 2 == 0;
+        }
+      }
+    }
+    return null;
+  }
+
   function next(now as Number) as [Moment?, Moment?] {
     var elapsed = now - Gregorian.SECONDS_PER_HOUR;
     for (var i = 0; i < self.events.size(); i++) {

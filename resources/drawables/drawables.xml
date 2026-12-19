@@ -29,6 +29,10 @@
     <bitmap dithering="none" id="weatherFog" filename="weather-fog.png" />
     <bitmap dithering="none" id="umbrella" filename="umbrella.png" />
     <bitmap dithering="none" id="battery" filename="battery.png" />
+    <bitmap dithering="none" id="barometer" filename="barometer.png" />
+    <bitmap dithering="none" id="notification" filename="notification.png" />
+    <bitmap dithering="none" id="notificationOffline" filename="notification-offline.png" />
+    <bitmap dithering="none" id="uv" filename="uv.png" />
     <bitmap dithering="none" id="activeLeft" filename="active-left.png" />
     <bitmap dithering="none" id="activeRight" filename="active-right.png" />
 </drawables>

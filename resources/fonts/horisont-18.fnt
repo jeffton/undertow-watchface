@@ -1,0 +1,20 @@
+info face="Horisont 18" size=18 bold=1 italic=0 charset="" unicode=1 stretchH=100 smooth=0 aa=1 padding=0,0,0,0 spacing=0,0 outline=0
+common lineHeight=12 base=12 scaleW=123 scaleH=12 pages=1 packed=0 alphaChnl=1 redChnl=0 greenChnl=0 blueChnl=0
+page id=0 file="horisont-18.png"
+chars count=16
+char id=45 x=0 y=0 width=4 height=2 xoffset=1 yoffset=6 xadvance=6 page=0 chnl=15
+char id=46 x=4 y=0 width=3 height=3 xoffset=1 yoffset=9 xadvance=5 page=0 chnl=15
+char id=48 x=7 y=0 width=8 height=12 xoffset=1 yoffset=0 xadvance=10 page=0 chnl=15
+char id=49 x=15 y=0 width=9 height=12 xoffset=1 yoffset=0 xadvance=10 page=0 chnl=15
+char id=50 x=24 y=0 width=8 height=12 xoffset=1 yoffset=0 xadvance=10 page=0 chnl=15
+char id=51 x=32 y=0 width=9 height=12 xoffset=0 yoffset=0 xadvance=10 page=0 chnl=15
+char id=52 x=41 y=0 width=10 height=12 xoffset=0 yoffset=0 xadvance=10 page=0 chnl=15
+char id=53 x=51 y=0 width=8 height=12 xoffset=1 yoffset=0 xadvance=10 page=0 chnl=15
+char id=54 x=59 y=0 width=8 height=12 xoffset=1 yoffset=0 xadvance=10 page=0 chnl=15
+char id=55 x=67 y=0 width=8 height=12 xoffset=1 yoffset=0 xadvance=10 page=0 chnl=15
+char id=56 x=75 y=0 width=8 height=12 xoffset=1 yoffset=0 xadvance=10 page=0 chnl=15
+char id=57 x=83 y=0 width=8 height=12 xoffset=1 yoffset=0 xadvance=10 page=0 chnl=15
+char id=58 x=91 y=0 width=3 height=10 xoffset=2 yoffset=2 xadvance=7 page=0 chnl=15
+char id=109 x=94 y=0 width=15 height=10 xoffset=1 yoffset=2 xadvance=17 page=0 chnl=15
+char id=176 x=109 y=0 width=5 height=6 xoffset=1 yoffset=0 xadvance=7 page=0 chnl=15
+char id=215 x=114 y=0 width=9 height=9 xoffset=1 yoffset=1 xadvance=11 page=0 chnl=15

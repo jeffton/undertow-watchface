@@ -56,7 +56,7 @@ class DemoModelsRepository {
         self.minuteModel.stress = 33;
         self.minuteModel.recoveryTime = 17;
         self.minuteModel.activeMinutes = new DailyWeekly(50, 150, 300);
-        self.minuteModel.steps = new DailyWeekly(8000, 8000, 10000);
+        self.minuteModel.steps = new DailyWeekly(24000, 24000, 10000);
         self.minuteModel.altitude = "2200m";
         self.minuteModel.pressure = 1030.0;
         self.minuteModel.seaLevelPressure = 1030.0;
