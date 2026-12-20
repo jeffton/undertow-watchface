@@ -18,13 +18,14 @@ class UndertowView extends WatchUi.WatchFace {
   private const PULSE_WIDTH as Number = 31;
   private const PULSE_HEIGHT as Number = 20;
   private const NOTIFICATIONS_X as Number = 133;
-  private const NOTIFICATIONS_Y as Number = 77;
+  private const NOTIFICATIONS_Y as Number = 75;
   private const NOTIFICATIONS_WIDTH as Number = 32;
-  private const NOTIFICATIONS_HEIGHT as Number = 28;
+  private const NOTIFICATIONS_HEIGHT as Number = 27;
   private const STEPS_BAR_X as Number = 17;
   private const STEPS_BAR_Y as Number = 45;
   private const STEPS_BAR_WIDTH as Number = 58;
   private const WEATHER_MAX_WIDTH as Number = 156;
+  private const BEARING_SIZE as Number = 11;
 
   private var clockFont as FontResource = WatchUi.loadResource(Rez.Fonts.HorisontClock) as FontResource;
   private var goalFont as FontResource = WatchUi.loadResource(Rez.Fonts.Horisont13) as FontResource;
@@ -216,7 +217,7 @@ class UndertowView extends WatchUi.WatchFace {
     var altitude = models.minuteModel.altitude;
 
     var font = textFont;
-    var textY = 131;
+    var textY = 130;
     var gap = 3;
     var hasIcon = icon != null;
     var totalWidth = measureWeatherRow(dc, font, gap, weather, hasIcon);
@@ -226,44 +227,44 @@ class UndertowView extends WatchUi.WatchFace {
     }
     if (totalWidth > WEATHER_MAX_WIDTH) {
       font = compactFont;
-      textY = 132;
+      textY = 131;
       totalWidth = measureWeatherRow(dc, font, gap, weather, hasIcon);
     }
     if (totalWidth > WEATHER_MAX_WIDTH) {
       font = goalFont;
-      textY = 135;
+      textY = 134;
       gap = 1;
       totalWidth = measureWeatherRow(dc, font, gap, weather, hasIcon);
     }
 
     var x = (176 - totalWidth) / 2;
     if (icon != null) {
-      dc.drawBitmap(x, 134, bitmaps.weather.getBitmap(icon));
+      dc.drawBitmap(x, 133, bitmaps.weather.getBitmap(icon));
       x += 13 + gap;
     }
     dc.drawText(x, textY, font, air, Graphics.TEXT_JUSTIFY_LEFT);
     x += dc.getTextWidthInPixels(air, font) + gap;
     if (windDir != null) {
-      drawBearing(dc, x, 136, windDir);
-      x += 10 + gap;
+      drawBearing(dc, x, 135, windDir);
+      x += BEARING_SIZE + gap;
     }
     dc.drawText(x, textY, font, wind, Graphics.TEXT_JUSTIFY_LEFT);
     x += dc.getTextWidthInPixels(wind, font) + gap;
 
     if (sea == null) {
-      dc.drawBitmap(x, 135, bitmaps.getBitmap(Bitmaps.MOUNTAINS, Rez.Drawables.mountains));
+      dc.drawBitmap(x, 134, bitmaps.getBitmap(Bitmaps.MOUNTAINS, Rez.Drawables.mountains));
       x += 16 + gap;
       dc.drawText(x, textY, font, altitude, Graphics.TEXT_JUSTIFY_LEFT);
       return;
     }
 
-    dc.drawBitmap(x, 137, bitmaps.getBitmap(Bitmaps.WAVES, Rez.Drawables.waves));
+    dc.drawBitmap(x, 136, bitmaps.getBitmap(Bitmaps.WAVES, Rez.Drawables.waves));
     x += 13 + gap;
     dc.drawText(x, textY, font, sea, Graphics.TEXT_JUSTIFY_LEFT);
     x += dc.getTextWidthInPixels(sea, font) + gap;
     if (waveDir != null) {
-      drawBearing(dc, x, 136, waveDir);
-      x += 10 + gap;
+      drawBearing(dc, x, 135, waveDir);
+      x += BEARING_SIZE + gap;
     }
     dc.drawText(x, textY, font, wave, Graphics.TEXT_JUSTIFY_LEFT);
   }
@@ -280,7 +281,7 @@ class UndertowView extends WatchUi.WatchFace {
       width += 13 + gap;
     }
     if (weather.windDirection != null) {
-      width += 10 + gap;
+      width += BEARING_SIZE + gap;
     }
     var sea = weather.seaTemperature;
     if (sea == null) {
@@ -288,7 +289,7 @@ class UndertowView extends WatchUi.WatchFace {
     } else {
       width += gap + 13 + gap + dc.getTextWidthInPixels(sea, font) + gap + dc.getTextWidthInPixels(weather.waveHeight, font);
       if (weather.waveDirection != null) {
-        width += 10 + gap;
+        width += BEARING_SIZE + gap;
       }
     }
     return width;
@@ -317,8 +318,8 @@ class UndertowView extends WatchUi.WatchFace {
     var normalized = bearing.toFloat();
     normalized -= Math.floor(normalized / 360.0) * 360.0;
     var index = ((Math.round(normalized / 22.5).toNumber() % 16) + 16) % 16;
-    dc.setClip(x, y, 10, 10);
-    dc.drawBitmap(x - index * 10, y, bitmaps.getBitmap(Bitmaps.ARROWS, Rez.Drawables.arrows));
+    dc.setClip(x, y, BEARING_SIZE, BEARING_SIZE);
+    dc.drawBitmap(x - index * BEARING_SIZE, y, bitmaps.getBitmap(Bitmaps.ARROWS, Rez.Drawables.arrows));
     dc.setClip(0, 0, 176, 176);
   }
 
@@ -467,11 +468,11 @@ class UndertowView extends WatchUi.WatchFace {
     dc.drawBitmap(NOTIFICATIONS_X, NOTIFICATIONS_Y, bitmaps.notification.getBitmap(sprite));
     dc.setColor(connected ? Graphics.COLOR_BLACK : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     if (current.doNotDisturb) {
-      dc.fillRectangle(NOTIFICATIONS_X + 11, NOTIFICATIONS_Y + 11, 9, 3);
+      dc.fillRectangle(NOTIFICATIONS_X + 11, NOTIFICATIONS_Y + 13, 9, 3);
     } else {
       var label = current.notificationCount.toString();
       var x = NOTIFICATIONS_X + (NOTIFICATIONS_WIDTH - dc.getTextWidthInPixels(label, numberFont)) / 2;
-      dc.drawText(x, NOTIFICATIONS_Y + 5, numberFont, label, Graphics.TEXT_JUSTIFY_LEFT);
+      dc.drawText(x, NOTIFICATIONS_Y + 7, numberFont, label, Graphics.TEXT_JUSTIFY_LEFT);
     }
   }
 

@@ -102,8 +102,6 @@ class WakeSyncService {
   function getBody(lastWorkout as Number) as Dictionary {
     return {
       "format" => "compact",
-      "cloudLayers" => 1,
-      "hourlyPrecipitation" => 1,
       "hours" => 16,
       "awake" => 1,
       "lastWorkout" => workoutTimestamp(lastWorkout)

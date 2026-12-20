@@ -10,7 +10,7 @@ from PIL import Image
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PLOT = (3, 105, 137, 132)
+PLOT = (3, 106, 137, 130)
 
 
 def read_plot(path):

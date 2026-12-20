@@ -23,12 +23,8 @@ class CloudForecast {
       var seconds = (row[0] as Number) - self.firstHour;
       if (seconds >= 0 && seconds < HOURS * SECONDS_PER_HOUR && seconds % SECONDS_PER_HOUR == 0) {
         var index = seconds / SECONDS_PER_HOUR;
-        if (row.size() > ROW_INDEX && row[ROW_INDEX] instanceof Number) {
-          self.samples[index] = row[ROW_INDEX] as Number;
-        }
-        if (row.size() > RAIN_INDEX && row[RAIN_INDEX] != null && (row[RAIN_INDEX] instanceof Number || row[RAIN_INDEX] instanceof Float || row[RAIN_INDEX] instanceof Double)) {
-          rain[index] = row[RAIN_INDEX] as Numeric;
-        }
+        self.samples[index] = row[ROW_INDEX] as Number?;
+        rain[index] = row[RAIN_INDEX] as Numeric?;
       }
     }
   }
