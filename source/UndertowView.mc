@@ -10,9 +10,9 @@ class UndertowView extends WatchUi.WatchFace {
   private var daylight as DaylightGraph = new DaylightGraph();
 
   private const SECONDS_X as Number = 106;
-  private const SECONDS_Y as Number = 70;
+  private const SECONDS_Y as Number = 85;
   private const SECONDS_WIDTH as Number = 19;
-  private const SECONDS_HEIGHT as Number = 16;
+  private const SECONDS_HEIGHT as Number = 13;
   private const PULSE_X as Number = 129;
   private const PULSE_Y as Number = 32;
   private const PULSE_WIDTH as Number = 31;
@@ -21,14 +21,16 @@ class UndertowView extends WatchUi.WatchFace {
   private const NOTIFICATIONS_Y as Number = 77;
   private const NOTIFICATIONS_WIDTH as Number = 32;
   private const NOTIFICATIONS_HEIGHT as Number = 28;
+  private const STEPS_BAR_X as Number = 17;
+  private const STEPS_BAR_Y as Number = 45;
+  private const STEPS_BAR_WIDTH as Number = 58;
+  private const WEATHER_MAX_WIDTH as Number = 156;
 
   private var clockFont as FontResource = WatchUi.loadResource(Rez.Fonts.HorisontClock) as FontResource;
   private var goalFont as FontResource = WatchUi.loadResource(Rez.Fonts.Horisont13) as FontResource;
-  private var secondsFont as FontResource = WatchUi.loadResource(Rez.Fonts.Horisont14) as FontResource;
+  private var compactFont as FontResource = WatchUi.loadResource(Rez.Fonts.Horisont14) as FontResource;
   private var textFont as FontResource = WatchUi.loadResource(Rez.Fonts.Horisont15) as FontResource;
-  private var compactFont as FontResource = WatchUi.loadResource(Rez.Fonts.Horisont16) as FontResource;
   private var numberFont as FontResource = WatchUi.loadResource(Rez.Fonts.Horisont18) as FontResource;
-  private var notificationFont as FontResource = WatchUi.loadResource(Rez.Fonts.Horisont19) as FontResource;
 
   (:debug)
   function initialize() {
@@ -58,14 +60,10 @@ class UndertowView extends WatchUi.WatchFace {
 
     var now = models.forecastTime();
     var weather = models.weatherModel;
-    var sun = weather.sun;
-    drawHeader(dc);
-    drawSunTimesAndBadges(dc, weather, now);
+    drawHeader(dc, weather, now);
     daylight.draw(dc, weather, now);
     drawBarometer(dc);
-    drawWeather(dc, weather, sun == null || sun.height(now) >= 0);
-    drawStatus(dc);
-    drawWater(dc, weather);
+    drawWeatherRow(dc, weather);
     drawRecoveryTime(dc);
     drawActiveMinutes(dc);
     drawActivityCount(dc);
@@ -93,192 +91,235 @@ class UndertowView extends WatchUi.WatchFace {
     }
   }
 
-  private function drawHeader(dc as Dc) as Void {
-    var date = models.dayModel.date;
-    var dateFont = dc.getTextWidthInPixels(date, textFont) > 55 ? secondsFont : textFont;
-    dc.drawText(16, dateFont == textFont ? 18 : 20, dateFont, date, Graphics.TEXT_JUSTIFY_LEFT);
+  private function drawHeader(dc as Dc, weather as WeatherModel, now as Number) as Void {
+    drawDateAndBattery(dc);
+    drawSunAndUv(dc, weather, now);
     drawSteps(dc);
     var time = models.secondModel.clockTime;
-    dc.drawText(time.hour < 10 ? 35 : 14, 42, clockFont,
+    dc.drawText(time.hour < 10 ? 35 : 14, 56, clockFont,
         Utils.formatTime(time.hour, time.min), Graphics.TEXT_JUSTIFY_LEFT);
+    if (models.dayModel.alarm) {
+      dc.drawBitmap(111, 72, bitmaps.getBitmap(Bitmaps.ALARM, Rez.Drawables.alarm));
+    }
     drawSeconds(dc);
+  }
+
+  private function drawDateAndBattery(dc as Dc) as Void {
+    var date = models.dayModel.date;
+    var dateFont = textFont;
+    var dateWidth = dc.getTextWidthInPixels(date, dateFont);
+    var dateY = 2;
+    if (dateWidth > 56) {
+      dateFont = compactFont;
+      dateWidth = dc.getTextWidthInPixels(date, dateFont);
+      dateY = 3;
+    }
+    var dateX = 87 - dateWidth;
+    if (dateX < 31) {
+      dateX = 31;
+    }
+    dc.drawText(dateX, dateY, dateFont, date, Graphics.TEXT_JUSTIFY_LEFT);
+    drawBattery(dc, 91, 5);
+  }
+
+  private function drawBattery(dc as Dc, x as Number, y as Number) as Void {
+    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+    dc.fillRectangle(x + 3, y, 3, 2);
+    dc.fillRectangle(x + 1, y + 2, 7, 13);
+    dc.fillRectangle(x, y + 3, 9, 11);
+    dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+    dc.fillRectangle(x + 2, y + 4, 5, 9);
+    var level = Utils.scaleValue(models.minuteModel.battery, 100, 9);
+    if (level > 9) {
+      level = 9;
+    } else if (level < 0) {
+      level = 0;
+    }
+    if (level > 0) {
+      dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+      dc.fillRectangle(x + 2, y + 13 - level, 5, level);
+    }
+    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+  }
+
+  private function drawSunAndUv(dc as Dc, weather as WeatherModel, now as Number) as Void {
+    var events = models.sunTimes.next(now);
+    var event = events[0];
+    var sunText = Utils.formatTimeMoment(event);
+    if (event != null) {
+      var up = models.sunTimes.isSunrise(event);
+      dc.fillRectangle(22, up ? 27 : 32, 3, 2);
+      dc.fillRectangle(20, up ? 29 : 30, 7, 2);
+      dc.fillRectangle(19, up ? 31 : 28, 9, 2);
+    }
+    dc.drawText(29, 20, textFont, sunText, Graphics.TEXT_JUSTIFY_LEFT);
+
+    var uv = weather.uvIndex;
+    if (uv != null && uv > 0) {
+      var uvText = uv.toString();
+      var uvTextWidth = dc.getTextWidthInPixels(uvText, textFont);
+      var pad = uvText.length() == 1 ? 3 : 2;
+      var uvWidth = uvTextWidth + pad * 2;
+      var uvX = 29 + dc.getTextWidthInPixels(sunText, textFont) + 2;
+      dc.fillRectangle(uvX + 2, 23, uvWidth - 4, 15);
+      dc.fillRectangle(uvX + 1, 24, uvWidth - 2, 13);
+      dc.fillRectangle(uvX, 25, uvWidth, 11);
+      dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+      dc.drawText(uvX + pad, 20, textFont, uvText, Graphics.TEXT_JUSTIFY_LEFT);
+      dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+    }
+  }
+
+  private function drawSteps(dc as Dc) as Void {
+    for (var dx = 0; dx < STEPS_BAR_WIDTH; dx += 4) {
+      dc.fillRectangle(STEPS_BAR_X + dx, STEPS_BAR_Y + 1, 2, 2);
+    }
+    var steps = models.minuteModel.steps;
+    if (steps.goal <= 0) {
+      return;
+    }
+    var completed = steps.daily / steps.goal;
+    var remainder = steps.daily % steps.goal;
+    var filled = completed == 1 && remainder == 0
+      ? STEPS_BAR_WIDTH
+      : Utils.scaleValue(remainder, steps.goal, STEPS_BAR_WIDTH);
+    if (filled > STEPS_BAR_WIDTH) {
+      filled = STEPS_BAR_WIDTH;
+    }
+    if (filled > 0) {
+      dc.fillRectangle(STEPS_BAR_X, STEPS_BAR_Y, filled, 3);
+    }
+    if (completed == 1) {
+      dc.drawBitmap(78, 42, bitmaps.getBitmap(Bitmaps.CHECK, Rez.Drawables.check));
+    } else if (completed >= 2) {
+      var label = completed.toString() + (completed < 10 ? "×" : "");
+      dc.drawText(78, 41, goalFont, label, Graphics.TEXT_JUSTIFY_LEFT);
+    }
   }
 
   private function drawSeconds(dc as Dc) as Void {
     dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
     dc.fillRectangle(SECONDS_X, SECONDS_Y, SECONDS_WIDTH, SECONDS_HEIGHT);
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-    dc.drawText(SECONDS_X + 1, SECONDS_Y - 1, secondsFont, models.secondModel.seconds, Graphics.TEXT_JUSTIFY_LEFT);
+    dc.drawText(SECONDS_X + 1, SECONDS_Y - 4, textFont, models.secondModel.seconds, Graphics.TEXT_JUSTIFY_LEFT);
   }
 
-  private function drawSteps(dc as Dc) as Void {
-    var steps = models.minuteModel.steps;
-    var completed = steps.daily / steps.goal;
-    var angle = Utils.scaleValue(steps.daily % steps.goal, steps.goal, 360);
-    var x = completed == 0 ? 87 : 86;
-    var y = completed == 0 ? 28 : 29;
-    if (angle > 0) {
-      var radius = completed < 2 ? 7 : 10;
-      dc.setPenWidth(completed < 2 ? 8 : 3);
-      if (angle == 360) {
-        dc.drawCircle(x, y, radius);
-      } else {
-        dc.drawArc(x, y, radius, Graphics.ARC_CLOCKWISE, 90, 90 - angle);
-      }
-    }
-    if (completed == 0) {
-      dc.drawBitmap(x - 8, y - 8, bitmaps.getBitmap(Bitmaps.STEPS, Rez.Drawables.steps));
-    } else if (completed == 1) {
-      dc.drawBitmap(x - 9, y - 8, bitmaps.getBitmap(Bitmaps.CHECK, Rez.Drawables.check));
-    } else {
-      var label = completed.toString() + (completed < 10 ? "×" : "");
-      var left = x - (dc.getTextWidthInPixels(label, goalFont) + 1) / 2;
-      dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-      for (var dx = -1; dx <= 1; dx++) {
-        for (var dy = -1; dy <= 1; dy++) {
-          dc.drawText(left + dx, y - 6 + dy, goalFont, label, Graphics.TEXT_JUSTIFY_LEFT);
-        }
-      }
-      dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-      dc.drawText(left, y - 6, goalFont, label, Graphics.TEXT_JUSTIFY_LEFT);
-    }
-  }
-
-  private function drawWeather(dc as Dc, weather as WeatherModel, isDaytime as Boolean) as Void {
+  private function drawWeatherRow(dc as Dc, weather as WeatherModel) as Void {
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-    drawWeatherCondition(dc, isDaytime);
+    var icon = getWeatherBitmap(weather.condition);
     var air = weather.temperature;
-    var font = air.length() >= 4 ? compactFont : numberFont;
-    dc.drawText(74, 111, font, air, Graphics.TEXT_JUSTIFY_LEFT);
     var wind = weather.windSpeed;
-    var compact = wind.length() >= 3;
-    font = compact ? textFont : numberFont;
-    var width = dc.getTextWidthInPixels(wind, font);
-    var shift = width < 24 ? (24 - width) / 2 : 0;
-    var x = 143 - width - (shift > 7 ? 7 : shift);
-    dc.drawText(x, compact ? 108 : 111, font, wind, Graphics.TEXT_JUSTIFY_LEFT);
-    drawBearing(dc, x - 9, 118, 6, weather.windDirection);
-  }
+    var windDir = weather.windDirection;
+    var sea = weather.seaTemperature;
+    var wave = weather.waveHeight;
+    var waveDir = weather.waveDirection;
+    var altitude = models.minuteModel.altitude;
 
-  private function drawStatus(dc as Dc) as Void {
-    dc.drawBitmap(145, 112, bitmaps.getBitmap(Bitmaps.BATTERY, Rez.Drawables.battery));
-    var level = Utils.scaleValue(models.minuteModel.battery, 100, 10);
-    if (level > 0) {
-      dc.fillRectangle(148, 115, level, 5);
+    var font = textFont;
+    var textY = 131;
+    var gap = 3;
+    var hasIcon = icon != null;
+    var totalWidth = measureWeatherRow(dc, font, gap, weather, hasIcon);
+    if (totalWidth > WEATHER_MAX_WIDTH) {
+      gap = 2;
+      totalWidth = measureWeatherRow(dc, font, gap, weather, hasIcon);
     }
-    if (models.dayModel.alarm) {
-      dc.drawBitmap(165, 113, bitmaps.getBitmap(Bitmaps.ALARM, Rez.Drawables.alarm));
+    if (totalWidth > WEATHER_MAX_WIDTH) {
+      font = compactFont;
+      textY = 132;
+      totalWidth = measureWeatherRow(dc, font, gap, weather, hasIcon);
     }
-  }
+    if (totalWidth > WEATHER_MAX_WIDTH) {
+      font = goalFont;
+      textY = 135;
+      gap = 1;
+      totalWidth = measureWeatherRow(dc, font, gap, weather, hasIcon);
+    }
 
-  private function drawSunTimesAndBadges(dc as Dc, weather as WeatherModel, now as Number) as Void {
-    var uv = weather.uvIndex;
-    var rain = weather.precipitation;
-    var showUv = uv != null && uv > 0;
-    var showRain = rain != null && rain >= 80;
-    var events = models.sunTimes.next(now);
-    drawSunTime(dc, 5, events[0]);
-    if (showUv) {
-      dc.drawBitmap(62, 88, bitmaps.getBitmap(Bitmaps.UV, Rez.Drawables.uv));
-      dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-      dc.drawText(uv >= 10 ? 63 : 68, 88, compactFont, uv, Graphics.TEXT_JUSTIFY_LEFT);
-      dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+    var x = (176 - totalWidth) / 2;
+    if (icon != null) {
+      dc.drawBitmap(x, 134, bitmaps.weather.getBitmap(icon));
+      x += 13 + gap;
     }
-    if (showRain) {
-      dc.drawBitmap(showUv ? 88 : 68, 91, bitmaps.getBitmap(Bitmaps.UMBRELLA, Rez.Drawables.umbrella));
-    } else if (!showUv && events[1] != null) {
-      drawSunTime(dc, 57, events[1]);
+    dc.drawText(x, textY, font, air, Graphics.TEXT_JUSTIFY_LEFT);
+    x += dc.getTextWidthInPixels(air, font) + gap;
+    if (windDir != null) {
+      drawBearing(dc, x, 136, windDir);
+      x += 10 + gap;
     }
-  }
+    dc.drawText(x, textY, font, wind, Graphics.TEXT_JUSTIFY_LEFT);
+    x += dc.getTextWidthInPixels(wind, font) + gap;
 
-  private function drawSunTime(dc as Dc, x as Number, event as Toybox.Time.Moment?) as Void {
-    dc.drawText(x + 10, 83, textFont, Utils.formatTimeMoment(event), Graphics.TEXT_JUSTIFY_LEFT);
-    if (event != null) {
-      var up = models.sunTimes.isSunrise(event);
-      dc.fillRectangle(x + 3, up ? 90 : 95, 3, 2);
-      dc.fillRectangle(x + 1, up ? 92 : 93, 7, 2);
-      dc.fillRectangle(x, up ? 94 : 91, 9, 2);
-    }
-  }
-
-  private function drawWeatherCondition(dc as Dc, isDaytime as Boolean) as Void {
-    var x = 54;
-    var y = 109;
-
-    var conditionValue = self.models.weatherModel.condition;
-    if (conditionValue == null) {
+    if (sea == null) {
+      dc.drawBitmap(x, 135, bitmaps.getBitmap(Bitmaps.MOUNTAINS, Rez.Drawables.mountains));
+      x += 16 + gap;
+      dc.drawText(x, textY, font, altitude, Graphics.TEXT_JUSTIFY_LEFT);
       return;
     }
 
-    var condition = conditionValue as String;
-    var overlay = getCloudOverlayBitmap(condition);
-    var useSunOrMoon = overlay != null || condition.equals("clear") || condition.equals("fair");
-    var base = useSunOrMoon
-      ? (isDaytime ? Rez.Drawables.weatherSun : Rez.Drawables.weatherMoon)
-      : getWeatherBitmap(condition);
-
-    dc.drawBitmap(x, y, bitmaps.weather.getBitmap(base));
-    if (overlay != null) {
-      dc.drawBitmap(x, y, bitmaps.overlay.getBitmap(overlay));
+    dc.drawBitmap(x, 137, bitmaps.getBitmap(Bitmaps.WAVES, Rez.Drawables.waves));
+    x += 13 + gap;
+    dc.drawText(x, textY, font, sea, Graphics.TEXT_JUSTIFY_LEFT);
+    x += dc.getTextWidthInPixels(sea, font) + gap;
+    if (waveDir != null) {
+      drawBearing(dc, x, 136, waveDir);
+      x += 10 + gap;
     }
+    dc.drawText(x, textY, font, wave, Graphics.TEXT_JUSTIFY_LEFT);
   }
 
-  private function getCloudOverlayBitmap(condition as String) as ResourceId? {
-    switch (condition) {
-      case "partly cloudy":
-      case "partly cloudy 40":
-        return Rez.Drawables.weatherCloud40;
-      case "partly cloudy 20":
-        return Rez.Drawables.weatherCloud20;
-      case "partly cloudy 60":
-        return Rez.Drawables.weatherCloud60;
-      case "partly cloudy 80":
-        return Rez.Drawables.weatherCloud80;
+  private function measureWeatherRow(
+    dc as Dc,
+    font as FontResource,
+    gap as Number,
+    weather as WeatherModel,
+    hasIcon as Boolean
+  ) as Number {
+    var width = dc.getTextWidthInPixels(weather.temperature, font) + gap + dc.getTextWidthInPixels(weather.windSpeed, font);
+    if (hasIcon) {
+      width += 13 + gap;
     }
-    return null;
+    if (weather.windDirection != null) {
+      width += 10 + gap;
+    }
+    var sea = weather.seaTemperature;
+    if (sea == null) {
+      width += gap + 16 + gap + dc.getTextWidthInPixels(models.minuteModel.altitude, font);
+    } else {
+      width += gap + 13 + gap + dc.getTextWidthInPixels(sea, font) + gap + dc.getTextWidthInPixels(weather.waveHeight, font);
+      if (weather.waveDirection != null) {
+        width += 10 + gap;
+      }
+    }
+    return width;
   }
 
-  private function getWeatherBitmap(condition as String) as ResourceId {
+  private function getWeatherBitmap(condition as String?) as ResourceId? {
+    if (condition == null) {
+      return null;
+    }
     switch (condition) {
-      case "heavy clouds":
-        return Rez.Drawables.weatherCloudyLow;
-      case "high clouds":
-        return Rez.Drawables.weatherCloudyHigh;
       case "light rain":
-        return Rez.Drawables.weatherRainLight;
       case "rain":
+        return Rez.Drawables.weatherRainLight;
+      case "heavy rain":
         return Rez.Drawables.weatherRain;
       case "thunder":
         return Rez.Drawables.weatherThunder;
       case "snow":
       case "hail":
         return Rez.Drawables.weatherSnow;
-      case "fog":
-        return Rez.Drawables.weatherFog;
-      default:
-        return Rez.Drawables.weatherCloud;
     }
+    return null;
   }
 
-  private function drawBearing(dc as Dc, x as Number, y as Number, r as Number, bearing as Numeric?) as Void {
-    if (bearing == null) {
-      return;
-    }
-    var angle = Math.toRadians(bearing + 180);
-    var dx = Math.sin(angle);
-    var dy = -Math.cos(angle);
-    var tailX = x - Math.round(r * dx);
-    var tailY = y - Math.round(r * dy);
-    var stepX = dy.abs() >= dx.abs() ? 1 : 0;
-    var stepY = stepX == 0 ? -1 : 0;
-    dc.setPenWidth(1);
-    dc.drawLine(tailX, tailY, x, y);
-    dc.drawLine(tailX + stepX, tailY + stepY, x + stepX, y + stepY);
-    dc.fillPolygon([
-      [x + Math.round(r * dx), y + Math.round(r * dy)],
-      [x + Math.round(-dx + (r - 1) * dy), y + Math.round(-dy - (r - 1) * dx)],
-      [x + Math.round(-dx - (r - 1) * dy), y + Math.round(-dy + (r - 1) * dx)]
-    ]);
+  private function drawBearing(dc as Dc, x as Number, y as Number, bearing as Numeric) as Void {
+    var normalized = bearing.toFloat();
+    normalized -= Math.floor(normalized / 360.0) * 360.0;
+    var index = ((Math.round(normalized / 22.5).toNumber() % 16) + 16) % 16;
+    dc.setClip(x, y, 10, 10);
+    dc.drawBitmap(x - index * 10, y, bitmaps.getBitmap(Bitmaps.ARROWS, Rez.Drawables.arrows));
+    dc.setClip(0, 0, 176, 176);
   }
 
   private function drawBarometer(dc as Dc) as Void {
@@ -287,44 +328,18 @@ class UndertowView extends WatchUi.WatchFace {
     if (pressure == null) {
       return;
     }
-    dc.drawBitmap(106, 88, bitmaps.getBitmap(Bitmaps.BAROMETER, Rez.Drawables.barometer));
+    dc.drawBitmap(145, 108, bitmaps.getBitmap(Bitmaps.BAROMETER, Rez.Drawables.barometer));
     var degrees = 3 * (pressure - 1013.25);
     var angle = Math.toRadians(degrees < -170 ? -170 : degrees > 170 ? 170 : degrees);
     var dx = Math.sin(angle);
     var dy = -Math.cos(angle);
     dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
     dc.fillPolygon([
-      [114 + Math.round(8 * dx), 96 + Math.round(8 * dy)],
-      [114 + Math.round(-4.24 * dx + 2.2 * dy), 96 + Math.round(-4.24 * dy - 2.2 * dx)],
-      [114 + Math.round(-4.24 * dx - 2.2 * dy), 96 + Math.round(-4.24 * dy + 2.2 * dx)]
+      [153 + Math.round(8 * dx), 116 + Math.round(8 * dy)],
+      [153 + Math.round(-4.24 * dx + 2.2 * dy), 116 + Math.round(-4.24 * dy - 2.2 * dx)],
+      [153 + Math.round(-4.24 * dx - 2.2 * dy), 116 + Math.round(-4.24 * dy + 2.2 * dx)]
     ]);
-  }
-
-  private function drawWater(dc as Dc, weather as WeatherModel) as Void {
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-    dc.fillRectangle(0, 135, 176, 41);
-    dc.fillRectangle(56, 134, 64, 1);
-    dc.fillRectangle(66, 133, 44, 1);
-    dc.fillRectangle(73, 132, 30, 1);
-    dc.fillRectangle(80, 131, 16, 1);
-    dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-    var sea = weather.seaTemperature;
-    if (sea == null) {
-      var altitude = models.minuteModel.altitude;
-      var start = 84 - (21 + dc.getTextWidthInPixels(altitude, textFont)) / 2;
-      dc.drawBitmap(start, 135, bitmaps.getBitmap(Bitmaps.MOUNTAINS, Rez.Drawables.mountains));
-      dc.drawText(start + 21, 131, textFont, altitude, Graphics.TEXT_JUSTIFY_LEFT);
-      return;
-    }
-    var degreesWidth = dc.getTextWidthInPixels(sea, textFont);
-    var wave = weather.waveHeight;
-    var width = 46 + degreesWidth + dc.getTextWidthInPixels(wave, textFont);
-    var x = 84 - width / 2;
-    dc.drawBitmap(x, 136, bitmaps.getBitmap(Bitmaps.WAVES, Rez.Drawables.waves));
-    dc.drawText(x + 21, 131, textFont, sea, Graphics.TEXT_JUSTIFY_LEFT);
-    x += 30 + degreesWidth;
-    drawBearing(dc, x + 5, 141, 5, weather.waveDirection);
-    dc.drawText(x + 16, 131, textFont, wave, Graphics.TEXT_JUSTIFY_LEFT);
   }
 
   private function drawActiveMinutes(dc as Dc) as Void {
@@ -338,6 +353,9 @@ class UndertowView extends WatchUi.WatchFace {
     var value = minutes.weekly;
     var split = minutes.weekly - minutes.daily;
     var max = minutes.goal;
+    if (max <= 0) {
+      return;
+    }
     var fullBars = Math.floor(value / max);
     value = value % max;
     split = split - (fullBars * max);
@@ -350,19 +368,21 @@ class UndertowView extends WatchUi.WatchFace {
     var splitAsX = Utils.scaleValue(split, max, width);
     if (split > 0) {
       dc.drawBitmap(x, y, bitmaps.getBitmap(Bitmaps.MINUTES_LINEAR_GREY, Rez.Drawables.minutesLinearGrey));
-      dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+      dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
       dc.drawRectangle(x + 1, y, splitAsX - 1, height);
-      dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_WHITE);
+      dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
       dc.fillRectangle(x + splitAsX, y, width - splitAsX, height);
-      dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+      dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     }
     var valueAsX = Utils.scaleValue(value, max, width);
     if (valueAsX > splitAsX) {
+      dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
       dc.fillRectangle(x + splitAsX, y - 1, valueAsX - splitAsX, height + 1);
     }
 
     dc.drawBitmap(x, y - 1, bitmaps.getBitmap(Bitmaps.MINUTES_LINEAR_BACKGROUND, Rez.Drawables.minutesLinearBackground));
 
+    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     if (fullBars == 0) {
       var weekdayAsX = 1 + Utils.scaleValue(models.dayModel.weekday, 7, width - 2);
       dc.fillPolygon([
@@ -372,13 +392,13 @@ class UndertowView extends WatchUi.WatchFace {
       ]);
 
       if (weekdayAsX > valueAsX) {
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
         dc.fillPolygon([
           [x + weekdayAsX, y - 4],
           [x + weekdayAsX - 3, y - 7],
           [x + weekdayAsX + 3, y - 7]
         ]);
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
       }
     } else {
       for (var i = 0; i < fullBars && i <= 10; i++) {
@@ -419,14 +439,14 @@ class UndertowView extends WatchUi.WatchFace {
     var recoveryTimeAsWidth = Utils.scaleValue(recoveryTime, max, width);
     var barStartX = x + width - recoveryTimeAsWidth;
 
-    dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     dc.fillRectangle(barStartX, y, recoveryTimeAsWidth, height);
 
     var segmentCount = max / 24;
     if (segmentCount > 1) {
       var segmentWidth = Utils.scaleValue(24, max, width);
       var separatorWidth = 3;
-      dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+      dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
 
       for (var i = 1; i < segmentCount; i++) {
         var separatorPosFromRight = i * segmentWidth;
@@ -436,7 +456,7 @@ class UndertowView extends WatchUi.WatchFace {
           dc.fillRectangle(separatorX, y, separatorWidth, height);
         }
       }
-      dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+      dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     }
   }
 
@@ -449,8 +469,9 @@ class UndertowView extends WatchUi.WatchFace {
     if (current.doNotDisturb) {
       dc.fillRectangle(NOTIFICATIONS_X + 11, NOTIFICATIONS_Y + 11, 9, 3);
     } else {
-      var x = NOTIFICATIONS_X + (current.notificationCount >= 10 ? 5 : 10);
-      dc.drawText(x, NOTIFICATIONS_Y + 5, notificationFont, current.notificationCount, Graphics.TEXT_JUSTIFY_LEFT);
+      var label = current.notificationCount.toString();
+      var x = NOTIFICATIONS_X + (NOTIFICATIONS_WIDTH - dc.getTextWidthInPixels(label, numberFont)) / 2;
+      dc.drawText(x, NOTIFICATIONS_Y + 5, numberFont, label, Graphics.TEXT_JUSTIFY_LEFT);
     }
   }
 

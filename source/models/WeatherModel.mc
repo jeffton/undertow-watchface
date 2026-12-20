@@ -9,7 +9,6 @@ class WeatherModel {
   var waveHeight as String = "-";
   var waveDirection as Numeric?;
   var uvIndex as Number?;
-  var precipitation as Numeric?;
   var cloudForecast as CloudForecast?;
   var sun as SunModel?;
 

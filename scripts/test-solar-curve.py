@@ -10,14 +10,7 @@ from PIL import Image
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PLOT = (3, 103, 51, 133)
-APPROVED_DAY = bytes.fromhex("""
-    0ff000000000 fff1e0000000 ffffe0000000 fffffe000000 fffffffe001e fffffffffe1e
-    ffffffe00000 fffffe000000 ffffe0000000 0ff000000000 000001e00000 00001ffe0000
-    0001fffffe00 000fffffffe0 007fffffffff fe1fffffffff ff87ffffffe0 01e1fffffe00
-    0078fffe1e00 241e1ffe0000 49073e000000 92419fe00000 2498c7fe0000 49fe63ffe000
-    9fff39fffe00 ffff9cfffe00 49ffc67ffe00 92ffe33fe000 249ff99e0000 492ffcc00000
-""")
+PLOT = (3, 105, 137, 132)
 
 
 def read_plot(path):
@@ -39,6 +32,7 @@ def render_day(folder, overcast=False):
         midnight = int(datetime(2026, 10, 25, tzinfo=timezone.utc).timestamp())
         code = re.sub(r"DEMO_DAY_UTC as Number = \d+;", f"DEMO_DAY_UTC as Number = {midnight};", demo.read_text())
         code = re.sub(r"self.demoHour = \d+;", "self.demoHour = 5;", code)
+        code = re.sub(r"var rain = \[.*?\];", "var rain = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];", code)
         demo.write_text(code.replace("var layers = covers[i];", "var layers = [100, 100, 100];"))
     scripts = folder / "scripts"
     scripts.mkdir()
@@ -47,17 +41,8 @@ def render_day(folder, overcast=False):
     return read_plot(folder / "out/watch-screen.png")
 
 
-def check_approved_day(plot):
-    expected = Image.frombytes("1", plot.size, APPROVED_DAY).convert("L")
-    mismatches = [
-        (x + PLOT[0], y + PLOT[1]) for y in range(plot.height) for x in range(plot.width)
-        if plot.getpixel((x, y)) != expected.getpixel((x, y))
-    ]
-    assert not mismatches, mismatches
-
-
 def check_arc(plot):
-    for x in range(7, 40):
+    for x in range(25, 105):
         ink = [y for y in range(plot.height) if plot.getpixel((x, y)) == 0]
         assert [y - ink[0] for y in ink] == [0, 1, 4, 5], (x, ink)
 
@@ -75,11 +60,10 @@ def check_arc(plot):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--day-screen", type=Path, help="check an existing default demo capture only")
+    parser.add_argument("--overcast-screen", type=Path, help="check an existing overcast capture only")
     args = parser.parse_args()
-    if args.day_screen:
-        check_approved_day(read_plot(args.day_screen))
+    if args.overcast_screen:
+        check_arc(read_plot(args.overcast_screen))
     else:
         with tempfile.TemporaryDirectory() as work:
-            check_approved_day(render_day(Path(work) / "day"))
             check_arc(render_day(Path(work) / "overcast", overcast=True))

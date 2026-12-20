@@ -10,13 +10,13 @@ Garmin watchface for Instinct 2 with weather, ocean data, plenty of stats and a 
 
 ### The basics
 - Partial updates every second for seconds, heart rate & notifications
-- Date, steps, battery and alarm above the clock; weather, sea and daylight below it
+- Date, battery, next sun event, UV badge and step-goal progress bar above the clock; alarm above seconds; graph, weather and activity below
 
 ### Weather
 - Weather & ocean data provided by [YR](https://www.yr.no/) via [Wake Service](https://github.com/jeffton/wake-service)
 - Ocean data falls back to altitude display when far from the ocean
-- The 49×30-pixel graph shows the next 12 hours from the current time. The sun's altitude, from the apparent horizon to the local summer-solstice noon height, is drawn with the same hatch as previous days' active minutes and a 2-pixel white line over a 6-pixel black stroke. At sunrise and sunset both edges of the stroke meet the bottom of the graph. Three solid bands show high, middle and low cloud cover by thickness. A zigzag marks missing cloud data; an empty band means clear.
-- The graph uses the location and up to 24 hourly samples cached from Wake’s compact `cloudLayers` and `hours` response. The server may return a shorter forecast, such as 16 hours. Each sample covers its timestamp through the next whole hour. The solar curve can extend beyond the available clouds. Sunrise and sunset times sit next to the graph, with UV and rain indicators taking the lower slot when relevant.
+- The 134×27-pixel graph shows the next 12 hours from the current time. Three solid bands show high, middle and low cloud cover by thickness (zigzag marks missing data; empty means clear). The sun's altitude, from the apparent horizon to the local summer-solstice noon height, is drawn with a hatched fill and a 2-pixel white line over a 6-pixel black stroke. Hourly precipitation probability bars (2-pixel white core with 2-pixel black outline) render in the top layer from the bottom of the graph.
+- The graph uses the location and 16 hourly samples cached from Wake’s compact `cloudLayers` and `hourlyPrecipitation` response. Each sample covers its timestamp through the next whole hour. The solar curve can extend beyond the available clouds.
 - The solar calculation uses UTC, latitude and longitude and the [NOAA apparent-horizon convention](https://gml.noaa.gov/grad/solcalc/calcdetails.html).
 
 ### OpenClaw integration

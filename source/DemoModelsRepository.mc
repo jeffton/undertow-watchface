@@ -30,15 +30,14 @@ class DemoModelsRepository {
         self.dayModel.weekday = 3;
 
         self.weatherModel = new WeatherModel();
-        self.weatherModel.seaTemperature = "14°";
-        self.weatherModel.temperature = "20°";
-        self.weatherModel.windSpeed = "5";
+        self.weatherModel.seaTemperature = "7.8°";
+        self.weatherModel.temperature = "10°";
+        self.weatherModel.windSpeed = "8";
         self.weatherModel.windDirection = 20;
-        self.weatherModel.condition = "partly cloudy 40";
-        self.weatherModel.waveHeight = "0.3";
+        self.weatherModel.condition = "light rain";
+        self.weatherModel.waveHeight = "0.6";
         self.weatherModel.waveDirection = 60;
-        self.weatherModel.uvIndex = 3;
-        self.weatherModel.precipitation = 88;
+        self.weatherModel.uvIndex = 10;
         self.weatherModel.cloudForecast = demoCloudForecast();
 
         self.weatherModel.sun = new SunModel(55.68, 12.57);
@@ -73,16 +72,16 @@ class DemoModelsRepository {
             [80, 10, 5], [95, 10, 20], [100, 30, 50], [70, 50, 85],
             [75, 65, 100], [50, 85, 100], [30, 100, 90], [20, 85, 70],
             [10, 60, 45], [5, 65, 25], [0, 40, 0], [15, 20, 0],
-            [0, 20, 0], [15, 25, 0], [30, 45, 10], [50, 25, 20],
-            [65, 10, 25], [70, 5, 45], [70, 5, 75], [65, 25, 100],
-            [50, 45, 90], [35, 40, 65], [25, 35, 45], [15, 25, 15]
+            [0, 20, 0], [15, 25, 0], [30, 45, 10], [50, 25, 20]
         ];
-        var hours = new Array<Array<Number?>>[CloudForecast.HOURS];
+        var rain = [0, 20, 44, 64, 76, 56, 40, 20, 12, 0, 0, 0, 0, 0, 0, 0];
+        var hours = new Array<Array<Number?>>[covers.size()];
         for (var i = 0; i < covers.size(); i++) {
             var layers = covers[i];
-            var row = new Array<Number?>[CloudForecast.ROW_INDEX + 1];
+            var row = new Array<Number?>[CloudForecast.RAIN_INDEX + 1];
             row[0] = firstHour + i * CloudForecast.SECONDS_PER_HOUR;
             row[CloudForecast.ROW_INDEX] = (layers[0] << 16) | (layers[1] << 8) | layers[2];
+            row[CloudForecast.RAIN_INDEX] = rain[i];
             hours[i] = row;
         }
         return new CloudForecast(hours);

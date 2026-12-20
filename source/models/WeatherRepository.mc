@@ -13,7 +13,6 @@ class WeatherRepository {
   const FORECAST_IDX_WIND_DIRECTION as Number = 6;
   const FORECAST_IDX_CONDITION as Number = 7;
   const FORECAST_IDX_UV_INDEX as Number = 8;
-  const FORECAST_IDX_PRECIPITATION as Number = 9;
 
   function initialize() {
     self.weatherData = Storage.getValue("weather") as Dictionary?;
@@ -49,28 +48,25 @@ class WeatherRepository {
 
     var seaTemp = getForecastValue(forecast, FORECAST_IDX_SEA_TEMPERATURE);
     if (seaTemp != null) {
-      if (seaTemp < 9.95) {
-        // 1 decimal:
-        model.seaTemperature = (seaTemp as Float).format("%.1f") + "°";
-      } else {
-        // 0 decimals:
-        model.seaTemperature = Math.round(seaTemp as Float).format("%i") + "°";
-      }
+      var seaValue = (seaTemp as Numeric).toFloat();
+      model.seaTemperature = seaValue >= 0.0 && seaValue < 9.95
+        ? seaValue.format("%.1f") + "°"
+        : Math.round(seaValue).toNumber().format("%i") + "°";
     }
 
     var temp = getForecastValue(forecast, FORECAST_IDX_TEMPERATURE);
     if (temp != null) {
-      model.temperature = Math.round(temp as Float).format("%i") + "°";
+      model.temperature = Math.round((temp as Numeric).toFloat()).toNumber().format("%i") + "°";
     }
 
     var wSpeed = getForecastValue(forecast, FORECAST_IDX_WIND_SPEED);
     if (wSpeed != null) {
-      model.windSpeed = Math.round(wSpeed as Float).format("%i");
+      model.windSpeed = Math.round((wSpeed as Numeric).toFloat()).toNumber().format("%i");
     }
 
     var waveHeight = getForecastValue(forecast, FORECAST_IDX_WAVE_HEIGHT);
     if (waveHeight != null) {
-      model.waveHeight = (waveHeight as Float).format("%.1f");
+      model.waveHeight = (waveHeight as Numeric).toFloat().format("%.1f");
     }
 
     model.waveDirection = getForecastValue(forecast, FORECAST_IDX_WAVE_DIRECTION) as Numeric?;
@@ -78,8 +74,7 @@ class WeatherRepository {
     model.condition = getForecastValue(forecast, FORECAST_IDX_CONDITION) as String?;
 
     if (forecast[FORECAST_IDX_TIME] == firstHour) {
-      model.precipitation = getForecastValue(forecast, FORECAST_IDX_PRECIPITATION) as Numeric?;
-      var uvIndex = getForecastValue(forecast, FORECAST_IDX_UV_INDEX) as Number?;
+      var uvIndex = getForecastValue(forecast, FORECAST_IDX_UV_INDEX) as Numeric?;
       if (uvIndex != null) {
         model.uvIndex = Math.round(uvIndex).toNumber();
       }

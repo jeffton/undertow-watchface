@@ -99,26 +99,25 @@ class WakeSyncService {
     );
   }
 
-  (:debug)
   function getBody(lastWorkout as Number) as Dictionary {
     return {
       "format" => "compact",
       "cloudLayers" => 1,
-      "hours" => 24,
+      "hourlyPrecipitation" => 1,
+      "hours" => 16,
       "awake" => 1,
-      "lastWorkout" => 0
+      "lastWorkout" => workoutTimestamp(lastWorkout)
     };
   }
 
+  (:debug)
+  private function workoutTimestamp(lastWorkout as Number) as Number {
+    return 0;
+  }
+
   (:release)
-  function getBody(lastWorkout as Number) as Dictionary {
-    return {
-      "format" => "compact",
-      "cloudLayers" => 1,
-      "hours" => 24,
-      "awake" => 1,
-      "lastWorkout" => lastWorkout
-    };
+  private function workoutTimestamp(lastWorkout as Number) as Number {
+    return lastWorkout;
   }
 
   function onResponse(
