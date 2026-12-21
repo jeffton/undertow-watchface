@@ -12,8 +12,9 @@ class UndertowView extends WatchUi.WatchFace {
   private const DATE_LEFT as Number = 34;
   private const DATE_RIGHT as Number = 102;
   private const UV_X as Number = 75;
-  private const UV_Y as Number = 22;
-  private const UV_SIZE as Number = 19;
+  private const UV_Y as Number = 24;
+  private const UV_WIDTH as Number = 19;
+  private const UV_HEIGHT as Number = 15;
   private const SECONDS_X as Number = 106;
   private const SECONDS_Y as Number = 85;
   private const SECONDS_WIDTH as Number = 19;
@@ -130,11 +131,9 @@ class UndertowView extends WatchUi.WatchFace {
   }
 
   private function drawUv(dc as Dc, uv as Number) as Void {
-    dc.fillRectangle(UV_X + 2, UV_Y, UV_SIZE - 4, UV_SIZE);
-    dc.fillRectangle(UV_X + 1, UV_Y + 1, UV_SIZE - 2, UV_SIZE - 2);
-    dc.fillRectangle(UV_X, UV_Y + 2, UV_SIZE, UV_SIZE - 4);
+    dc.fillRectangle(UV_X, UV_Y, UV_WIDTH, UV_HEIGHT);
     dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-    dc.drawText(UV_X + UV_SIZE / 2, UV_Y - 1, textFont, uv.toString(), Graphics.TEXT_JUSTIFY_CENTER);
+    dc.drawText(UV_X + UV_WIDTH / 2, UV_Y - 3, textFont, uv.toString(), Graphics.TEXT_JUSTIFY_CENTER);
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
   }
 
@@ -299,16 +298,18 @@ class UndertowView extends WatchUi.WatchFace {
     if (pressure == null) {
       return;
     }
-    dc.drawBitmap(145, 108, bitmaps.getBitmap(Bitmaps.BAROMETER, Rez.Drawables.barometer));
+    var x = NOTIFICATIONS_X + BUBBLE_WIDTH / 2;
+    var y = 116;
+    dc.drawBitmap(x - 8, y - 8, bitmaps.getBitmap(Bitmaps.BAROMETER, Rez.Drawables.barometer));
     var degrees = 3 * (pressure - 1013.25);
     var angle = Math.toRadians(degrees < -170 ? -170 : degrees > 170 ? 170 : degrees);
     var dx = Math.sin(angle);
     var dy = -Math.cos(angle);
     dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
     dc.fillPolygon([
-      [153 + Math.round(8 * dx), 116 + Math.round(8 * dy)],
-      [153 + Math.round(-4.24 * dx + 2.2 * dy), 116 + Math.round(-4.24 * dy - 2.2 * dx)],
-      [153 + Math.round(-4.24 * dx - 2.2 * dy), 116 + Math.round(-4.24 * dy + 2.2 * dx)]
+      [x + Math.round(8 * dx), y + Math.round(8 * dy)],
+      [x + Math.round(-4.24 * dx + 2.2 * dy), y + Math.round(-4.24 * dy - 2.2 * dx)],
+      [x + Math.round(-4.24 * dx - 2.2 * dy), y + Math.round(-4.24 * dy + 2.2 * dx)]
     ]);
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
   }
