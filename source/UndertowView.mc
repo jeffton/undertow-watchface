@@ -9,6 +9,11 @@ class UndertowView extends WatchUi.WatchFace {
   var previousSecond as SecondModel?;
   private var daylight as DaylightGraph = new DaylightGraph();
 
+  private const DATE_LEFT as Number = 34;
+  private const DATE_RIGHT as Number = 102;
+  private const UV_X as Number = 75;
+  private const UV_Y as Number = 22;
+  private const UV_SIZE as Number = 19;
   private const SECONDS_X as Number = 106;
   private const SECONDS_Y as Number = 85;
   private const SECONDS_WIDTH as Number = 19;
@@ -95,8 +100,8 @@ class UndertowView extends WatchUi.WatchFace {
   }
 
   private function drawHeader(dc as Dc, weather as WeatherModel, now as Number) as Void {
-    dc.drawText(32, 1, numberFont, models.dayModel.date, Graphics.TEXT_JUSTIFY_LEFT);
-    drawSunAndUv(dc, weather, now);
+    dc.drawText((DATE_LEFT + DATE_RIGHT) / 2, 1, numberFont, models.dayModel.date, Graphics.TEXT_JUSTIFY_CENTER);
+    drawSunAndUv(dc, weather.uvIndex, now);
     drawSteps(dc);
     var time = models.secondModel.clockTime;
     dc.drawText(time.hour < 10 ? 35 : 14, 56, clockFont,
@@ -107,7 +112,7 @@ class UndertowView extends WatchUi.WatchFace {
     drawSeconds(dc);
   }
 
-  private function drawSunAndUv(dc as Dc, weather as WeatherModel, now as Number) as Void {
+  private function drawSunAndUv(dc as Dc, uv as Number?, now as Number) as Void {
     var events = models.sunTimes.next(now);
     var event = events[0];
     var sunText = Utils.formatTimeMoment(event);
@@ -119,20 +124,18 @@ class UndertowView extends WatchUi.WatchFace {
     }
     dc.drawText(29, 23, weatherFont, sunText, Graphics.TEXT_JUSTIFY_LEFT);
 
-    var uv = weather.uvIndex;
-    if (uv != null && uv > 0) {
-      var uvText = uv.toString();
-      var uvTextWidth = dc.getTextWidthInPixels(uvText, textFont);
-      var pad = uvText.length() == 1 ? 3 : 2;
-      var uvWidth = uvTextWidth + pad * 2;
-      var uvX = 29 + dc.getTextWidthInPixels(sunText, weatherFont) + 4;
-      dc.fillRectangle(uvX + 2, 23, uvWidth - 4, 15);
-      dc.fillRectangle(uvX + 1, 24, uvWidth - 2, 13);
-      dc.fillRectangle(uvX, 25, uvWidth, 11);
-      dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-      dc.drawText(uvX + pad, 20, textFont, uvText, Graphics.TEXT_JUSTIFY_LEFT);
-      dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+    if (uv != null) {
+      drawUv(dc, uv);
     }
+  }
+
+  private function drawUv(dc as Dc, uv as Number) as Void {
+    dc.fillRectangle(UV_X + 2, UV_Y, UV_SIZE - 4, UV_SIZE);
+    dc.fillRectangle(UV_X + 1, UV_Y + 1, UV_SIZE - 2, UV_SIZE - 2);
+    dc.fillRectangle(UV_X, UV_Y + 2, UV_SIZE, UV_SIZE - 4);
+    dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+    dc.drawText(UV_X + UV_SIZE / 2, UV_Y - 1, textFont, uv.toString(), Graphics.TEXT_JUSTIFY_CENTER);
+    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
   }
 
   private function drawSteps(dc as Dc) as Void {

@@ -93,6 +93,7 @@ function testWeatherFormattingAndMissingCurrentHour(logger as Test.Logger) as Bo
     Test.assertEqual("heavy rain", weather.condition);
 
     weather = repo.getWeatherModel(start + 7200);
+    Test.assertEqual(0, weather.uvIndex);
     Test.assertEqual("0°", weather.seaTemperature);
     Test.assertEqual("0.0", weather.waveHeight);
 
