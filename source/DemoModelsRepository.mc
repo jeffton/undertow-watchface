@@ -34,7 +34,7 @@ class DemoModelsRepository {
         self.weatherModel.temperature = "10°";
         self.weatherModel.windSpeed = "8";
         self.weatherModel.windDirection = 20;
-        self.weatherModel.condition = "light rain";
+        self.weatherModel.condition = "fog";
         self.weatherModel.waveHeight = "0.6";
         self.weatherModel.waveDirection = 60;
         self.weatherModel.uvIndex = 10;
@@ -51,7 +51,6 @@ class DemoModelsRepository {
 
         self.minuteModel = new MinuteModel();
         self.minuteModel.bodyBattery = 88;
-        self.minuteModel.battery = 88;
         self.minuteModel.stress = 33;
         self.minuteModel.recoveryTime = 17;
         self.minuteModel.activeMinutes = new DailyWeekly(50, 150, 300);

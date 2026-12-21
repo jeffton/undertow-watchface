@@ -5,7 +5,6 @@ import Toybox.ActivityMonitor;
 
 class MinuteModel {
   var bodyBattery as Number?;
-  var battery as Numeric;
   var stress as Numeric?;
   var recoveryTime as Number;
   var activeMinutes as DailyWeekly;
@@ -19,7 +18,6 @@ class MinuteModel {
     var activityInfo = Activity.getActivityInfo();
 
     self.bodyBattery = getBodyBattery();
-    self.battery = System.getSystemStats().battery;
     self.stress = getStress();
     self.recoveryTime = getRecoveryTime(activityMonitorInfo);
     self.activeMinutes = getActiveMinutes(activityMonitorInfo);

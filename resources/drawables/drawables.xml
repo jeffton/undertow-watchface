@@ -13,6 +13,7 @@
     <bitmap dithering="none" id="mountains" filename="mountains.png" />
     <bitmap dithering="none" id="minutesLinearGrey" filename="minutes-linear-grey.png" />
     <bitmap dithering="none" id="minutesLinearBackground" filename="minutes-linear-background.png" />
+    <bitmap dithering="none" id="weatherFog" filename="weather-fog.png" />
     <bitmap dithering="none" id="weatherRain" filename="weather-rain.png" />
     <bitmap dithering="none" id="weatherRainLight" filename="weather-rain-light.png" />
     <bitmap dithering="none" id="weatherThunder" filename="weather-thunder.png" />

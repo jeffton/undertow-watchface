@@ -2,15 +2,13 @@ import argparse
 from datetime import datetime, timezone
 from pathlib import Path
 import re
-import shutil
-import subprocess
 import tempfile
 
 from PIL import Image
 
+from simulator import capture
 
-ROOT = Path(__file__).resolve().parents[1]
-PLOT = (3, 106, 137, 130)
+PLOT = (3, 103, 131, 127)
 
 
 def read_plot(path):
@@ -18,27 +16,12 @@ def read_plot(path):
         return screen.crop(PLOT).convert("L")
 
 
-def render_day(folder, overcast=False):
-    folder.mkdir()
-    for name in ("manifest.xml", "monkey.jungle"):
-        shutil.copy(ROOT / name, folder)
-    shutil.copytree(ROOT / "resources", folder / "resources")
-    source = folder / "source"
-    shutil.copytree(ROOT / "source", source, ignore=shutil.ignore_patterns("WakeServiceSettings.mc"))
-    template = source / "background/WakeServiceSettings.mc.template"
-    shutil.copy(template, template.with_suffix(""))
-    if overcast:
-        demo = source / "DemoModelsRepository.mc"
-        midnight = int(datetime(2026, 10, 25, tzinfo=timezone.utc).timestamp())
-        code = re.sub(r"DEMO_DAY_UTC as Number = \d+;", f"DEMO_DAY_UTC as Number = {midnight};", demo.read_text())
-        code = re.sub(r"self.demoHour = \d+;", "self.demoHour = 5;", code)
-        code = re.sub(r"var rain = \[.*?\];", "var rain = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];", code)
-        demo.write_text(code.replace("var layers = covers[i];", "var layers = [100, 100, 100];"))
-    scripts = folder / "scripts"
-    scripts.mkdir()
-    simulator = shutil.copy(ROOT / "scripts/simulate.sh", scripts)
-    subprocess.run(["bash", simulator, folder / "out"], check=True)
-    return read_plot(folder / "out/watch-screen.png")
+def overcast_day(code):
+    midnight = int(datetime(2026, 10, 25, tzinfo=timezone.utc).timestamp())
+    code = re.sub(r"DEMO_DAY_UTC as Number = \d+;", f"DEMO_DAY_UTC as Number = {midnight};", code)
+    code = re.sub(r"self.demoHour = \d+;", "self.demoHour = 5;", code)
+    code = re.sub(r"var rain = \[.*?\];", "var rain = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];", code)
+    return code.replace("var layers = covers[i];", "var layers = [100, 100, 100];")
 
 
 def check_arc(plot):
@@ -66,4 +49,5 @@ if __name__ == "__main__":
         check_arc(read_plot(args.overcast_screen))
     else:
         with tempfile.TemporaryDirectory() as work:
-            check_arc(render_day(Path(work) / "overcast", overcast=True))
+            capture(Path(work), overcast_day)
+            check_arc(read_plot(Path(work) / "watch-screen.png"))

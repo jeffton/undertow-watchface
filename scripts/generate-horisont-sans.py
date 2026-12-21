@@ -9,13 +9,13 @@ from PIL import Image, ImageDraw, ImageFont
 
 NUMERIC = digits + "-.:°×m"
 DATE = " " + ascii_uppercase + "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞĄĆČĘĚĞİŁŃŇŐŘŚŠŞŤŰŹŻŽ"
-BASELINES = {13: 10, 14: 13, 15: 15, 18: 12}
+BASELINES = {13: 10, 15: 15, 17: 13, 20: 19}
 MONO_ADVANCES = {
-    14: {":": 4, "A": 9, "L": 8, "M": 13, "T": 8, "Y": 10, "Z": 8, "Å": 9, "Ä": 9, "Æ": 15},
-    15: {":": 4, "m": 12, "A": 9, "T": 10, "V": 9, "W": 13, "Z": 8, "Å": 9, "Ä": 9, "Æ": 16},
-    18: {":": 7, "m": 17},
+    15: {":": 4, "m": 12},
+    17: {"°": 6},
+    20: {" ": 3, "D": 13, "M": 16, "O": 15},
 }
-DESCENDER = 3
+DESCENDER = 4
 ATLAS_WIDTH = 128
 OUTPUT = Path(__file__).resolve().parents[1] / "resources/fonts"
 
@@ -39,7 +39,7 @@ def render(font_path, size):
     name = f"horisont-{size}"
     page = f"{name}.png"
     baseline = BASELINES[size]
-    has_date = size in (14, 15)
+    has_date = size == 20
     line_height = baseline + (DESCENDER if has_date else 0)
     characters = sorted(NUMERIC + (DATE if has_date else ""))
     atlas = Image.new("1", (ATLAS_WIDTH, len(characters) * line_height))

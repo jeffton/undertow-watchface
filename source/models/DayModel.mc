@@ -20,7 +20,7 @@ class DayModel {
   }
 
   private function getDate(today as Moment) {
-    var dateInfo = Gregorian.info(today, Time.FORMAT_LONG);
+    var dateInfo = Gregorian.info(today, Time.FORMAT_MEDIUM);
     return Lang.format("$1$ $2$", [dateInfo.day_of_week, dateInfo.day]).toUpper();
   }
 

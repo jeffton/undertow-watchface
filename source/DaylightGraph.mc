@@ -4,8 +4,8 @@ import Toybox.Math;
 
 class DaylightGraph {
   const LEFT as Number = 3;
-  const WIDTH as Number = 134;
-  const TOP as Number = 106;
+  const WIDTH as Number = 128;
+  const TOP as Number = 103;
   const BAND_HEIGHT as Number = 8;
   const BOTTOM as Number = TOP + 3 * BAND_HEIGHT;
   const CORE_THICKNESS as Number = 2;

@@ -2,8 +2,8 @@
     <fonts>
         <font id="HorisontClock" filename="horisont-clock.fnt" />
         <font id="Horisont13" filename="horisont-13.fnt" />
-        <font id="Horisont14" filename="horisont-14.fnt" />
         <font id="Horisont15" filename="horisont-15.fnt" />
-        <font id="Horisont18" filename="horisont-18.fnt" />
+        <font id="Horisont17" filename="horisont-17.fnt" />
+        <font id="Horisont20" filename="horisont-20.fnt" />
     </fonts>
 </resources>
