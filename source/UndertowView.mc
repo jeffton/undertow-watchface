@@ -11,10 +11,11 @@ class UndertowView extends WatchUi.WatchFace {
 
   private const DATE_LEFT as Number = 34;
   private const DATE_RIGHT as Number = 102;
-  private const UV_X as Number = 75;
+  private const UV_X as Number = 74;
   private const UV_Y as Number = 24;
-  private const UV_WIDTH as Number = 19;
+  private const UV_WIDTH as Number = 21;
   private const UV_HEIGHT as Number = 15;
+  private const UV_RADIUS as Number = 3;
   private const SECONDS_X as Number = 106;
   private const SECONDS_Y as Number = 85;
   private const SECONDS_WIDTH as Number = 19;
@@ -131,7 +132,7 @@ class UndertowView extends WatchUi.WatchFace {
   }
 
   private function drawUv(dc as Dc, uv as Number) as Void {
-    dc.fillRectangle(UV_X, UV_Y, UV_WIDTH, UV_HEIGHT);
+    dc.fillRoundedRectangle(UV_X, UV_Y, UV_WIDTH, UV_HEIGHT, UV_RADIUS);
     dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
     dc.drawText(UV_X + UV_WIDTH / 2, UV_Y - 3, textFont, uv.toString(), Graphics.TEXT_JUSTIFY_CENTER);
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
