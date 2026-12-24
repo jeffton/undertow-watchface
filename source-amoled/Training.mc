@@ -14,15 +14,18 @@ module Training {
       drawMinutes(dc, active, models.dayModel.weekday, dim);
     }
     if (models.dayModel.hasWorkoutToday) {
-      Tide.ink(dc, Tide.FOAM, 3);
-      dc.drawLine(84, TOP + 6, 90, TOP + 12);
-      dc.drawLine(90, TOP + 12, 100, TOP + 1);
-      dc.drawLine(290, TOP + 6, 296, TOP + 12);
-      dc.drawLine(296, TOP + 12, 306, TOP + 1);
+      Tide.ink(dc, Tide.FOAM, 1);
+      drawWing(dc, LEFT - 6, -1);
+      drawWing(dc, LEFT + WIDTH + 6, 1);
     }
     if (!dim && minute.recoveryTime > 0) {
       drawRecovery(dc, minute.recoveryTime);
     }
+  }
+
+  function drawWing(dc as Dc, x as Number, side as Number) as Void {
+    dc.fillPolygon([[x, TOP], [x + side * 22, TOP], [x + side * 17, TOP + 6], [x, TOP + 6]]);
+    dc.fillPolygon([[x, TOP + 9], [x + side * 14, TOP + 9], [x + side * 9, TOP + 15], [x, TOP + 15]]);
   }
 
   function drawMinutes(dc as Dc, minutes as DailyWeekly, weekday as Number, dim as Boolean) as Void {

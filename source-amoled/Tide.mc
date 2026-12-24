@@ -21,32 +21,18 @@ module Tide {
                     [x - 5, y - 2], [x - 2, y - 2]]);
   }
 
-  function heart(dc as Dc, x as Number, y as Number, stress as Numeric?, dim as Boolean) as Void {
-    var color = stress == null ? SLATE : stress <= 25 ? FOAM : stress <= 50 ? 0xFF8A7B : stress <= 75 ? SUN : 0xFF445B;
-    ink(dc, color, 2);
-    dc.fillCircle(x - 7, y - 4, 8);
-    dc.fillCircle(x + 7, y - 4, 8);
-    dc.fillPolygon([[x - 14, y], [x, y + 14], [x + 14, y]]);
-    if (dim || stress == null) {
-      return;
+  function stress(dc as Dc, x as Number, y as Number, value as Numeric?, dim as Boolean) as Void {
+    var zone = value == null ? 0 : value <= 25 ? 1 : value <= 50 ? 2 : value <= 75 ? 3 : 4;
+    var color = zone == 0 ? SLATE : zone == 1 ? SKY : zone == 2 ? SUN : zone == 3 ? 0xFF794F : 0xFF3757;
+    for (var i = 0; i < 4; i++) {
+      var start = 153 - i * 33;
+      ink(dc, i < zone ? color : TRACK, dim ? 3 : 5);
+      dc.drawArc(x, y, 31, Graphics.ARC_CLOCKWISE, start, start - 27);
     }
-    if (stress <= 25) {
-      dc.drawArc(x, y, 21, Graphics.ARC_CLOCKWISE, 208, 152);
-      dc.drawArc(x, y, 21, Graphics.ARC_CLOCKWISE, 28, -28);
-    } else {
-      bolt(dc, x - 24, y + 2);
-      bolt(dc, x + 24, y + 2);
-      if (stress > 50) {
-        dc.drawLine(x - 30, y + 6, x - 34, y + 11);
-        dc.drawLine(x + 30, y + 6, x + 34, y + 11);
-      }
-      if (stress > 75) {
-        ink(dc, Graphics.COLOR_BLACK, 3);
-        dc.drawLine(x + 2, y - 11, x - 3, y);
-        dc.drawLine(x - 3, y, x + 3, y);
-        dc.drawLine(x + 3, y, x - 2, y + 13);
-      }
-    }
+    ink(dc, color, 1);
+    dc.fillCircle(x - 6, y - 14, 7);
+    dc.fillCircle(x + 6, y - 14, 7);
+    dc.fillPolygon([[x - 12, y - 10], [x, y + 2], [x + 12, y - 10]]);
   }
 
   function bolt(dc as Dc, x as Number, y as Number) as Void {

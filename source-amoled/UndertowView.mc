@@ -139,7 +139,7 @@ class UndertowView extends WatchUi.WatchFace {
         dc.drawArc(x, y, 42, Graphics.ARC_CLOCKWISE, 90, 90 - Utils.scaleValue(energy, 100, 360));
       }
     }
-    Tide.heart(dc, x, y - 15, minute.stress, dim);
+    Tide.stress(dc, x, y, minute.stress, dim);
     Tide.ink(dc, Tide.WHITE, 1);
     dc.drawText(x, y + 17, Graphics.FONT_TINY, models.secondModel.heartRate, MIDDLE);
   }
