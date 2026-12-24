@@ -15,9 +15,10 @@ def overcast(code):
 
 
 def cold_start(code):
-    return code.replace("self.demoMinute = 10;", "self.demoMinute = 11;").replace(
-        "self.weatherModel.sun = new SunModel(55.68, 12.57);",
-        "self.weatherModel = new WeatherModel();",
+    return (
+        code.replace("self.demoMinute = 10;", "self.demoMinute = 11;")
+        .replace("self.weatherModel.sun = new SunModel(55.68, 12.57);", "self.weatherModel = new WeatherModel();")
+        .replace("new DailyWeekly(50, 150, 300)", "new DailyWeekly(50, 750, 300)")
     )
 
 
@@ -37,6 +38,14 @@ def check_frames(day, cold):
     plot = frame(day, "watch-screen.png").crop(graph).convert("L")
     for y in (13, 28, 43):
         assert min(plot.crop((6, y, 294, y + 1)).tobytes()) > 0, "Gap in overcast band"
+
+    before, after = [frame(folder, "watch-screen.png") for folder in (day, cold)]
+    minutes = (93, 345, 205, 358)
+    assert before.crop(minutes).getbbox()
+    assert not ImageChops.difference(before.crop(minutes), after.crop(minutes)).getbbox(), "Goal rollover lost today's share"
+    stars = after.crop((93, 332, 205, 343))
+    assert stars.crop((0, 0, 11, 11)).getbbox() and stars.crop((12, 0, 23, 11)).getbbox()
+    assert not stars.crop((24, 0, 112, 11)).getbbox(), "Unexpected marker after two goals"
 
     first, second = [frame(folder, "watch-screen-aod.png") for folder in (day, cold)]
     assert not ImageChops.darker(first, second).getbbox(), "Consecutive minutes share lit pixels"

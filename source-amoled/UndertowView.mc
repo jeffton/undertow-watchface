@@ -6,6 +6,7 @@ import Toybox.WatchUi;
 
 class UndertowView extends WatchUi.WatchFace {
   private const CENTER as Number = 195;
+  private const BUBBLE_WIDTH as Number = 33;
   private const MIDDLE as Number = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
   private const LEFT as Number = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
   private var models as IModelsRepository;
@@ -70,10 +71,12 @@ class UndertowView extends WatchUi.WatchFace {
 
   private function drawSleep(dc as Dc) as Void {
     var y = models.secondModel.clockTime.min % 2 == 0 ? 108 : 212;
-    drawNotifications(dc, y, true);
+    var date = models.dayModel.date;
+    var dateOffset = BUBBLE_WIDTH + 14;
+    var left = CENTER - (dc.getTextWidthInPixels(date, Graphics.FONT_TINY) + dateOffset) / 2;
+    drawNotifications(dc, left, y, true);
     Tide.ink(dc, 0x789BA8, 1);
-    dc.drawText(CENTER, y, Graphics.FONT_TINY, models.dayModel.date, MIDDLE);
-    Tide.wave(dc, 269, y);
+    dc.drawText(left + dateOffset, y, Graphics.FONT_TINY, date, LEFT);
     drawClock(dc, sleepFont, CENTER, y + 55, 3, 0xADBBC6, 0x5CBBB2);
   }
 
@@ -91,37 +94,21 @@ class UndertowView extends WatchUi.WatchFace {
 
   private function drawProgress(dc as Dc) as Void {
     var minute = models.minuteModel;
-    var energy = minute.bodyBattery;
-    var active = minute.activeMinutes;
-    if (energy != null) {
-      drawGoal(dc, 144, energy, energy, 100, Tide.FOAM);
-    }
-    drawGoal(dc, -36, active.weekly, active.daily, active.goal, Tide.SKY);
+    drawGauge(dc, 144, minute.bodyBattery, Tide.FOAM);
+    drawGauge(dc, -36, minute.stress, Tide.stressColor(minute.stress));
   }
 
-  private function drawGoal(dc as Dc, start as Number, value as Number, today as Number,
-                            goal as Number, color as Number) as Void {
-    if (goal <= 0) {
-      return;
-    }
-    var span = 72;
-    var scale = value > goal ? value : goal;
-    var split = start + Utils.scaleValue(value - today, scale, span);
-    var end = start + Utils.scaleValue(value, scale, span);
+  private function drawGauge(dc as Dc, start as Number, value as Numeric?, color as Number) as Void {
     Tide.ink(dc, Tide.TRACK, 6);
-    dc.drawArc(CENTER, CENTER, 187, Graphics.ARC_COUNTER_CLOCKWISE, start, start + span);
-    if (split > start) {
-      Tide.ink(dc, 0x3278A0, 6);
-      dc.drawArc(CENTER, CENTER, 187, Graphics.ARC_COUNTER_CLOCKWISE, start, split);
-    }
-    if (end > split) {
+    dc.drawArc(CENTER, CENTER, 187, Graphics.ARC_COUNTER_CLOCKWISE, start, start + 72);
+    if (value != null && value > 0) {
       Tide.ink(dc, color, 6);
-      dc.drawArc(CENTER, CENTER, 187, Graphics.ARC_COUNTER_CLOCKWISE, split, end);
+      dc.drawArc(CENTER, CENTER, 187, Graphics.ARC_COUNTER_CLOCKWISE, start, start + Utils.scaleValue(value, 100, 72));
     }
   }
 
   private function drawStatus(dc as Dc) as Void {
-    drawNotifications(dc, 34, false);
+    drawNotifications(dc, 103, 34, false);
     drawSteps(dc, models.minuteModel.steps);
     var battery = Math.round(System.getSystemStats().battery).toNumber();
     Tide.ink(dc, battery <= 15 ? Tide.SUN : Tide.FOAM, 2);
@@ -157,14 +144,14 @@ class UndertowView extends WatchUi.WatchFace {
     }
   }
 
-  private function drawNotifications(dc as Dc, y as Number, dim as Boolean) as Void {
+  private function drawNotifications(dc as Dc, x as Number, y as Number, dim as Boolean) as Void {
     var second = models.secondModel;
     var color = second.isPhoneConnected ? (dim ? 0x5CBBB2 : Tide.FOAM) : Tide.SUN;
     Tide.ink(dc, color, 2);
-    dc.fillRoundedRectangle(103, y - 12, 33, 24, 6);
-    dc.fillPolygon([[110, y + 10], [110, y + 18], [121, y + 10]]);
+    dc.fillRoundedRectangle(x, y - 12, BUBBLE_WIDTH, 24, 6);
+    dc.fillPolygon([[x + 7, y + 10], [x + 7, y + 18], [x + 18, y + 10]]);
     Tide.ink(dc, Graphics.COLOR_BLACK, 2);
-    dc.drawText(119, y, Graphics.FONT_XTINY,
+    dc.drawText(x + BUBBLE_WIDTH / 2, y, Graphics.FONT_XTINY,
       second.doNotDisturb ? "-" : second.notificationCount.toString(), MIDDLE);
   }
 
@@ -247,21 +234,57 @@ class UndertowView extends WatchUi.WatchFace {
 
   private function drawActivity(dc as Dc) as Void {
     var minute = models.minuteModel;
-    Tide.ink(dc, Tide.SKY, 2);
-    dc.drawLine(102, 351, 108, 351);
-    dc.drawLine(108, 351, 112, 341);
-    dc.drawLine(112, 341, 118, 359);
-    dc.drawLine(118, 359, 122, 351);
-    dc.drawLine(122, 351, 128, 351);
-    dc.drawText(134, 350, Graphics.FONT_XTINY, minute.activeMinutes.weekly, LEFT);
+    drawActiveMinutes(dc, minute.activeMinutes);
     if (models.dayModel.hasWorkoutToday) {
       Tide.ink(dc, Tide.FOAM, 3);
-      dc.drawLine(188, 350, 193, 355);
-      dc.drawLine(193, 355, 203, 344);
+      dc.drawLine(213, 351, 218, 356);
+      dc.drawLine(218, 356, 228, 345);
     }
     Tide.ink(dc, Tide.SLATE, 2);
-    dc.drawArc(227, 350, 9, Graphics.ARC_CLOCKWISE, 145, -160);
-    dc.fillPolygon([[216, 340], [217, 349], [225, 346]]);
-    dc.drawText(242, 350, Graphics.FONT_XTINY, minute.recoveryTime.toString() + "h", LEFT);
+    dc.drawArc(248, 351, 9, Graphics.ARC_CLOCKWISE, 145, -160);
+    dc.fillPolygon([[237, 341], [238, 350], [246, 347]]);
+    dc.drawText(262, 351, Graphics.FONT_XTINY, minute.recoveryTime.toString() + "h", LEFT);
+  }
+
+  private function drawActiveMinutes(dc as Dc, minutes as DailyWeekly) as Void {
+    var goal = minutes.goal;
+    if (goal <= 0) {
+      return;
+    }
+    var x = 93;
+    var y = 345;
+    var width = 112;
+    var completed = minutes.weekly / goal;
+    var progress = minutes.weekly % goal;
+    if (completed > 0 && progress == 0) {
+      progress = goal;
+    }
+    var filled = Utils.scaleValue(progress, goal, width);
+    var previous = progress > minutes.daily ? Utils.scaleValue(progress - minutes.daily, goal, width) : 0;
+    Tide.ink(dc, Tide.TRACK, 1);
+    dc.fillRectangle(x, y, width, 13);
+    if (previous > 0) {
+      Tide.ink(dc, 0x387EAD, 1);
+      dc.fillRectangle(x, y, previous, 13);
+    }
+    if (filled > previous) {
+      Tide.ink(dc, Tide.FOAM, 1);
+      dc.fillRectangle(x + previous, y, filled - previous, 13);
+    }
+    Tide.ink(dc, Graphics.COLOR_BLACK, 1);
+    for (var i = 1; i < 7; i++) {
+      dc.fillRectangle(x + i * width / 7, y, 2, 13);
+    }
+    if (completed == 0) {
+      var marker = x + models.dayModel.weekday * width / 7;
+      var onPace = 7 * progress >= models.dayModel.weekday * goal;
+      Tide.ink(dc, onPace ? Tide.FOAM : Tide.SUN, 1);
+      dc.fillPolygon([[marker - 5, y - 10], [marker + 5, y - 10], [marker, y - 3]]);
+    } else {
+      Tide.ink(dc, Tide.SUN, 1);
+      for (var j = 0; j < completed && j * 12 + 10 <= width; j++) {
+        Tide.star(dc, x + 5 + j * 12, y - 8);
+      }
+    }
   }
 }

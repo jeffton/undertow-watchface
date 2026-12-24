@@ -15,8 +15,18 @@ module Tide {
     dc.setPenWidth(width);
   }
 
+  function stressColor(stress as Numeric?) as Number {
+    return stress == null || stress <= 25 ? FOAM : stress <= 50 ? 0xFF877E : stress <= 75 ? SUN : 0xFF394F;
+  }
+
+  function star(dc as Dc, x as Number, y as Number) as Void {
+    dc.fillPolygon([[x, y - 5], [x + 2, y - 2], [x + 5, y - 2], [x + 3, y + 1],
+                    [x + 3, y + 5], [x, y + 3], [x - 3, y + 5], [x - 3, y + 1],
+                    [x - 5, y - 2], [x - 2, y - 2]]);
+  }
+
   function heart(dc as Dc, x as Number, y as Number, stress as Numeric?) as Void {
-    ink(dc, stress == null || stress <= 25 ? FOAM : stress <= 50 ? 0xFF877E : stress <= 75 ? SUN : 0xFF394F, 2);
+    ink(dc, stressColor(stress), 2);
     dc.fillCircle(x - 5, y - 3, 6);
     dc.fillCircle(x + 5, y - 3, 6);
     dc.fillPolygon([[x - 11, y - 2], [x, y + 10], [x + 11, y - 2]]);
