@@ -77,10 +77,8 @@ class ForecastPlot {
       var cover = layers == null ? CloudForecast.MISSING : (layers >> (16 - 8 * layer)) & 255;
       var y = 12 + layer * 16;
       if (cover == CloudForecast.MISSING) {
-        Tide.ink(dc, Tide.SLATE, 1);
-        for (var i = start; i < end; i += 4) {
-          dc.fillRectangle(i, y, 2, 2);
-        }
+        Tide.ink(dc, Tide.TRACK, 1);
+        dc.fillRectangle(start, y - 1, end - start, 3);
       } else if (cover > 0) {
         var height = 1 + Utils.scaleValue(cover, 100, 15);
         Tide.ink(dc, 0x3D6681, 1);

@@ -108,10 +108,8 @@ class UndertowView extends WatchUi.WatchFace {
     var remainder = steps.daily % steps.goal;
     var width = 116;
     var fill = completed > 0 && remainder == 0 ? width : Utils.scaleValue(remainder, steps.goal, width);
-    Tide.ink(dc, Tide.SLATE, 2);
-    for (var i = 0; i < width; i += 8) {
-      dc.fillRectangle(44 + i, 107, 4, 4);
-    }
+    Tide.ink(dc, Tide.TRACK, 1);
+    dc.fillRectangle(44, 106, width, 6);
     Tide.ink(dc, Tide.FOAM, 3);
     if (fill > 0) {
       dc.fillRectangle(44, 106, fill, 6);

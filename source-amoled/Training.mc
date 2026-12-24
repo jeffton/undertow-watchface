@@ -37,6 +37,8 @@ module Training {
     var inset = dim ? 4 : 0;
     var top = TOP + inset;
     var height = HEIGHT - inset * 2;
+    Tide.ink(dc, Tide.TRACK, 1);
+    dc.fillRectangle(LEFT, top, WIDTH, height);
     if (previous > 0) {
       Tide.ink(dc, 0x397DA7, 1);
       dc.fillRectangle(LEFT, top, previous, height);
@@ -44,14 +46,6 @@ module Training {
     if (filled > previous) {
       Tide.ink(dc, Tide.FOAM, 1);
       dc.fillRectangle(LEFT + previous, top, filled - previous, height);
-    }
-    Tide.ink(dc, Tide.SLATE, 1);
-    for (var x = filled; x < WIDTH; x += 6) {
-      dc.fillRectangle(LEFT + x, top + 1, 2, 2);
-      dc.fillRectangle(LEFT + x, top + height - 3, 2, 2);
-      if (x + 4 < WIDTH) {
-        dc.fillRectangle(LEFT + x + 3, TOP + 6, 2, 2);
-      }
     }
     Tide.ink(dc, Tide.SUN, 1);
     if (completed == 0) {
@@ -72,6 +66,8 @@ module Training {
     var days = (hours + 23) / 24;
     var right = LEFT + WIDTH;
     var filled = Utils.scaleValue(hours, days * 24, WIDTH);
+    Tide.ink(dc, Tide.TRACK, 1);
+    dc.fillRectangle(LEFT, 361, WIDTH, 6);
     Tide.ink(dc, Tide.SLATE, 1);
     dc.fillRectangle(right - filled, 361, filled, 6);
     Tide.ink(dc, Graphics.COLOR_BLACK, 1);

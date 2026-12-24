@@ -11,13 +11,13 @@ Garmin watch face for Instinct 2 and Instinct 3 AMOLED 45 mm with weather, ocean
 
 ### Instinct 3 AMOLED 45 mm
 
-The top row shows the date, next sunrise or sunset and UV index. The dotted strip tracks the daily step goal, with a check mark for the first goal and a multiplier for subsequent goals. The small battery is the watch charge. In the round subdial, the ring shows Body Battery, the heart shows stress, and the number is pulse.
+The top row shows the date, next sunrise or sunset and UV index. The strip below tracks the daily step goal, with a check mark for the first goal and a multiplier for subsequent goals. The small battery is the watch charge. In the round subdial, the ring shows Body Battery, the heart shows stress, and the number is pulse.
 
 The bell sits above the seconds. The speech bubble shows notifications, a dash for Do Not Disturb, or an amber outline when disconnected. The barometer needle points straight up at 1013.25 hPa and turns 3° clockwise per hPa.
 
-The 12-hour plot layers three continuous cloud bands, a gold solar curve and blue rain probability bars. Ticks mark whole hours. The plot is cached in graphics memory until the minute, weather or display mode changes.
+The 12-hour plot layers three continuous cloud bands, a gold solar curve and blue rain probability bars. Dark lines mark missing cloud data; clear skies leave the band empty. Ticks mark whole hours. The plot is cached in graphics memory until the minute, weather or display mode changes.
 
-The bottom strip tracks weekly intensity minutes: blue for previous days, turquoise for today, dots for the remainder. The weekday target triangle fills when on pace. Each weekly goal earns a star. A pair of checks marks a workout today. The recovery strip below fills from the right, with a segment per 24 hours.
+The bottom strip tracks weekly intensity minutes: blue for previous days, turquoise for today, dark blue for the remainder. The weekday target triangle fills when on pace. Each weekly goal earns a star. A pair of checks marks a workout today. The recovery strip below fills from the right, with a segment per 24 hours.
 
 Always-On keeps the same layout and colours with slender digits, a pared-down plot and outlines instead of full badges. A checkerboard mask shifts by one pixel every minute so consecutive frames share no lit pixels.
 

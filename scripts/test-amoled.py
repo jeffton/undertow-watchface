@@ -23,7 +23,11 @@ def next_minute(code):
 
 
 def cold_start(code):
-    return code.replace("self.weatherModel.sun = new SunModel(55.68, 12.57);", "self.weatherModel = new WeatherModel();")
+    return (
+        code.replace("self.weatherModel.sun = new SunModel(55.68, 12.57);", "self.weatherModel = new WeatherModel();")
+        .replace("new DailyWeekly(24000, 24000, 10000)", "new DailyWeekly(0, 0, 10000)")
+        .replace("new DailyWeekly(50, 150, 300)", "new DailyWeekly(0, 0, 300)")
+    )
 
 
 def frame(folder, name="watch-screen.png"):
@@ -39,9 +43,13 @@ def check_forecast(day, cold):
         assert min(plot.crop((0, y, plot.width, y + 1)).tobytes()) > 0, "Gap in overcast band"
 
 
-def check_training(before, after):
+def check_training(before, after, cold):
+    steps = (44, 106, 160, 112)
     minutes = (107, 340, 283, 355)
-    assert before.crop(minutes).getbbox()
+    track = cold.crop(steps)
+    assert track.getbbox() and len(track.getcolors()) == 1, "Empty steps track must be a solid colour"
+    assert cold.crop(minutes).getcolors() == [(176 * 15, track.getpixel((0, 0)))], "Empty tracks must match"
+    assert len(before.crop(minutes).getcolors()) == 3, "Expected previous days, today and the empty track"
     difference = ImageChops.difference(before.crop(minutes), after.crop(minutes))
     assert not difference.getbbox(), "Goal rollover lost today's share"
     stars = after.crop((107, 326, 283, 339))
@@ -75,5 +83,5 @@ if __name__ == "__main__":
         capture(following, next_minute, DEVICE)
         capture(cold, cold_start, DEVICE)
         check_forecast(frame(day), frame(cold))
-        check_training(frame(day), frame(following))
+        check_training(frame(day), frame(following), frame(cold))
         check_modes(day, following, cold)
