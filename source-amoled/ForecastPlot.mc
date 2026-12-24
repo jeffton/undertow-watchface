@@ -55,7 +55,7 @@ class ForecastPlot {
 
   private function drawHour(dc as Dc, x as Number, cloud as CloudForecast, time as Number) as Void {
     var start = x < LEFT ? LEFT : x;
-    var end = x + HOUR - 1;
+    var end = x + HOUR;
     if (end > LEFT + SPAN) {
       end = LEFT + SPAN;
     }
@@ -70,7 +70,7 @@ class ForecastPlot {
         } else if (cover > 0) {
           var height = 1 + Utils.scaleValue(cover, 100, 12);
           dc.setColor(0x396484, Graphics.COLOR_TRANSPARENT);
-          dc.fillRoundedRectangle(start, y - height / 2, end - start, height, 2);
+          dc.fillRectangle(start, y - height / 2, end - start, height);
         }
       }
     }

@@ -50,11 +50,24 @@ module Tide {
 
   function pressure(dc as Dc, x as Number, y as Number, value as Float) as Void {
     var degrees = 3 * (value - 1013.25);
-    var angle = Math.toRadians(degrees < -140 ? -140 : degrees > 140 ? 140 : degrees);
-    ink(dc, SLATE, 2);
-    dc.drawArc(x, y, 10, Graphics.ARC_CLOCKWISE, 220, -40);
-    dc.fillCircle(x, y, 2);
-    dc.drawLine(x, y, x + 7 * Math.sin(angle), y - 7 * Math.cos(angle));
+    var angle = Math.toRadians(degrees < -170 ? -170 : degrees > 170 ? 170 : degrees);
+    var dx = Math.sin(angle);
+    var dy = -Math.cos(angle);
+    ink(dc, 0xA6CEE5, 2);
+    dc.fillCircle(x, y, 18);
+    ink(dc, Graphics.COLOR_BLACK, 2);
+    for (var i = -4; i <= 4; i++) {
+      var mark = Math.toRadians(i * 30);
+      var sx = Math.sin(mark);
+      var sy = -Math.cos(mark);
+      var inner = i % 3 == 0 ? 13 : 15;
+      dc.drawLine(x + inner * sx, y + inner * sy, x + 17 * sx, y + 17 * sy);
+    }
+    dc.fillPolygon([[x + 14 * dx, y + 14 * dy],
+                    [x - 8 * dx + 4 * dy, y - 8 * dy - 4 * dx],
+                    [x - 8 * dx - 4 * dy, y - 8 * dy + 4 * dx]]);
+    ink(dc, WHITE, 1);
+    dc.fillCircle(x, y, 1);
   }
 
   function sunEvent(dc as Dc, x as Number, y as Number, sunrise as Boolean) as Void {
@@ -69,12 +82,15 @@ module Tide {
     dc.drawLine(x + 4, base, x, tip);
   }
 
-  function waves(dc as Dc, x as Number, y as Number) as Void {
-    dc.setPenWidth(2);
-    for (var i = -5; i <= 5; i += 5) {
-      dc.drawArc(x - 6, y + i + 4, 7, Graphics.ARC_CLOCKWISE, 150, 30);
-      dc.drawArc(x + 6, y + i - 3, 7, Graphics.ARC_COUNTER_CLOCKWISE, 210, 330);
-    }
+  function wave(dc as Dc, x as Number, y as Number) as Void {
+    dc.fillPolygon([
+      [x - 12, y + 3], [x - 10, y + 2], [x - 8, y - 3],
+      [x - 5, y - 7], [x - 2, y - 9], [x + 1, y - 10],
+      [x + 4, y - 9], [x + 6, y - 6], [x + 3, y - 7],
+      [x + 1, y - 6], [x - 1, y - 4], [x - 1, y],
+      [x + 1, y + 3], [x + 4, y + 5], [x + 12, y + 5],
+      [x + 12, y + 9], [x - 12, y + 9]
+    ]);
   }
 
   function bearing(dc as Dc, x as Number, y as Number, direction as Numeric) as Void {

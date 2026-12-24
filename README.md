@@ -11,9 +11,11 @@ Garmin watch face for Instinct 2 and Instinct 3 AMOLED 45 mm with weather, ocean
 
 ### Instinct 3 AMOLED 45 mm
 
-The 390×390 display uses a black background, antialiased Tide digits and two progress arcs. The left arc tracks steps. The right tracks weekly intensity minutes, with today’s share in bright blue. Heart colour reflects stress, the bolt shows Body Battery, and the check mark indicates a saved workout today. An amber speech bubble means the phone is disconnected.
+The segmented bar beside the shoe tracks the daily step goal. Each dot underneath marks a completed goal. The left arc and bolt show Body Battery. The right arc tracks weekly intensity minutes, with today’s share in bright blue. Heart colour reflects stress; the check mark indicates a saved workout today. An amber notification bubble means the phone is disconnected.
 
-The 12-hour plot shows cloud cover at three altitudes (slate bands), precipitation probability (blue bars) and the sun’s height (gold). Each tick is one hour. The graph lives in graphics memory and updates once per minute or when new weather arrives. Always-On alternates between two non-overlapping positions each minute, showing just the time and date.
+The 12-hour plot shows cloud cover at three altitudes (continuous slate bands), precipitation probability (blue bars) and the sun’s height (gold). Each tick is one hour. The barometer points straight up at 1013.25 hPa; each tick marks 10 hPa. The graph lives in graphics memory and updates once per minute or when new weather arrives.
+
+Always-On shows the notification count and date above the time. The entire display alternates between two non-overlapping positions each minute.
 
 ### Instinct 2
 

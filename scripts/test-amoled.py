@@ -10,6 +10,10 @@ from simulator import capture
 DEVICE = "instinct3amoled45mm"
 
 
+def overcast(code):
+    return code.replace("var layers = covers[i];", "var layers = [100, 100, 100];")
+
+
 def cold_start(code):
     return code.replace("self.demoMinute = 10;", "self.demoMinute = 11;").replace(
         "self.weatherModel.sun = new SunModel(55.68, 12.57);",
@@ -30,6 +34,10 @@ def check_frames(day, cold):
         assert active.crop(clock).getbbox(), folder
         assert bool(active.crop(graph).getbbox()) == (folder == day), folder
 
+    plot = frame(day, "watch-screen.png").crop(graph).convert("L")
+    for y in (13, 28, 43):
+        assert min(plot.crop((6, y, 294, y + 1)).tobytes()) > 0, "Gap in overcast band"
+
     first, second = [frame(folder, "watch-screen-aod.png") for folder in (day, cold)]
     assert not ImageChops.darker(first, second).getbbox(), "Consecutive minutes share lit pixels"
 
@@ -38,6 +46,6 @@ if __name__ == "__main__":
     with TemporaryDirectory() as work:
         day = Path(work) / "day"
         cold = Path(work) / "cold"
-        capture(day, lambda code: code, DEVICE)
+        capture(day, overcast, DEVICE)
         capture(cold, cold_start, DEVICE)
         check_frames(day, cold)

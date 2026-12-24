@@ -69,12 +69,12 @@ class UndertowView extends WatchUi.WatchFace {
   }
 
   private function drawSleep(dc as Dc) as Void {
-    var y = models.secondModel.clockTime.min % 2 == 0 ? 132 : 232;
-    drawClock(dc, sleepFont, CENTER, y, 3, 0xADBBC6, 0x5CBBB2);
+    var y = models.secondModel.clockTime.min % 2 == 0 ? 108 : 212;
+    drawNotifications(dc, y, true);
     Tide.ink(dc, 0x789BA8, 1);
-    dc.drawText(CENTER, y + 53, Graphics.FONT_TINY, models.dayModel.date, MIDDLE);
-    Tide.waves(dc, 121, y + 53);
-    Tide.waves(dc, 269, y + 53);
+    dc.drawText(CENTER, y, Graphics.FONT_TINY, models.dayModel.date, MIDDLE);
+    Tide.wave(dc, 269, y);
+    drawClock(dc, sleepFont, CENTER, y + 55, 3, 0xADBBC6, 0x5CBBB2);
   }
 
   private function drawClock(dc as Dc, font as FontResource, x as Number, y as Number,
@@ -91,9 +91,11 @@ class UndertowView extends WatchUi.WatchFace {
 
   private function drawProgress(dc as Dc) as Void {
     var minute = models.minuteModel;
-    var steps = minute.steps;
+    var energy = minute.bodyBattery;
     var active = minute.activeMinutes;
-    drawGoal(dc, 144, steps.daily, steps.daily, steps.goal, Tide.FOAM);
+    if (energy != null) {
+      drawGoal(dc, 144, energy, energy, 100, Tide.FOAM);
+    }
     drawGoal(dc, -36, active.weekly, active.daily, active.goal, Tide.SKY);
   }
 
@@ -119,36 +121,63 @@ class UndertowView extends WatchUi.WatchFace {
   }
 
   private function drawStatus(dc as Dc) as Void {
-    var second = models.secondModel;
-    Tide.ink(dc, Tide.WHITE, 2);
-    dc.drawText(CENTER, 34, Graphics.FONT_TINY, models.dayModel.date, MIDDLE);
+    drawNotifications(dc, 34, false);
+    drawSteps(dc, models.minuteModel.steps);
     var battery = Math.round(System.getSystemStats().battery).toNumber();
     Tide.ink(dc, battery <= 15 ? Tide.SUN : Tide.FOAM, 2);
     dc.drawRoundedRectangle(256, 29, 23, 12, 3);
     dc.fillRectangle(281, 33, 2, 5);
     dc.fillRectangle(259, 32, Utils.scaleValue(battery, 100, 17), 6);
-    Tide.ink(dc, second.isPhoneConnected ? Tide.FOAM : Tide.SUN, 2);
-    dc.fillRoundedRectangle(103, 22, 33, 24, 6);
-    dc.fillPolygon([[110, 44], [110, 52], [121, 44]]);
+  }
+
+  private function drawSteps(dc as Dc, steps as DailyWeekly) as Void {
+    if (steps.goal <= 0) {
+      return;
+    }
+    Tide.shoe(dc, 160, 34);
+    var completed = steps.daily / steps.goal;
+    var remainder = steps.daily % steps.goal;
+    var segments = 10;
+    var spacing = 6;
+    var width = segments * spacing;
+    var fill = completed > 0 && remainder == 0 ? width : Utils.scaleValue(remainder, steps.goal, width);
+    Tide.ink(dc, completed > 0 ? 0x3278A0 : Tide.TRACK, 1);
+    dc.fillRoundedRectangle(179, 30, width, 9, 3);
+    if (fill > 0) {
+      Tide.ink(dc, Tide.FOAM, 1);
+      dc.fillRoundedRectangle(179, 30, fill, 9, 3);
+    }
+    Tide.ink(dc, Graphics.COLOR_BLACK, 1);
+    for (var i = 1; i < segments; i++) {
+      dc.fillRectangle(179 + spacing * i, 30, 1, 9);
+    }
+    Tide.ink(dc, Tide.FOAM, 1);
+    for (var j = 0; j < completed && j < segments; j++) {
+      dc.fillCircle(182 + spacing * j, 44, 2);
+    }
+  }
+
+  private function drawNotifications(dc as Dc, y as Number, dim as Boolean) as Void {
+    var second = models.secondModel;
+    var color = second.isPhoneConnected ? (dim ? 0x5CBBB2 : Tide.FOAM) : Tide.SUN;
+    Tide.ink(dc, color, 2);
+    dc.fillRoundedRectangle(103, y - 12, 33, 24, 6);
+    dc.fillPolygon([[110, y + 10], [110, y + 18], [121, y + 10]]);
     Tide.ink(dc, Graphics.COLOR_BLACK, 2);
-    dc.drawText(119, 34, Graphics.FONT_XTINY,
+    dc.drawText(119, y, Graphics.FONT_XTINY,
       second.doNotDisturb ? "-" : second.notificationCount.toString(), MIDDLE);
   }
 
   private function drawVitals(dc as Dc) as Void {
     var minute = models.minuteModel;
-    Tide.heart(dc, 70, 70, minute.stress);
-    Tide.ink(dc, Tide.WHITE, 2);
-    dc.drawText(86, 70, Graphics.FONT_TINY, models.secondModel.heartRate, LEFT);
-    var steps = minute.steps.daily.toString();
-    var x = CENTER - dc.getTextWidthInPixels(steps, Graphics.FONT_TINY) / 2;
-    Tide.shoe(dc, x, 70);
-    Tide.ink(dc, Tide.WHITE, 2);
-    dc.drawText(x + 18, 70, Graphics.FONT_TINY, steps, LEFT);
     Tide.ink(dc, Tide.FOAM, 2);
-    Tide.bolt(dc, 268, 70);
+    Tide.bolt(dc, 70, 70);
     Tide.ink(dc, Tide.WHITE, 2);
-    dc.drawText(281, 70, Graphics.FONT_TINY, minute.bodyBattery == null ? "--" : minute.bodyBattery.toString(), LEFT);
+    dc.drawText(84, 70, Graphics.FONT_TINY, minute.bodyBattery == null ? "--" : minute.bodyBattery.toString(), LEFT);
+    dc.drawText(CENTER, 70, Graphics.FONT_TINY, models.dayModel.date, MIDDLE);
+    Tide.heart(dc, 267, 70, minute.stress);
+    Tide.ink(dc, Tide.WHITE, 2);
+    dc.drawText(283, 70, Graphics.FONT_TINY, models.secondModel.heartRate, LEFT);
   }
 
   private function drawWeather(dc as Dc) as Void {
@@ -182,7 +211,7 @@ class UndertowView extends WatchUi.WatchFace {
       dc.drawLine(x + 11, y - 9, x + 22, y + 7);
       dc.drawLine(x + 22, y + 7, x, y + 7);
     } else {
-      Tide.waves(dc, x + 10, y);
+      Tide.wave(dc, x + 10, y);
     }
     x += 26;
     dc.drawText(x, y, font, water, LEFT);
@@ -212,9 +241,7 @@ class UndertowView extends WatchUi.WatchFace {
     var minute = models.minuteModel;
     var pressure = models.weatherModel.seaTemperature == null ? minute.seaLevelPressure : minute.pressure;
     if (pressure != null) {
-      Tide.pressure(dc, 249, 312, pressure);
-      Tide.ink(dc, Tide.WHITE, 1);
-      dc.drawText(265, 312, Graphics.FONT_XTINY, Math.round(pressure).toNumber(), LEFT);
+      Tide.pressure(dc, 278, 313, pressure);
     }
   }
 
