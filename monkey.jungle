@@ -1,1 +1,7 @@
 project.manifest = manifest.xml
+
+base.sourcePath = source
+base.resourcePath = resources
+instinct2.sourcePath = $(base.sourcePath);source-instinct2
+instinct3amoled45mm.sourcePath = $(base.sourcePath);source-amoled
+instinct3amoled45mm.resourcePath = resources/strings;resources-amoled

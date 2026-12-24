@@ -4,7 +4,7 @@ Use typing for everything the compiler permits. Monkey C 3.4 rejects explicit ty
 
 ## Linux build environment
 
-The Arch server uses Connect IQ SDK 9.3.0 (20 October 2026), Instinct 2 device support and fonts under `~/.Garmin/ConnectIQ/`. The signing key is `~/.Garmin/ConnectIQ/Keys/developer_key.der`. `monkeyc` and `monkeydo` wrappers in `/usr/local/bin/` follow `current-sdk.cfg`.
+The Arch server uses Connect IQ SDK 9.3.0 (20 October 2026), Instinct 2 and Instinct 3 AMOLED 45 mm device support and fonts under `~/.Garmin/ConnectIQ/`. The signing key is `~/.Garmin/ConnectIQ/Keys/developer_key.der`. `monkeyc` and `monkeydo` wrappers in `/usr/local/bin/` follow `current-sdk.cfg`.
 
 `connect-iq-sdk-manager` 0.8.4 is installed in `~/.local/bin/`. Check Garmin's [SDK page](https://developer.garmin.com/connect-iq/sdk/) and the installed SDK's `doc/docs/Readme/History.html` before upgrading:
 
@@ -54,7 +54,16 @@ monkeyc -o bin/Undertow.prg -f monkey.jungle \
   -d instinct2_sim -l 1 -w
 ```
 
-For a sideloadable release, use the real Wake configuration and add `-r`, writing to `dist/Undertow.prg`. `bin/`, `dist/` and the generated Wake settings must remain uncommitted.
+For a sideloadable release, use the real Wake configuration and add `-r`. Keep `dist/Undertow.prg` for Instinct 2. Build the Instinct 3 AMOLED 45 mm separately:
+
+```bash
+mkdir -p dist/instinct3amoled45mm
+monkeyc -o dist/instinct3amoled45mm/Undertow.prg -f monkey.jungle \
+  -y "$HOME/.Garmin/ConnectIQ/Keys/developer_key.der" \
+  -d instinct3amoled45mm -l 1 -w -r
+```
+
+`bin/`, `dist/` and the generated Wake settings must remain uncommitted.
 
 ## Simulator and screenshots
 
@@ -65,13 +74,17 @@ podman --cgroup-manager=cgroupfs build \
   -t localhost/garmin-connectiq-sim:22.04 -f scripts/Containerfile scripts
 ```
 
-Run from any directory:
+Run from the repo:
 
 ```bash
-bash /home/roy/github/undertow-watchface/scripts/simulate.sh
+bash scripts/simulate.sh
+bash scripts/simulate.sh dist/screens instinct3amoled45mm
+python3 scripts/capture-states.py dist/states --device instinct3amoled45mm
+python3 scripts/test-solar-curve.py
+python3 scripts/test-amoled.py
 ```
 
-The script builds with the selected SDK, starts an isolated simulator, captures `simulator-window.png` and a native 176×176 `watch-screen.png`, then stops/removes its container. It prints the output directory; an optional argument selects another directory. Logs remain beside the screenshots. Debug builds use `DemoModelsRepository`, so screenshots contain demo values rather than live health data. The script's window geometry and screen crop are specific to Instinct 2.
+Debug builds use `DemoModelsRepository`. The harness captures `simulator-window.png`, `watch-screen.png` and logs. Instinct 2 is the default, using a 176×176 crop. The AMOLED target uses the simulator’s native 390×390 export and switches to Always-On for `watch-screen-aod.png`. It checks the lit-pixel budget against the circular display. The AMOLED regression also verifies cold start without Wake data and disjoint frames across consecutive minutes.
 
 Device fonts and their existing Bitstream aliases are preserved in `~/.Garmin/ConnectIQ/Fonts/`. If setting up from scratch and Garmin's API rejects the three generic filenames containing spaces, install aliases from the corresponding Garmin fonts:
 

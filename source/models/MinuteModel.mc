@@ -60,7 +60,7 @@ class MinuteModel {
     while (last != null) {
       var lastData = last.data;
       if (lastData != null) {
-        return lastData;
+        return lastData.toNumber();
       }
       last = history.next();
     }

@@ -1,14 +1,24 @@
 # Undertow
 
-Garmin watchface for Instinct 2 with weather, ocean data, plenty of stats and a bit of OpenClaw integration.
+Garmin watch face for Instinct 2 and Instinct 3 AMOLED 45 mm with weather, ocean data, health and activity tracking.
 
 <p align="center">
-  <img src="screenshot.png" alt="Undertow watchface screenshot" style="width: 100%; max-width: 640px; height: auto;" />
+  <img src="amoled.png" alt="Instinct 3 AMOLED active display" width="320" />
+  <img src="amoled-aod.png" alt="Instinct 3 AMOLED always-on display" width="320" />
 </p>
 
 ## Features
 
-### The basics
+### Instinct 3 AMOLED 45 mm
+
+The 390×390 display uses a black background, antialiased Tide digits and two progress arcs. The left arc tracks steps. The right tracks weekly intensity minutes, with today’s share in bright blue. Heart colour reflects stress, the bolt shows Body Battery, and the check mark indicates a saved workout today. An amber speech bubble means the phone is disconnected.
+
+The 12-hour plot shows cloud cover at three altitudes (slate bands), precipitation probability (blue bars) and the sun’s height (gold). Each tick is one hour. The graph lives in graphics memory and updates once per minute or when new weather arrives. Always-On alternates between two non-overlapping positions each minute, showing just the time and date.
+
+### Instinct 2
+
+<img src="screenshot.png" alt="The monochrome Instinct 2 layout" width="560" />
+
 - Partial updates every second for seconds, heart rate & notifications
 - Date, next sun event, UV badge and step-goal progress bar above the clock; alarm above seconds; graph, weather and activity below
 
@@ -16,7 +26,7 @@ Garmin watchface for Instinct 2 with weather, ocean data, plenty of stats and a 
 - Weather & ocean data provided by [YR](https://www.yr.no/) via [Wake Service](https://github.com/jeffton/wake-service)
 - Ocean data falls back to altitude display when far from the ocean
 - The weather row shows fog, rain, snow or thunder when forecast.
-- The 128×24-pixel graph shows the next 12 hours from the current time. Three solid bands show high, middle and low cloud cover by thickness (zigzag marks missing data; empty means clear). The sun's altitude, from the apparent horizon to the local summer-solstice noon height, is drawn with a hatched fill and a 2-pixel white line over a 6-pixel black stroke. Hourly precipitation probability bars (2-pixel white core with 2-pixel black outline) render in the top layer from the bottom of the graph.
+- The Instinct 2’s 128×24-pixel graph shows the next 12 hours from the current time. Three solid bands show high, middle and low cloud cover by thickness (zigzag marks missing data; empty means clear). The sun's altitude, from the apparent horizon to the local summer-solstice noon height, is drawn with a hatched fill and a 2-pixel white line over a 6-pixel black stroke. Hourly precipitation probability bars (2-pixel white core with 2-pixel black outline) render in the top layer from the bottom of the graph.
 - The graph uses the location and 16 hourly samples cached from Wake’s compact response. Each sample covers its timestamp through the next whole hour. The solar curve can extend beyond the available clouds.
 - The solar calculation uses UTC, latitude and longitude and the [NOAA apparent-horizon convention](https://gml.noaa.gov/grad/solcalc/calcdetails.html).
 
@@ -49,7 +59,9 @@ This watch face relies on [Wake Service](https://github.com/jeffton/wake-service
 
 ## Compatibility
 
-- Built for Garmin Instinct 2 (176x176 display). Should be trivial to add support for other Instinct models with the same resolution. Other Garmin watches would require reworking the view as everything is drawn in black and white at fixed coordinates.
+`monkey.jungle` selects `source-instinct2/` for the monochrome 176×176 watch and `source-amoled/` for `instinct3amoled45mm`. The models and Wake background service are shared. Copy the signed `Undertow.prg` for your model to `GARMIN/APPS` on the watch. Keep a configured binary private: it contains your Wake key.
+
+The AMOLED clock uses bitmap fonts derived from [Saira Semi Condensed](https://github.com/google/fonts/tree/main/ofl/sairasemicondensed) under the [SIL Open Font License](resources-amoled/fonts/OFL-Saira.txt). Regenerate them with `python3 scripts/generate-tide.py /path/to/sairasemicondensed`.
 
 ## AI usage
 - Most of this watchface is hand-coded (made it before the recent AI explosion)

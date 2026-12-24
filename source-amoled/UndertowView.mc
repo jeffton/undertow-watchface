@@ -1,0 +1,240 @@
+import Toybox.Graphics;
+import Toybox.Lang;
+import Toybox.Math;
+import Toybox.System;
+import Toybox.WatchUi;
+
+class UndertowView extends WatchUi.WatchFace {
+  private const CENTER as Number = 195;
+  private const MIDDLE as Number = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+  private const LEFT as Number = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
+  private var models as IModelsRepository;
+  private var graph as ForecastPlot = new ForecastPlot();
+  private var clockFont as FontResource = WatchUi.loadResource(Rez.Fonts.TideClock) as FontResource;
+  private var sleepFont as FontResource = WatchUi.loadResource(Rez.Fonts.TideSleep) as FontResource;
+  private var sleeping as Boolean = false;
+
+  (:debug)
+  function initialize() {
+    WatchFace.initialize();
+    models = new DemoModelsRepository() as IModelsRepository;
+  }
+
+  (:release)
+  function initialize() {
+    WatchFace.initialize();
+    models = new ModelsRepository() as IModelsRepository;
+  }
+
+  function onWeatherUpdated(data as Dictionary) as Void {
+    models.onWeatherUpdated(data);
+    WatchUi.requestUpdate();
+  }
+
+  function onEnterSleep() as Void {
+    sleeping = true;
+  }
+
+  function onExitSleep() as Void {
+    sleeping = false;
+  }
+
+  function onUpdate(dc as Dc) as Void {
+    models.updateModels();
+    var mode = System.getDisplayMode();
+    if (mode == System.DISPLAY_MODE_OFF) {
+      return;
+    }
+    dc.setAntiAlias(true);
+    dc.setColor(Tide.WHITE, Graphics.COLOR_BLACK);
+    dc.clear();
+    if (sleeping || mode == System.DISPLAY_MODE_LOW_POWER) {
+      drawSleep(dc);
+      return;
+    }
+    drawProgress(dc);
+    drawStatus(dc);
+    drawVitals(dc);
+    drawClock(dc, clockFont, 174, 140, 6, Tide.WHITE, Tide.FOAM);
+    if (models.dayModel.alarm) {
+      Tide.alarm(dc, 335, 119);
+    }
+    Tide.ink(dc, Tide.FOAM, 2);
+    dc.drawText(335, 160, Graphics.FONT_SMALL, models.secondModel.seconds, MIDDLE);
+    drawWeather(dc);
+    var now = models.forecastTime();
+    graph.draw(dc, models.weatherModel, now);
+    drawConditions(dc, now);
+    drawActivity(dc);
+  }
+
+  private function drawSleep(dc as Dc) as Void {
+    var y = models.secondModel.clockTime.min % 2 == 0 ? 132 : 232;
+    drawClock(dc, sleepFont, CENTER, y, 3, 0xADBBC6, 0x5CBBB2);
+    Tide.ink(dc, 0x789BA8, 1);
+    dc.drawText(CENTER, y + 53, Graphics.FONT_TINY, models.dayModel.date, MIDDLE);
+    Tide.waves(dc, 121, y + 53);
+    Tide.waves(dc, 269, y + 53);
+  }
+
+  private function drawClock(dc as Dc, font as FontResource, x as Number, y as Number,
+                             radius as Number, hours as Number, minutes as Number) as Void {
+    var time = models.secondModel.clockTime;
+    var gap = 2 * radius;
+    Tide.ink(dc, hours, 1);
+    dc.drawText(x - gap, y, font, time.hour.format("%02d"), Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
+    Tide.ink(dc, minutes, 1);
+    dc.drawText(x + gap, y, font, time.min.format("%02d"), LEFT);
+    dc.fillCircle(x, y - 3 * radius, radius);
+    dc.fillCircle(x, y + 3 * radius, radius);
+  }
+
+  private function drawProgress(dc as Dc) as Void {
+    var minute = models.minuteModel;
+    var steps = minute.steps;
+    var active = minute.activeMinutes;
+    drawGoal(dc, 144, steps.daily, steps.daily, steps.goal, Tide.FOAM);
+    drawGoal(dc, -36, active.weekly, active.daily, active.goal, Tide.SKY);
+  }
+
+  private function drawGoal(dc as Dc, start as Number, value as Number, today as Number,
+                            goal as Number, color as Number) as Void {
+    if (goal <= 0) {
+      return;
+    }
+    var span = 72;
+    var scale = value > goal ? value : goal;
+    var split = start + Utils.scaleValue(value - today, scale, span);
+    var end = start + Utils.scaleValue(value, scale, span);
+    Tide.ink(dc, Tide.TRACK, 6);
+    dc.drawArc(CENTER, CENTER, 187, Graphics.ARC_COUNTER_CLOCKWISE, start, start + span);
+    if (split > start) {
+      Tide.ink(dc, 0x3278A0, 6);
+      dc.drawArc(CENTER, CENTER, 187, Graphics.ARC_COUNTER_CLOCKWISE, start, split);
+    }
+    if (end > split) {
+      Tide.ink(dc, color, 6);
+      dc.drawArc(CENTER, CENTER, 187, Graphics.ARC_COUNTER_CLOCKWISE, split, end);
+    }
+  }
+
+  private function drawStatus(dc as Dc) as Void {
+    var second = models.secondModel;
+    Tide.ink(dc, Tide.WHITE, 2);
+    dc.drawText(CENTER, 34, Graphics.FONT_TINY, models.dayModel.date, MIDDLE);
+    var battery = Math.round(System.getSystemStats().battery).toNumber();
+    Tide.ink(dc, battery <= 15 ? Tide.SUN : Tide.FOAM, 2);
+    dc.drawRoundedRectangle(256, 29, 23, 12, 3);
+    dc.fillRectangle(281, 33, 2, 5);
+    dc.fillRectangle(259, 32, Utils.scaleValue(battery, 100, 17), 6);
+    Tide.ink(dc, second.isPhoneConnected ? Tide.FOAM : Tide.SUN, 2);
+    dc.fillRoundedRectangle(103, 22, 33, 24, 6);
+    dc.fillPolygon([[110, 44], [110, 52], [121, 44]]);
+    Tide.ink(dc, Graphics.COLOR_BLACK, 2);
+    dc.drawText(119, 34, Graphics.FONT_XTINY,
+      second.doNotDisturb ? "-" : second.notificationCount.toString(), MIDDLE);
+  }
+
+  private function drawVitals(dc as Dc) as Void {
+    var minute = models.minuteModel;
+    Tide.heart(dc, 70, 70, minute.stress);
+    Tide.ink(dc, Tide.WHITE, 2);
+    dc.drawText(86, 70, Graphics.FONT_TINY, models.secondModel.heartRate, LEFT);
+    var steps = minute.steps.daily.toString();
+    var x = CENTER - dc.getTextWidthInPixels(steps, Graphics.FONT_TINY) / 2;
+    Tide.shoe(dc, x, 70);
+    Tide.ink(dc, Tide.WHITE, 2);
+    dc.drawText(x + 18, 70, Graphics.FONT_TINY, steps, LEFT);
+    Tide.ink(dc, Tide.FOAM, 2);
+    Tide.bolt(dc, 268, 70);
+    Tide.ink(dc, Tide.WHITE, 2);
+    dc.drawText(281, 70, Graphics.FONT_TINY, minute.bodyBattery == null ? "--" : minute.bodyBattery.toString(), LEFT);
+  }
+
+  private function drawWeather(dc as Dc) as Void {
+    var weather = models.weatherModel;
+    var sea = weather.seaTemperature;
+    var water = sea == null ? models.minuteModel.altitude : sea;
+    var font = Graphics.FONT_SMALL;
+    var text = weather.temperature + weather.windSpeed + water + (sea == null ? "" : weather.waveHeight);
+    var icons = 2 + (weather.windDirection == null ? 0 : 1) + (sea != null && weather.waveDirection != null ? 1 : 0);
+    var gaps = (sea == null ? 28 : 36) + icons * 26;
+    if (dc.getTextWidthInPixels(text, font) + gaps > 344) {
+      font = Graphics.FONT_TINY;
+    }
+    var x = (390 - dc.getTextWidthInPixels(text, font) - gaps) / 2;
+    var y = 209;
+    Tide.condition(dc, x + 11, y, weather.condition);
+    x += 26;
+    Tide.ink(dc, Tide.WHITE, 2);
+    dc.drawText(x, y, font, weather.temperature, LEFT);
+    x += dc.getTextWidthInPixels(weather.temperature, font) + 8;
+    var wind = weather.windDirection;
+    if (wind != null) {
+      Tide.bearing(dc, x + 10, y, wind);
+      x += 26;
+    }
+    dc.drawText(x, y, font, weather.windSpeed, LEFT);
+    x += dc.getTextWidthInPixels(weather.windSpeed, font) + 20;
+    Tide.ink(dc, Tide.SKY, 2);
+    if (sea == null) {
+      dc.drawLine(x, y + 7, x + 11, y - 9);
+      dc.drawLine(x + 11, y - 9, x + 22, y + 7);
+      dc.drawLine(x + 22, y + 7, x, y + 7);
+    } else {
+      Tide.waves(dc, x + 10, y);
+    }
+    x += 26;
+    dc.drawText(x, y, font, water, LEFT);
+    if (sea != null) {
+      x += dc.getTextWidthInPixels(water, font) + 8;
+      var wave = weather.waveDirection;
+      if (wave != null) {
+        Tide.bearing(dc, x + 10, y, wave);
+        x += 26;
+      }
+      dc.drawText(x, y, font, weather.waveHeight, LEFT);
+    }
+  }
+
+  private function drawConditions(dc as Dc, now as Number) as Void {
+    var event = models.sunTimes.next(now)[0];
+    if (event != null) {
+      Tide.sunEvent(dc, 72, 312, models.sunTimes.isSunrise(event) == true);
+      dc.drawText(90, 312, Graphics.FONT_XTINY, Utils.formatTimeMoment(event), LEFT);
+    }
+    var uv = models.weatherModel.uvIndex;
+    if (uv != null) {
+      Tide.ink(dc, Tide.SUN, 1);
+      dc.drawRoundedRectangle(162, 298, 66, 28, 6);
+      dc.drawText(CENTER, 312, Graphics.FONT_XTINY, "UV " + uv.toString(), MIDDLE);
+    }
+    var minute = models.minuteModel;
+    var pressure = models.weatherModel.seaTemperature == null ? minute.seaLevelPressure : minute.pressure;
+    if (pressure != null) {
+      Tide.pressure(dc, 249, 312, pressure);
+      Tide.ink(dc, Tide.WHITE, 1);
+      dc.drawText(265, 312, Graphics.FONT_XTINY, Math.round(pressure).toNumber(), LEFT);
+    }
+  }
+
+  private function drawActivity(dc as Dc) as Void {
+    var minute = models.minuteModel;
+    Tide.ink(dc, Tide.SKY, 2);
+    dc.drawLine(102, 351, 108, 351);
+    dc.drawLine(108, 351, 112, 341);
+    dc.drawLine(112, 341, 118, 359);
+    dc.drawLine(118, 359, 122, 351);
+    dc.drawLine(122, 351, 128, 351);
+    dc.drawText(134, 350, Graphics.FONT_XTINY, minute.activeMinutes.weekly, LEFT);
+    if (models.dayModel.hasWorkoutToday) {
+      Tide.ink(dc, Tide.FOAM, 3);
+      dc.drawLine(188, 350, 193, 355);
+      dc.drawLine(193, 355, 203, 344);
+    }
+    Tide.ink(dc, Tide.SLATE, 2);
+    dc.drawArc(227, 350, 9, Graphics.ARC_CLOCKWISE, 145, -160);
+    dc.fillPolygon([[216, 340], [217, 349], [225, 346]]);
+    dc.drawText(242, 350, Graphics.FONT_XTINY, minute.recoveryTime.toString() + "h", LEFT);
+  }
+}

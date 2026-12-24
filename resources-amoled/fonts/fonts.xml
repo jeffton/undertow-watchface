@@ -1,0 +1,4 @@
+<fonts>
+  <font id="TideClock" filename="tide-clock.fnt" antialias="true"/>
+  <font id="TideSleep" filename="tide-sleep.fnt" antialias="true"/>
+</fonts>
