@@ -1,4 +1,4 @@
-"""Make tabular clock digits and a complementary Always-On pixel mask."""
+"""Generate smooth anti-aliased Inter/Adwaita clock fonts and Always-On checkerboard mask."""
 
 from argparse import ArgumentParser
 from pathlib import Path
@@ -7,25 +7,40 @@ from string import digits
 from PIL import Image, ImageDraw, ImageFont
 
 OUTPUT = Path(__file__).resolve().parents[1] / "resources-amoled/fonts"
+DEFAULT_FONT = Path("/usr/share/fonts/Adwaita/AdwaitaSans-Regular.ttf")
 
 
-def render(path, name, width, height):
-    font = ImageFont.truetype(path, height * 6)
-    atlas = Image.new("L", (5 * width, 2 * height))
+def render(path, name, weight, cell_width, height):
+    oversample = 6
+    font = ImageFont.truetype(str(path), height * oversample)
+    font.set_variation_by_axes([32, weight])
+
+    ref = Image.new("L", (height * oversample * 2, height * oversample * 2))
+    ImageDraw.Draw(ref).text((height * oversample // 2, height * oversample // 2), "0", font=font, fill=255)
+    _, rtop, _, rbot = ref.getbbox()
+    ref_h = rbot - rtop
+    scale = (height - 2) / ref_h
+
+    atlas = Image.new("L", (5 * cell_width, 2 * height))
     records = []
-    left, _, right, _ = font.getmask("0").getbbox()
-    zero_width = right - left
+
     for index, char in enumerate(digits):
-        glyph = Image.new("L", (font.size, font.size * 2))
-        ImageDraw.Draw(glyph).text((0, 0), char, font=font, fill=255)
-        glyph = glyph.crop(glyph.getbbox())
-        ink_width = round((width - 6) * glyph.width / zero_width)
-        glyph = glyph.resize((ink_width, height), Image.Resampling.LANCZOS)
-        x, y = index % 5 * width, index // 5 * height
-        atlas.paste(glyph, (x + (width - ink_width) // 2, y))
+        canvas = Image.new("L", (height * oversample * 2, height * oversample * 2))
+        ImageDraw.Draw(canvas).text((height * oversample // 2, height * oversample // 2), char, font=font, fill=255)
+        left, top, right, bottom = canvas.getbbox()
+        glyph = canvas.crop((left, top, right, bottom))
+        gw = max(1, round(glyph.width * scale))
+        gh = max(1, round(glyph.height * scale))
+        if gw > cell_width - 4:
+            gw = cell_width - 4
+        glyph = glyph.resize((gw, gh), Image.Resampling.LANCZOS)
+        x, y = index % 5 * cell_width, index // 5 * height
+        dx = (cell_width - gw) // 2
+        dy = (height - gh) // 2
+        atlas.paste(glyph, (x + dx, y + dy))
         records.append(
-            f"char id={ord(char)} x={x} y={y} width={width} height={height} "
-            f"xoffset=0 yoffset=0 xadvance={width} page=0 chnl=15"
+            f"char id={ord(char)} x={x} y={y} width={cell_width} height={height} "
+            f"xoffset=0 yoffset=0 xadvance={cell_width} page=0 chnl=15"
         )
 
     atlas.save(OUTPUT / f"{name}.png")
@@ -51,8 +66,8 @@ def make_mask():
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("folder", type=Path, help="directory with the SairaSemiCondensed TTFs")
+    parser.add_argument("font", nargs="?", type=Path, default=DEFAULT_FONT)
     args = parser.parse_args()
-    render(args.folder / "SairaSemiCondensed-ExtraBold.ttf", "tide-clock", 49, 86)
-    render(args.folder / "SairaSemiCondensed-Light.ttf", "tide-sleep", 49, 86)
+    render(args.font, "tide-clock", 700, 52, 80)
+    render(args.font, "tide-sleep", 240, 52, 80)
     make_mask()

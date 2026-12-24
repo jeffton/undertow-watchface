@@ -2,30 +2,24 @@ import Toybox.Graphics;
 import Toybox.Lang;
 
 module Training {
-  const LEFT as Number = 107;
-  const WIDTH as Number = 176;
-  const TOP as Number = 340;
-  const HEIGHT as Number = 15;
+  const LEFT as Number = 117;
+  const WIDTH as Number = 156;
+  const TOP as Number = 335;
+  const HEIGHT as Number = 14;
 
-  function draw(dc as Dc, models as IModelsRepository, dim as Boolean) as Void {
+  function draw(dc as Dc, models as IModelsRepository, icons as Icons, dim as Boolean) as Void {
     var minute = models.minuteModel;
     var active = minute.activeMinutes;
     if (active.goal > 0) {
       drawMinutes(dc, active, models.dayModel.weekday, dim);
     }
     if (models.dayModel.hasWorkoutToday) {
-      Tide.ink(dc, Tide.FOAM, 1);
-      drawWing(dc, LEFT - 6, -1);
-      drawWing(dc, LEFT + WIDTH + 6, 1);
+      dc.drawBitmap(LEFT - 29, TOP, icons.wingLeft.get(Rez.Drawables.WingLeft));
+      dc.drawBitmap(LEFT + WIDTH + 5, TOP, icons.wingRight.get(Rez.Drawables.WingRight));
     }
     if (!dim && minute.recoveryTime > 0) {
       drawRecovery(dc, minute.recoveryTime);
     }
-  }
-
-  function drawWing(dc as Dc, x as Number, side as Number) as Void {
-    dc.fillPolygon([[x, TOP], [x + side * 22, TOP], [x + side * 17, TOP + 6], [x, TOP + 6]]);
-    dc.fillPolygon([[x, TOP + 9], [x + side * 14, TOP + 9], [x + side * 9, TOP + 15], [x, TOP + 15]]);
   }
 
   function drawMinutes(dc as Dc, minutes as DailyWeekly, weekday as Number, dim as Boolean) as Void {
@@ -40,23 +34,31 @@ module Training {
     var inset = dim ? 4 : 0;
     var top = TOP + inset;
     var height = HEIGHT - inset * 2;
-    Tide.ink(dc, Tide.TRACK, 1);
-    dc.fillRectangle(LEFT, top, WIDTH, height);
-    if (previous > 0) {
-      Tide.ink(dc, 0x397DA7, 1);
-      dc.fillRectangle(LEFT, top, previous, height);
+    var radius = height / 2;
+
+    if (!dim) {
+      Tide.ink(dc, Tide.TRACK, 1);
+      dc.fillRoundedRectangle(LEFT, top, WIDTH, height, radius);
     }
-    if (filled > previous) {
-      Tide.ink(dc, Tide.FOAM, 1);
-      dc.fillRectangle(LEFT + previous, top, filled - previous, height);
+    if (filled > 0) {
+      dc.setClip(LEFT, top, filled, height);
+      Tide.ink(dc, Tide.EMERALD, 1);
+      dc.fillRoundedRectangle(LEFT, top, WIDTH, height, radius);
+      if (previous > 0) {
+        dc.setClip(LEFT, top, previous, height);
+        Tide.ink(dc, Tide.INDIGO, 1);
+        dc.fillRoundedRectangle(LEFT, top, WIDTH, height, radius);
+      }
+      dc.clearClip();
     }
+
     Tide.ink(dc, Tide.SUN, 1);
     if (completed == 0) {
       var marker = LEFT + Utils.scaleValue(weekday, 7, WIDTH);
-      dc.fillPolygon([[marker - 9, TOP - 13], [marker + 9, TOP - 13], [marker, TOP - 3]]);
+      dc.fillPolygon([[marker - 7, TOP - 12], [marker + 7, TOP - 12], [marker, TOP - 3]]);
       if (progress * 7 < weekday * goal) {
         Tide.ink(dc, Graphics.COLOR_BLACK, 1);
-        dc.fillPolygon([[marker - 4, TOP - 11], [marker + 4, TOP - 11], [marker, TOP - 7]]);
+        dc.fillPolygon([[marker - 3, TOP - 10], [marker + 3, TOP - 10], [marker, TOP - 6]]);
       }
     } else {
       for (var j = 0; j < completed && j * 14 + 10 <= WIDTH; j++) {
@@ -69,13 +71,19 @@ module Training {
     var days = (hours + 23) / 24;
     var right = LEFT + WIDTH;
     var filled = Utils.scaleValue(hours, days * 24, WIDTH);
-    Tide.ink(dc, Tide.TRACK, 1);
-    dc.fillRectangle(LEFT, 361, WIDTH, 6);
-    Tide.ink(dc, Tide.SLATE, 1);
-    dc.fillRectangle(right - filled, 361, filled, 6);
+    var top = 356;
+    var height = 6;
+    Tide.ink(dc, Tide.RECOVERY_TRACK, 1);
+    dc.fillRoundedRectangle(LEFT, top, WIDTH, height, 3);
+    if (filled > 0) {
+      dc.setClip(right - filled, top, filled, height);
+      Tide.ink(dc, Tide.LAVENDER, 1);
+      dc.fillRoundedRectangle(LEFT, top, WIDTH, height, 3);
+      dc.clearClip();
+    }
     Tide.ink(dc, Graphics.COLOR_BLACK, 1);
     for (var i = 1; i < days; i++) {
-      dc.fillRectangle(right - i * WIDTH / days - 2, 361, 4, 6);
+      dc.fillRectangle(right - i * WIDTH / days - 2, top, 4, height);
     }
   }
 }

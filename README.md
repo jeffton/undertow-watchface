@@ -11,15 +11,15 @@ Garmin watch face for Instinct 2 and Instinct 3 AMOLED 45 mm with weather, ocean
 
 ### Instinct 3 AMOLED 45 mm
 
-The top row shows the date, next sunrise or sunset and UV index. The strip below tracks the daily step goal, with a check mark for the first goal and a multiplier for subsequent goals. The small battery is the watch charge. In the round subdial, the outer ring shows Body Battery and the number is pulse. The heart and inner arc show stress: one blue segment for rest, two gold for low, three orange for medium and four red for high. A grey heart means no reading.
+The date crowns the round dial above a two-column upper deck. On the left sit the next sunrise or sunset, a UV-severity pill (emerald, gold, tangerine, coral or violet) and an emerald daily step capsule (with a check mark for the first goal and a multiplier for subsequent goals). On the right sit the shaded stress heart, live pulse and four rounded electric-cyan Body Battery capsules (turning amber or crimson when low). Stress keeps Undertow’s own expressive iconography in full colour: a glossy blue heart with calm ripples for rest, warm gold with twin lightning bolts for low stress, coral-orange with bolts and sparks for medium, crimson split by a lightning fracture for high, and cool slate when no reading is available.
 
-The bell sits above the seconds. The speech bubble shows notifications, a dash for Do Not Disturb, or an amber outline when disconnected. The barometer needle points straight up at 1013.25 hPa and turns 3° clockwise per hPa.
+The anti-aliased clock anchors the centre, flanked on the left by the watch battery and a clean pearl-silver barometer disc (straight up at 1013.25 hPa, turning 3° clockwise per hPa), and on the right by the golden alarm bell, seconds and cobalt-blue notification bubble (dash for Do Not Disturb, amber outline when disconnected).
 
-The 12-hour plot layers three continuous cloud bands, a gold solar curve and blue rain probability bars. Dark lines mark missing cloud data; clear skies leave the band empty. Ticks mark whole hours. The plot is cached in graphics memory until the minute, weather or display mode changes.
+A full-width 12-hour forecast spans the middle with smoothly interpolated atmospheric cloud strata, a warm golden sunset gradient beneath the glowing solar curve, rounded azure precipitation bars and whole-hour markers. Dark lines mark missing cloud data; clear skies leave the band empty. The plot is cached in graphics memory until the minute, weather or display mode changes.
 
-The bottom strip tracks weekly intensity minutes: blue for previous days, turquoise for today, dark blue for the remainder. The weekday target triangle fills when on pace. Each weekly goal earns a star. Turquoise wings mark a workout today. The recovery strip below fills from the right, with a segment per 24 hours.
+Below the plot sits the weather and sea row with shaded weather icons, a two-tone breaking wave (or snow-capped peaks inland) and wind/swell arrows, followed by the weekly intensity strip: indigo for previous days, emerald for today, weekday pace triangle or gold stars, curved emerald workout wings and a lavender 24-hour recovery bar.
 
-Always-On keeps the same layout and colours with slender digits, a pared-down plot and outlines instead of full badges. A checkerboard mask shifts by one pixel every minute so consecutive frames share no lit pixels.
+Always-On preserves the layout and colours with slender digits, a pared-down forecast and outlined badges behind a checkerboard mask that shifts by one pixel each minute so consecutive frames share no lit pixels.
 
 ### Instinct 2
 
@@ -67,7 +67,7 @@ This watch face relies on [Wake Service](https://github.com/jeffton/wake-service
 
 `monkey.jungle` selects `source-instinct2/` for the monochrome 176×176 watch and `source-amoled/` for `instinct3amoled45mm`. The models and Wake background service are shared. Copy the signed `Undertow.prg` for your model to `GARMIN/APPS` on the watch. Keep a configured binary private: it contains your Wake key.
 
-The AMOLED clock uses bitmap fonts derived from [Saira Semi Condensed](https://github.com/google/fonts/tree/main/ofl/sairasemicondensed) under the [SIL Open Font License](resources-amoled/fonts/OFL-Saira.txt). Regenerate them with `python3 scripts/generate-tide.py /path/to/sairasemicondensed`.
+The AMOLED clock uses anti-aliased bitmap fonts derived from [Adwaita Sans](https://gitlab.gnome.org/GNOME/adwaita-fonts) (Inter) under the [SIL Open Font License](resources-amoled/fonts/OFL-AdwaitaSans.txt). Regenerate fonts with `python3 scripts/generate-tide.py` and icons with `python3 scripts/generate-assets.py`.
 
 ## AI usage
 - Most of this watchface is hand-coded (made it before the recent AI explosion)
