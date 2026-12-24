@@ -11,13 +11,15 @@ Garmin watch face for Instinct 2 and Instinct 3 AMOLED 45 mm with weather, ocean
 
 ### Instinct 3 AMOLED 45 mm
 
-The segmented bar beside the shoe tracks the daily step goal. Each dot underneath marks a completed goal. The left arc and bolt show Body Battery. The right arc shows stress and matches the heart colour. An amber notification bubble means the phone is disconnected.
+The top row shows the date, next sunrise or sunset and UV index. The dotted strip tracks the daily step goal, with a check mark for the first goal and a multiplier for subsequent goals. The small battery is the watch charge. In the round subdial, the ring shows Body Battery, the heart shows stress, and the number is pulse.
 
-The seven-part bar at the bottom tracks weekly intensity minutes. Blue shows earlier days and turquoise shows today. The triangle marks the target for the day: turquoise when on pace, amber when behind. Each completed weekly goal earns a star, and the bar continues into the next goal. The check mark indicates a saved workout today; the hours show recovery time.
+The bell sits above the seconds. The speech bubble shows notifications, a dash for Do Not Disturb, or an amber outline when disconnected. The barometer points straight up at 1013.25 hPa; each tick marks 10 hPa.
 
-The 12-hour plot shows cloud cover at three altitudes (continuous slate bands), precipitation probability (blue bars) and the sun’s height (gold). Each tick is one hour. The barometer points straight up at 1013.25 hPa; each tick marks 10 hPa. The graph lives in graphics memory and updates once per minute or when new weather arrives.
+The 12-hour plot layers three continuous cloud bands, a hatched gold solar curve and blue rain probability bars. Ticks mark whole hours. The plot is cached in graphics memory until the minute, weather or display mode changes.
 
-Always-On shows the notification count and date above the time. The entire display alternates between two non-overlapping positions each minute.
+The bottom strip tracks weekly intensity minutes: hatched blue for previous days, solid turquoise for today, dots for the remainder. The weekday target triangle fills when on pace. Each weekly goal earns a star. A pair of checks marks a workout today. The recovery strip below fills from the right, with a segment per 24 hours.
+
+Always-On keeps the same layout with slender digits, a pared-down plot and outlines instead of full badges. A checkerboard mask shifts by one pixel every minute so consecutive frames share no lit pixels.
 
 ### Instinct 2
 

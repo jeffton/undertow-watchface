@@ -1,4 +1,4 @@
-"""Make antialiased, tabular clock digits from Google Fonts' Saira Semi Condensed."""
+"""Make tabular clock digits and a complementary Always-On pixel mask."""
 
 from argparse import ArgumentParser
 from pathlib import Path
@@ -41,9 +41,18 @@ def render(path, name, width, height):
     (OUTPUT / f"{name}.fnt").write_text("\n".join(lines) + "\n", encoding="ascii")
 
 
+def make_mask():
+    mask = Image.new("RGBA", (391, 30))
+    for y in range(mask.height):
+        for x in range(y % 2, mask.width, 2):
+            mask.putpixel((x, y), (0, 0, 0, 255))
+    mask.save(OUTPUT.parent / "drawables" / "sleep-mask.png")
+
+
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path, help="directory with the SairaSemiCondensed TTFs")
     args = parser.parse_args()
-    render(args.folder / "SairaSemiCondensed-ExtraBold.ttf", "tide-clock", 61, 88)
-    render(args.folder / "SairaSemiCondensed-Light.ttf", "tide-sleep", 46, 61)
+    render(args.folder / "SairaSemiCondensed-ExtraBold.ttf", "tide-clock", 49, 86)
+    render(args.folder / "SairaSemiCondensed-Light.ttf", "tide-sleep", 49, 86)
+    make_mask()

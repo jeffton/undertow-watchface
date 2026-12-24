@@ -1,3 +1,4 @@
 <drawables>
   <bitmap id="LauncherIcon" filename="undertow.svg" />
+  <bitmap id="SleepMask" filename="sleep-mask.png" />
 </drawables>
