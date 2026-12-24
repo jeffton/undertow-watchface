@@ -56,7 +56,7 @@ class UndertowView extends WatchUi.WatchFace {
     drawClock(dc, dim);
     drawNotifications(dc, dim);
     graph.draw(dc, models.weatherModel, now, dim);
-    drawWeather(dc, dim);
+    drawWeather(dc);
     Training.draw(dc, models, dim);
     if (dim) {
       var phase = models.secondModel.clockTime.min % 2;
@@ -69,11 +69,11 @@ class UndertowView extends WatchUi.WatchFace {
   }
 
   private function drawHeader(dc as Dc, now as Number, dim as Boolean) as Void {
-    Tide.ink(dc, dim ? Tide.DIM : Tide.WHITE, 2);
+    Tide.ink(dc, Tide.WHITE, 2);
     dc.drawText(163, 38, Graphics.FONT_SMALL, models.dayModel.date, MIDDLE);
     var event = models.sunTimes.next(now)[0];
     if (event != null) {
-      Tide.ink(dc, dim ? Tide.DUSK : Tide.SUN, 2);
+      Tide.ink(dc, Tide.SUN, 2);
       var time = Utils.formatTimeMoment(event);
       var arrow = 143 - dc.getTextWidthInPixels(time, Graphics.FONT_TINY);
       Tide.sunEvent(dc, arrow, 77, models.sunTimes.isSunrise(event) == true);
@@ -81,7 +81,7 @@ class UndertowView extends WatchUi.WatchFace {
     }
     var uv = models.weatherModel.uvIndex;
     if (uv != null) {
-      Tide.ink(dc, dim ? Tide.DUSK : Tide.SUN, 2);
+      Tide.ink(dc, Tide.SUN, 2);
       if (dim) {
         dc.drawRoundedRectangle(177, 61, 43, 31, 6);
       } else {
@@ -90,7 +90,7 @@ class UndertowView extends WatchUi.WatchFace {
       }
       dc.drawText(198, 77, Graphics.FONT_TINY, uv.toString(), MIDDLE);
     }
-    drawSteps(dc, models.minuteModel.steps, dim);
+    drawSteps(dc, models.minuteModel.steps);
     if (!dim) {
       var battery = Math.round(System.getSystemStats().battery).toNumber();
       Tide.ink(dc, battery <= 15 ? Tide.SUN : Tide.SLATE, 2);
@@ -100,7 +100,7 @@ class UndertowView extends WatchUi.WatchFace {
     }
   }
 
-  private function drawSteps(dc as Dc, steps as DailyWeekly, dim as Boolean) as Void {
+  private function drawSteps(dc as Dc, steps as DailyWeekly) as Void {
     if (steps.goal <= 0) {
       return;
     }
@@ -108,11 +108,11 @@ class UndertowView extends WatchUi.WatchFace {
     var remainder = steps.daily % steps.goal;
     var width = 116;
     var fill = completed > 0 && remainder == 0 ? width : Utils.scaleValue(remainder, steps.goal, width);
-    Tide.ink(dc, dim ? Tide.DIM : Tide.SLATE, 2);
+    Tide.ink(dc, Tide.SLATE, 2);
     for (var i = 0; i < width; i += 8) {
       dc.fillRectangle(44 + i, 107, 4, 4);
     }
-    Tide.ink(dc, dim ? Tide.MIST : Tide.FOAM, 3);
+    Tide.ink(dc, Tide.FOAM, 3);
     if (fill > 0) {
       dc.fillRectangle(44, 106, fill, 6);
     }
@@ -134,7 +134,7 @@ class UndertowView extends WatchUi.WatchFace {
       dc.drawCircle(x, y, 42);
     }
     if (energy != null && energy > 0) {
-      Tide.ink(dc, dim ? Tide.MIST : Tide.FOAM, dim ? 3 : 8);
+      Tide.ink(dc, Tide.FOAM, dim ? 3 : 8);
       if (energy == 100) {
         dc.drawCircle(x, y, 42);
       } else {
@@ -142,7 +142,7 @@ class UndertowView extends WatchUi.WatchFace {
       }
     }
     Tide.heart(dc, x, y - 15, minute.stress, dim);
-    Tide.ink(dc, dim ? Tide.DIM : Tide.WHITE, 1);
+    Tide.ink(dc, Tide.WHITE, 1);
     dc.drawText(x, y + 17, Graphics.FONT_TINY, models.secondModel.heartRate, MIDDLE);
   }
 
@@ -151,14 +151,14 @@ class UndertowView extends WatchUi.WatchFace {
     var font = dim ? sleepFont : clockFont;
     var x = 127;
     var y = 171;
-    Tide.ink(dc, dim ? 0xDFE8ED : Tide.WHITE, 1);
+    Tide.ink(dc, Tide.WHITE, 1);
     dc.drawText(x - 10, y, font, time.hour.toString(), RIGHT);
-    Tide.ink(dc, dim ? 0x6CE1CF : Tide.FOAM, 1);
+    Tide.ink(dc, Tide.FOAM, 1);
     dc.drawText(x + 10, y, font, time.min.format("%02d"), LEFT);
     dc.fillCircle(x, y - 17, dim ? 4 : 6);
     dc.fillCircle(x, y + 17, dim ? 4 : 6);
     if (models.dayModel.alarm) {
-      Tide.ink(dc, dim ? Tide.DIM : Tide.SLATE, 2);
+      Tide.ink(dc, Tide.SLATE, 2);
       Tide.alarm(dc, 260, 161);
     }
     if (!dim) {
@@ -169,7 +169,7 @@ class UndertowView extends WatchUi.WatchFace {
 
   private function drawNotifications(dc as Dc, dim as Boolean) as Void {
     var second = models.secondModel;
-    var color = second.isPhoneConnected ? (dim ? Tide.MIST : Tide.FOAM) : (dim ? Tide.DUSK : Tide.SUN);
+    var color = second.isPhoneConnected ? Tide.FOAM : Tide.SUN;
     Tide.ink(dc, color, 3);
     if (dim || !second.isPhoneConnected) {
       dc.drawRoundedRectangle(299, 159, 61, 47, 13);
@@ -195,7 +195,7 @@ class UndertowView extends WatchUi.WatchFace {
     }
   }
 
-  private function drawWeather(dc as Dc, dim as Boolean) as Void {
+  private function drawWeather(dc as Dc) as Void {
     var weather = models.weatherModel;
     var sea = weather.seaTemperature;
     var water = sea == null ? models.minuteModel.altitude : sea;
@@ -212,11 +212,11 @@ class UndertowView extends WatchUi.WatchFace {
     }
     var x = (390 - dc.getTextWidthInPixels(text, font) - gaps) / 2;
     var y = 303;
-    Tide.ink(dc, dim ? Tide.DIM : Tide.WHITE, 2);
+    Tide.ink(dc, Tide.WHITE, 2);
     if (icon) {
-      Tide.condition(dc, x + 11, y, condition as String, dim);
+      Tide.condition(dc, x + 11, y, condition as String);
       x += 26;
-      Tide.ink(dc, dim ? Tide.DIM : Tide.WHITE, 2);
+      Tide.ink(dc, Tide.WHITE, 2);
     }
     dc.drawText(x, y, font, weather.temperature, LEFT);
     x += dc.getTextWidthInPixels(weather.temperature, font) + 6;
@@ -227,7 +227,7 @@ class UndertowView extends WatchUi.WatchFace {
     }
     dc.drawText(x, y, font, weather.windSpeed, LEFT);
     x += dc.getTextWidthInPixels(weather.windSpeed, font) + 18;
-    Tide.ink(dc, dim ? Tide.DIM : Tide.SKY, 2);
+    Tide.ink(dc, Tide.SKY, 2);
     if (sea == null) {
       dc.drawLine(x, y + 7, x + 11, y - 9);
       dc.drawLine(x + 11, y - 9, x + 22, y + 7);

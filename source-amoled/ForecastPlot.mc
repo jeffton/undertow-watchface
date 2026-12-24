@@ -51,12 +51,12 @@ class ForecastPlot {
     for (var j = 0; j <= 12; j++) {
       var x = LEFT + j * HOUR - offset;
       if (x >= LEFT && x < LEFT + SPAN) {
-        Tide.ink(dc, sleeping ? Tide.DIM : Tide.SLATE, 2);
+        Tide.ink(dc, Tide.SLATE, 2);
         dc.drawLine(x, HORIZON + 2, x, HORIZON + 5);
         var probability = cloud == null ? null : cloud.probabilityAt(hour + j * HOUR_SECONDS);
         if (probability != null && probability > 0) {
           var rain = Utils.scaleValue(probability, 100, 46);
-          Tide.ink(dc, sleeping ? Tide.DIM : Tide.SKY, 1);
+          Tide.ink(dc, Tide.SKY, 1);
           var thickness = sleeping ? 2 : 5;
           dc.fillRectangle(x - thickness / 2, HORIZON - rain, thickness, rain);
         }
@@ -95,20 +95,10 @@ class ForecastPlot {
     for (var x = STEP; x <= SPAN; x += STEP) {
       var next = heightAt(sun, now + x * HOUR_SECONDS / HOUR);
       if (y <= HORIZON || next <= HORIZON) {
-        if (!sleeping && next < HORIZON) {
-          Tide.ink(dc, 0x88673C, 1);
-          dc.drawLine(LEFT + x, next, LEFT + x - (HORIZON - next), HORIZON);
-        }
-        Tide.ink(dc, sleeping ? Tide.DUSK : Tide.SUN, sleeping ? 2 : 4);
+        Tide.ink(dc, Tide.SUN, sleeping ? 2 : 4);
         dc.drawLine(LEFT + x - STEP, y, LEFT + x, next);
       }
       y = next;
-    }
-    if (!sleeping) {
-      Tide.ink(dc, 0x88673C, 1);
-      for (var edge = y + STEP; edge < HORIZON; edge += STEP) {
-        dc.drawLine(LEFT + SPAN, edge, LEFT + SPAN - (HORIZON - edge), HORIZON);
-      }
     }
     dc.clearClip();
   }

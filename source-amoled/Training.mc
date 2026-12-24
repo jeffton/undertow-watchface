@@ -14,7 +14,7 @@ module Training {
       drawMinutes(dc, active, models.dayModel.weekday, dim);
     }
     if (models.dayModel.hasWorkoutToday) {
-      Tide.ink(dc, dim ? Tide.MIST : Tide.FOAM, 3);
+      Tide.ink(dc, Tide.FOAM, 3);
       dc.drawLine(84, TOP + 6, 90, TOP + 12);
       dc.drawLine(90, TOP + 12, 100, TOP + 1);
       dc.drawLine(290, TOP + 6, 296, TOP + 12);
@@ -34,31 +34,26 @@ module Training {
     }
     var filled = Utils.scaleValue(progress, goal, WIDTH);
     var previous = progress > minutes.daily ? Utils.scaleValue(progress - minutes.daily, goal, WIDTH) : 0;
-    var past = dim ? Tide.DIM : Tide.SKY;
-    var today = dim ? Tide.MIST : Tide.FOAM;
-    Tide.ink(dc, dim ? Tide.TRACK : Tide.SLATE, 1);
+    var inset = dim ? 4 : 0;
+    var top = TOP + inset;
+    var height = HEIGHT - inset * 2;
+    if (previous > 0) {
+      Tide.ink(dc, 0x397DA7, 1);
+      dc.fillRectangle(LEFT, top, previous, height);
+    }
+    if (filled > previous) {
+      Tide.ink(dc, Tide.FOAM, 1);
+      dc.fillRectangle(LEFT + previous, top, filled - previous, height);
+    }
+    Tide.ink(dc, Tide.SLATE, 1);
     for (var x = filled; x < WIDTH; x += 6) {
-      dc.fillRectangle(LEFT + x, TOP + 1, 2, 2);
-      dc.fillRectangle(LEFT + x, TOP + 12, 2, 2);
+      dc.fillRectangle(LEFT + x, top + 1, 2, 2);
+      dc.fillRectangle(LEFT + x, top + height - 3, 2, 2);
       if (x + 4 < WIDTH) {
         dc.fillRectangle(LEFT + x + 3, TOP + 6, 2, 2);
       }
     }
-    if (previous > 0) {
-      dc.setClip(LEFT, TOP, previous, HEIGHT);
-      Tide.ink(dc, past, 2);
-      dc.drawRectangle(LEFT + 1, TOP + 1, previous, HEIGHT - 2);
-      for (var i = 0; i < previous + HEIGHT; i += 6) {
-        dc.drawLine(LEFT + i, TOP, LEFT + i - HEIGHT, TOP + HEIGHT);
-      }
-      dc.clearClip();
-    }
-    if (filled > previous) {
-      Tide.ink(dc, today, 1);
-      var inset = dim ? 4 : 0;
-      dc.fillRectangle(LEFT + previous, TOP + inset, filled - previous, HEIGHT - inset * 2);
-    }
-    Tide.ink(dc, dim ? Tide.DUSK : Tide.SUN, 1);
+    Tide.ink(dc, Tide.SUN, 1);
     if (completed == 0) {
       var marker = LEFT + Utils.scaleValue(weekday, 7, WIDTH);
       dc.fillPolygon([[marker - 9, TOP - 13], [marker + 9, TOP - 13], [marker, TOP - 3]]);

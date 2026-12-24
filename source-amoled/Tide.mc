@@ -9,9 +9,6 @@ module Tide {
   const SUN as Number = 0xFFB550;
   const SLATE as Number = 0x7D9BB2;
   const TRACK as Number = 0x173344;
-  const DIM as Number = 0x89A5B6;
-  const MIST as Number = 0x74C9BD;
-  const DUSK as Number = 0xBF965E;
 
   function ink(dc as Dc, color as Number, width as Number) as Void {
     dc.setColor(color, Graphics.COLOR_TRANSPARENT);
@@ -26,7 +23,7 @@ module Tide {
 
   function heart(dc as Dc, x as Number, y as Number, stress as Numeric?, dim as Boolean) as Void {
     var color = stress == null ? SLATE : stress <= 25 ? FOAM : stress <= 50 ? 0xFF8A7B : stress <= 75 ? SUN : 0xFF445B;
-    ink(dc, dim ? DIM : color, 2);
+    ink(dc, color, 2);
     dc.fillCircle(x - 7, y - 4, 8);
     dc.fillCircle(x + 7, y - 4, 8);
     dc.fillPolygon([[x - 14, y], [x, y + 14], [x + 14, y]]);
@@ -69,21 +66,12 @@ module Tide {
     var angle = Math.toRadians(degrees < -170 ? -170 : degrees > 170 ? 170 : degrees);
     var dx = Math.sin(angle);
     var dy = -Math.cos(angle);
-    ink(dc, 0xA6CEE5, 2);
-    dc.fillCircle(x, y, 18);
-    ink(dc, Graphics.COLOR_BLACK, 2);
-    for (var i = -4; i <= 4; i++) {
-      var mark = Math.toRadians(i * 30);
-      var sx = Math.sin(mark);
-      var sy = -Math.cos(mark);
-      var inner = i % 3 == 0 ? 13 : 15;
-      dc.drawLine(x + inner * sx, y + inner * sy, x + 17 * sx, y + 17 * sy);
-    }
-    dc.fillPolygon([[x + 14 * dx, y + 14 * dy],
-                    [x - 8 * dx + 4 * dy, y - 8 * dy - 4 * dx],
-                    [x - 8 * dx - 4 * dy, y - 8 * dy + 4 * dx]]);
-    ink(dc, WHITE, 1);
-    dc.fillCircle(x, y, 1);
+    ink(dc, 0xA6CEE5, 1);
+    dc.fillCircle(x, y, 20);
+    ink(dc, Graphics.COLOR_BLACK, 1);
+    dc.fillPolygon([[x + 18 * dx, y + 18 * dy],
+                    [x - 10 * dx + 6 * dy, y - 10 * dy - 6 * dx],
+                    [x - 10 * dx - 6 * dy, y - 10 * dy + 6 * dx]]);
   }
 
   function sunEvent(dc as Dc, x as Number, y as Number, sunrise as Boolean) as Void {
@@ -113,7 +101,7 @@ module Tide {
                     [x - 9 * dx - 8 * dy, y - 9 * dy + 8 * dx]]);
   }
 
-  function condition(dc as Dc, x as Number, y as Number, weather as String, dim as Boolean) as Void {
+  function condition(dc as Dc, x as Number, y as Number, weather as String) as Void {
     switch (weather) {
       case "fog":
         dc.drawLine(x - 11, y - 6, x + 6, y - 6);
@@ -137,13 +125,13 @@ module Tide {
         dc.fillCircle(x - 6, y - 3, 5);
         dc.fillCircle(x + 1, y - 6, 7);
         dc.fillCircle(x + 7, y - 3, 5);
-        ink(dc, dim ? DIM : SKY, 2);
+        ink(dc, SKY, 2);
         for (var j = -5; j <= 7; j += 6) {
           dc.drawLine(x + j, y + 5, x + j - 2, y + (weather.equals("heavy rain") ? 12 : 9));
         }
         break;
       case "thunder":
-        ink(dc, dim ? DUSK : SUN, 2);
+        ink(dc, SUN, 2);
         bolt(dc, x, y);
         break;
     }
