@@ -18,7 +18,7 @@ class MinuteModel {
     var activityInfo = Activity.getActivityInfo();
 
     self.bodyBattery = getBodyBattery();
-    self.stress = getStress();
+    self.stress = getStress(activityMonitorInfo);
     self.recoveryTime = getRecoveryTime(activityMonitorInfo);
     self.activeMinutes = getActiveMinutes(activityMonitorInfo);
     self.steps = getSteps(activityMonitorInfo);
@@ -68,7 +68,10 @@ class MinuteModel {
     return null;
   }
 
-  private function getStress() as Numeric? {
+  private function getStress(activityMonitorInfo as ActivityMonitor.Info) as Numeric? {
+    if (activityMonitorInfo has :stressScore) {
+      return activityMonitorInfo.stressScore;
+    }
     var history = SensorHistory.getStressHistory({ :period => 1, :order => SensorHistory.ORDER_NEWEST_FIRST });
     var last = history.next();
     if (last == null) {
