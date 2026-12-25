@@ -28,8 +28,8 @@ class Icons {
   var alarm as IconSlot = new IconSlot();
   var barometer as IconSlot = new IconSlot();
   var notif as IconSlot = new IconSlot();
-  var wingLeft as IconSlot = new IconSlot();
-  var wingRight as IconSlot = new IconSlot();
+  var shoe as IconSlot = new IconSlot();
+  var recovery as IconSlot = new IconSlot();
   var star as IconSlot = new IconSlot();
 
   private const HOUR_IDS as Array<ResourceId> = [

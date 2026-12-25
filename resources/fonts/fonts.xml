@@ -1,9 +1,6 @@
-<resources>
-    <fonts>
-        <font id="HorisontClock" filename="horisont-clock.fnt" />
-        <font id="Horisont13" filename="horisont-13.fnt" />
-        <font id="Horisont15" filename="horisont-15.fnt" />
-        <font id="Horisont17" filename="horisont-17.fnt" />
-        <font id="Horisont20" filename="horisont-20.fnt" />
-    </fonts>
-</resources>
+<fonts>
+  <font id="TideSleep" filename="tide-sleep.fnt" antialias="true"/>
+  <font id="ComicMed" filename="comic-med.fnt" antialias="true"/>
+  <font id="ComicSmall" filename="comic-small.fnt" antialias="true"/>
+  <font id="ComicMini" filename="comic-mini.fnt" antialias="true"/>
+</fonts>

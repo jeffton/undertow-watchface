@@ -63,14 +63,4 @@ class ModelsRepository {
             return false;
         }
     }
-
-    function updateModelsPartial() as Boolean {
-        var updateTime = new UpdateTime();
-        if (self.secondModel.clockTime.sec != updateTime.clockTime.sec) {
-            self.secondModel = new SecondModel(updateTime);
-            return true;
-        } else {
-            return false;
-        }
-    }
 }

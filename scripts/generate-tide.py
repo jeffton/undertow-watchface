@@ -9,8 +9,8 @@ from PIL import Image, ImageDraw, ImageFont
 from scipy.ndimage import binary_dilation, binary_erosion
 
 ROOT = Path(__file__).resolve().parents[1]
-FONTS_OUT = ROOT / "resources-amoled/fonts"
-DRAWABLES_OUT = ROOT / "resources-amoled/drawables"
+FONTS_OUT = ROOT / "resources/fonts"
+DRAWABLES_OUT = ROOT / "resources/drawables"
 
 MED_CHARS = " 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅÄÖÜÉ-.:/°"
 SMALL_CHARS = " 0123456789-.:°m×"

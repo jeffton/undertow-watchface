@@ -5,9 +5,9 @@ cd "$(dirname "$0")/.."
 CIQ="$HOME/.Garmin/ConnectIQ"
 SDK=$(<"$CIQ/current-sdk.cfg")
 OUTPUT=${1:-$(mktemp -d /tmp/undertow-simulator.XXXXXX)}
-DEVICE=${2:-instinct2}
+DEVICE=${2:-instinct3amoled45mm}
 case "$DEVICE" in
-    instinct2|instinct3amoled45mm) ;;
+    instinct3amoled45mm) ;;
     *) printf 'Unsupported simulator device: %s\n' "$DEVICE" >&2; exit 2 ;;
 esac
 BUILD="$PWD/bin/simulator/$DEVICE"
@@ -41,18 +41,6 @@ set -euo pipefail
 
 timeout 30 xdotool search --sync --onlyvisible --name '^CIQ Simulator$' >/dev/null
 "$SDK/bin/monkeydo" /app/bin/Undertow.prg "$1" >/out/monkeydo.log 2>&1 &
-
-if [[ $1 == instinct2 ]]; then
-    timeout 30 bash -c '
-        until xdotool search --name "^CIQ Simulator" getwindowgeometry --shell | grep -q "^HEIGHT=554$"; do
-            sleep 0.2
-        done
-    '
-    window=$(xdotool search --name '^CIQ Simulator' | head -1)
-    import -window "$window" /out/simulator-window.png
-    convert /out/simulator-window.png -crop 176x176+100+190 +repage /out/watch-screen.png
-    exit
-fi
 
 window=$(timeout 30 xdotool search --sync --onlyvisible --limit 1 --name '^CIQ Simulator.*AMOLED 45mm')
 xdotool windowmove "$window" 30 30 windowactivate --sync "$window"

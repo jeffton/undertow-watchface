@@ -73,78 +73,159 @@ class UndertowView extends WatchUi.WatchFace {
     var pulseW = dc.getTextWidthInPixels(pulseText, medFont);
     var totalW = 64 + 6 + pulseW;
     var heartX = 195 - totalW / 2;
-    dc.drawBitmap(heartX, 40, icons.stressBitmap(minute.stress));
+    dc.drawBitmap(heartX, 35, icons.stressBitmap(minute.stress));
     Tide.ink(dc, Tide.PAPER, 1);
-    dc.drawText(heartX + 70, 55, medFont, pulseText, LEFT);
+    dc.drawText(heartX + 70, 50, medFont, pulseText, LEFT);
 
-    drawSteps(dc, minute.steps, dim);
-    if (!dim) {
+    var hasRecovery = minute.recoveryTime > 0;
+    var stepsX = hasRecovery ? 68 : 79;
+    var batteryX = hasRecovery ? 221 : 210;
+
+    drawSteps(dc, stepsX, minute.steps, dim);
+    if (hasRecovery) {
+      Training.drawRecoveryDial(dc, minute.recoveryTime, icons, dim);
+    } else if (!dim) {
       Tide.ink(dc, 0x313942, 2);
-      dc.drawLine(195, 73, 195, 85);
+      dc.drawLine(195, 74, 195, 90);
     }
-    drawBodyBattery(dc, minute.bodyBattery, dim);
-
-    if (!dim && minute.recoveryTime > 0) {
-      Training.drawRecovery(dc, minute.recoveryTime);
-    }
+    drawBodyBattery(dc, batteryX, minute.bodyBattery, dim);
   }
 
-  private function drawSteps(dc as Dc, steps as DailyWeekly, dim as Boolean) as Void {
+  private function drawSteps(dc as Dc, left as Number, steps as DailyWeekly, dim as Boolean) as Void {
+    dc.drawBitmap(left, 74, icons.shoe.get(Rez.Drawables.StepsShoe));
     if (steps.goal <= 0) {
       return;
     }
     var completed = steps.daily / steps.goal;
     var remainder = steps.daily % steps.goal;
-    var width = 88;
-    var left = 74;
+    var ratio = completed > 0 && remainder == 0 ? 1.0 : remainder.toFloat() / steps.goal.toFloat();
+    if (ratio > 1.0) {
+      ratio = 1.0;
+    }
+
+    var startX = left + 25;
     var top = dim ? 77 : 75;
-    var height = dim ? 5 : 9;
-    var fill = completed > 0 && remainder == 0 ? width : Utils.scaleValue(remainder, steps.goal, width);
-    if (!dim) {
-      Tide.drawComicBox(dc, left, top, width, height, 0, Tide.TRACK, Tide.RIM, 2, 2);
-    } else {
-      Tide.drawComicOutline(dc, left, top, width, height, 0, Tide.RIM, 1);
-    }
-    var pad = dim ? 1 : 2;
-    if (fill > pad) {
-      var barW = fill - pad;
-      if (barW > width - pad * 2) {
-        barW = width - pad * 2;
+    var h = dim ? 10 : 14;
+    var segW = 8;
+    var gap = 3;
+    var skew = 3;
+    var progressCells = ratio * 5.0;
+
+    for (var i = 0; i < 5; i++) {
+      var bx = startX + i * (segW + gap);
+      var poly = [
+        [bx + skew, top],
+        [bx + skew + segW, top],
+        [bx + segW, top + h],
+        [bx, top + h]
+      ] as Array<[Numeric, Numeric]>;
+
+      var cellFill = progressCells - i.toFloat();
+      if (cellFill < 0.0) {
+        cellFill = 0.0;
+      } else if (cellFill > 1.0) {
+        cellFill = 1.0;
       }
-      if (barW > 0) {
-        Tide.ink(dc, Tide.SAGE, 1);
-        dc.fillRectangle(left + pad, top + pad, barW, height - pad * 2);
-        if (!dim) {
-          Tide.ink(dc, Tide.SAGE_HI, 1);
-          dc.fillRectangle(left + pad, top + pad, barW, 2);
+
+      if (dim) {
+        if (cellFill >= 0.25) {
+          var fw = cellFill * segW.toFloat();
+          Tide.ink(dc, Tide.SAGE, 1);
+          dc.fillPolygon([
+            [bx + skew, top + 1],
+            [bx + skew + fw, top + 1],
+            [bx + fw, top + h - 1],
+            [bx, top + h - 1]
+          ]);
         }
+        Tide.ink(dc, cellFill > 0.0 ? Tide.SAGE_HI : Tide.RIM, 1);
+        Tide.strokePolygon(dc, poly);
+      } else {
+        Tide.ink(dc, Tide.DROP, 1);
+        dc.fillPolygon([
+          [bx + skew + 1, top + 2],
+          [bx + skew + segW + 1, top + 2],
+          [bx + segW + 1, top + h + 2],
+          [bx + 1, top + h + 2]
+        ]);
+        Tide.ink(dc, Tide.TRACK, 1);
+        dc.fillPolygon(poly);
+        Tide.ink(dc, Tide.RIM, 1);
+        dc.drawLine(bx + skew, top, bx + skew + segW, top);
+
+        if (cellFill > 0.0) {
+          var fw = cellFill * segW.toFloat();
+          if (fw < 2.0) {
+            fw = 2.0;
+          }
+          Tide.ink(dc, Tide.SAGE, 1);
+          dc.fillPolygon([
+            [bx + skew, top],
+            [bx + skew + fw, top],
+            [bx + fw, top + h],
+            [bx, top + h]
+          ]);
+          Tide.ink(dc, Tide.SAGE_HI, 1);
+          dc.fillPolygon([
+            [bx + skew, top + 1],
+            [bx + skew + fw, top + 1],
+            [bx + skew - 1 + fw, top + 4],
+            [bx + skew - 1, top + 4]
+          ]);
+        }
+        Tide.ink(dc, Tide.INK, 2);
+        Tide.strokePolygon(dc, poly);
       }
     }
+
+    var badgeX = startX + 5 * segW + 4 * gap + skew + 3;
     Tide.ink(dc, Tide.SAGE_HI, 2);
     if (completed == 1) {
-      dc.drawLine(168, 79, 172, 83);
-      dc.drawLine(172, 83, 180, 75);
+      dc.drawLine(badgeX, 82, badgeX + 4, 86);
+      dc.drawLine(badgeX + 4, 86, badgeX + 11, 78);
     } else if (completed > 1) {
-      dc.drawText(167, 79, miniFont, completed.toString() + "×", LEFT);
+      dc.drawText(badgeX, 82, miniFont, completed.toString() + "×", LEFT);
     }
   }
 
-  private function drawBodyBattery(dc as Dc, energy as Number?, dim as Boolean) as Void {
+  private function drawBodyBattery(dc as Dc, left as Number, energy as Number?, dim as Boolean) as Void {
     var color = Tide.energyColor(energy);
     var hi = Tide.energyHighlight(energy);
-    dc.drawBitmap(202, 70, icons.boltBitmap(energy));
-    var left = 220;
-    var segW = 21;
-    var gap = 4;
-    var top = dim ? 77 : 75;
-    var height = dim ? 5 : 9;
-    var pad = dim ? 1 : 2;
+    dc.drawBitmap(left, 73, icons.boltBitmap(energy));
+
+    var boxX = left + 16;
+    var boxY = dim ? 75 : 73;
+    var boxW = 76;
+    var boxH = dim ? 14 : 18;
+    var nubY = boxY + (boxH - 8) / 2;
+
+    if (dim) {
+      Tide.drawComicOutline(dc, boxX, boxY, boxW, boxH, 2, Tide.RIM, 1);
+      Tide.ink(dc, Tide.RIM, 1);
+      dc.drawRectangle(boxX + boxW, nubY, 4, 8);
+    } else {
+      Tide.drawComicBox(dc, boxX, boxY, boxW, boxH, 2, Tide.TRACK, Tide.RIM, 2, 2);
+      Tide.ink(dc, Tide.DROP, 1);
+      dc.fillRectangle(boxX + boxW + 1, nubY + 2, 5, 8);
+      Tide.ink(dc, Tide.SILVER, 1);
+      dc.fillRectangle(boxX + boxW, nubY, 5, 8);
+      Tide.ink(dc, Tide.WHITE, 1);
+      dc.fillRectangle(boxX + boxW, nubY + 1, 4, 2);
+      Tide.ink(dc, Tide.INK, 2);
+      dc.drawRectangle(boxX + boxW, nubY, 5, 8);
+    }
+
+    var innerX = boxX + 3;
+    var segW = 16;
+    var gap = 2;
+    var cellY = boxY + 3;
+    var cellH = boxH - 6;
+
     for (var i = 0; i < 4; i++) {
-      var sx = left + i * (segW + gap);
+      var sx = innerX + i * (segW + gap);
       if (!dim) {
-        Tide.drawComicBox(dc, sx, top, segW, height, 0, Tide.TRACK, Tide.RIM, 1, 2);
-      } else {
-        Tide.drawComicOutline(dc, sx, top, segW, height, 0, Tide.RIM, 1);
+        Tide.ink(dc, 0x13171D, 1);
+        dc.fillRectangle(sx, cellY, segW, cellH);
       }
       if (energy != null && energy > i * 25) {
         var part = energy - i * 25;
@@ -152,20 +233,18 @@ class UndertowView extends WatchUi.WatchFace {
           part = 25;
         }
         var fill = Utils.scaleValue(part, 25, segW);
-        if (fill > pad) {
-          var barW = fill - pad;
-          if (barW > segW - pad * 2) {
-            barW = segW - pad * 2;
-          }
-          if (barW > 0) {
-            Tide.ink(dc, color, 1);
-            dc.fillRectangle(sx + pad, top + pad, barW, height - pad * 2);
-            if (!dim) {
-              Tide.ink(dc, hi, 1);
-              dc.fillRectangle(sx + pad, top + pad, barW, 2);
-            }
+        if (fill > 0) {
+          Tide.ink(dc, color, 1);
+          dc.fillRectangle(sx, cellY, fill, cellH);
+          if (!dim) {
+            Tide.ink(dc, hi, 1);
+            dc.fillRectangle(sx, cellY, fill, 3);
           }
         }
+      }
+      if (!dim && i > 0) {
+        Tide.ink(dc, Tide.INK, 2);
+        dc.drawLine(sx - 1, boxY + 2, sx - 1, boxY + boxH - 2);
       }
     }
   }
@@ -180,12 +259,12 @@ class UndertowView extends WatchUi.WatchFace {
     }
     var plaqueX = 195 - plaqueW / 2;
     if (dim) {
-      Tide.drawComicOutline(dc, plaqueX, 101, plaqueW, 26, 4, Tide.RIM, 1);
+      Tide.drawComicOutline(dc, plaqueX, 103, plaqueW, 25, 4, Tide.RIM, 1);
     } else {
-      Tide.drawComicBox(dc, plaqueX, 101, plaqueW, 26, 4, Tide.PANEL, Tide.RIM, 2, 2);
+      Tide.drawComicBox(dc, plaqueX, 103, plaqueW, 25, 4, Tide.PANEL, Tide.RIM, 2, 2);
     }
     Tide.ink(dc, Tide.PAPER, 1);
-    dc.drawText(195, 114, medFont, date, MIDDLE);
+    dc.drawText(195, 115, medFont, date, MIDDLE);
 
     if (!dim) {
       drawBattery(dc);
@@ -198,17 +277,17 @@ class UndertowView extends WatchUi.WatchFace {
     var battery = Math.round(System.getSystemStats().battery).toNumber();
     var fillColor = battery <= 15 ? Tide.CRIMSON : battery <= 25 ? Tide.AMBER : Tide.PEARL;
     var hiColor = battery <= 15 ? 0xFF8898 : battery <= 25 ? 0xFFCC78 : Tide.WHITE;
-    Tide.drawComicBox(dc, 29, 161, 28, 15, 0, Tide.TRACK, Tide.RIM, 2, 2);
+    Tide.drawComicBox(dc, 29, 162, 28, 15, 0, Tide.TRACK, Tide.RIM, 2, 2);
     Tide.ink(dc, Tide.RIM, 1);
-    dc.fillRectangle(57, 164, 5, 9);
+    dc.fillRectangle(57, 165, 5, 9);
     Tide.ink(dc, Tide.INK, 1);
-    dc.drawRectangle(57, 164, 5, 9);
+    dc.drawRectangle(57, 165, 5, 9);
     var charge = Utils.scaleValue(battery, 100, 22);
     if (charge > 0) {
       Tide.ink(dc, fillColor, 1);
-      dc.fillRectangle(32, 164, charge, 9);
+      dc.fillRectangle(32, 165, charge, 9);
       Tide.ink(dc, hiColor, 1);
-      dc.fillRectangle(32, 164, charge, 2);
+      dc.fillRectangle(32, 165, charge, 2);
     }
   }
 
@@ -217,7 +296,7 @@ class UndertowView extends WatchUi.WatchFace {
     var twoDigitHour = time.hour >= 10;
     var digitW = 44;
     var step = 39;
-    var topY = 132;
+    var topY = 133;
     var colonX = twoDigitHour ? 164 : 146;
     var minStart = colonX + 6;
     var secLeft = minStart + step + digitW + 3;
@@ -275,12 +354,12 @@ class UndertowView extends WatchUi.WatchFace {
 
   private function drawNotifications(dc as Dc, dim as Boolean) as Void {
     var second = models.secondModel;
-    dc.drawBitmap(298, 145, icons.notifBitmap(second.isPhoneConnected, dim));
+    dc.drawBitmap(298, 146, icons.notifBitmap(second.isPhoneConnected, dim));
     var textColor = dim || !second.isPhoneConnected
       ? (second.isPhoneConnected ? Tide.PAPER : Tide.AMBER)
       : Tide.INK;
     Tide.ink(dc, textColor, 1);
-    dc.drawText(327, 163, medFont,
+    dc.drawText(327, 164, medFont,
       second.doNotDisturb ? "-" : second.notificationCount.toString(), MIDDLE);
   }
 

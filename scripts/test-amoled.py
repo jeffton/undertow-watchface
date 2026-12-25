@@ -1,4 +1,4 @@
-"""Check both display modes, goal rollover, bezel fit and cold starts on Garmin's simulator."""
+"""Check both display modes, goal rollover, workout ring, body zone, bezel fit and cold starts on Garmin's simulator."""
 
 import math
 from pathlib import Path
@@ -29,6 +29,13 @@ def next_minute(code):
     )
 
 
+def behind_no_workout(code):
+    return (
+        code.replace("new DailyWeekly(50, 150, 300)", "new DailyWeekly(40, 100, 300)")
+        .replace("self.dayModel.hasWorkoutToday = true;", "self.dayModel.hasWorkoutToday = false;")
+    )
+
+
 def triple_goal(code):
     return code.replace("new DailyWeekly(50, 150, 300)", "new DailyWeekly(50, 1050, 300)")
 
@@ -42,7 +49,10 @@ def cold_start(code):
         code.replace("self.weatherModel.sun = new SunModel(55.68, 12.57);", "self.weatherModel = new WeatherModel();")
         .replace("new DailyWeekly(24000, 24000, 10000)", "new DailyWeekly(0, 0, 10000)")
         .replace("new DailyWeekly(50, 150, 300)", "new DailyWeekly(0, 0, 300)")
+        .replace("self.dayModel.hasWorkoutToday = true;", "self.dayModel.hasWorkoutToday = false;")
+        .replace("self.minuteModel.recoveryTime = 17;", "self.minuteModel.recoveryTime = 0;")
         .replace("self.minuteModel.stress = 33;", "self.minuteModel.stress = null;")
+        .replace("self.minuteModel.bodyBattery = 88;", "self.minuteModel.bodyBattery = null;")
     )
 
 
@@ -70,11 +80,18 @@ def has_gold(image, box):
     return False
 
 
+def has_amber(image, box):
+    for _, (r, g, b) in image.crop(box).getcolors(maxcolors=4096):
+        if r >= 200 and 110 <= g <= 190 and b <= 70:
+            return True
+    return False
+
+
 def check_forecast(day, following, cold, day_aod, following_aod, cold_aod):
     graph = (43, 211, 349, 277)
     assert not cold.crop(graph).getbbox(), "Forecast visible with no weather"
     assert not cold_aod.crop(graph).getbbox(), "AOD forecast visible with no weather"
-    track = cold.getpixel((100, 79))
+    track = cold.getpixel(ring_point(75))
     assert track != (0, 0, 0), "Empty track pixel must be non-black"
     panel_bg = following.getpixel((324, 267))
     plot_rgb = day.crop((51, 215, 339, 271))
@@ -100,38 +117,75 @@ def check_forecast(day, following, cold, day_aod, following_aod, cold_aod):
         assert has_grey_contour(following_aod, (next_mid_x - 3, center_y - 8, next_mid_x + 3, center_y - 4)), f"Next valid hour missing AOD cloud contour at y={center_y}"
 
 
-def check_training(before, after, triple, quad, cold):
-    steps_inner = (76, 77, 160, 82)
-    steps_track = cold.crop(steps_inner)
-    assert steps_track.getbbox() and len(steps_track.getcolors()) == 1, "Empty steps track must be a solid colour"
-    track_px = steps_track.getpixel((0, 0))
-    prev_pt = ring_point(75)
-    today_pt = ring_point(140)
-    empty_pt = ring_point(240)
-    assert cold.getpixel(prev_pt) == track_px, "Empty ring must match track colour"
+def check_training(before, after, after_aod, behind, triple, quad, cold):
+    track_px = cold.getpixel(ring_point(75))
+    assert track_px != (0, 0, 0), "Empty ring track must be non-black"
+    assert cold.getpixel((109, 82)) == track_px, "Empty steps stride cell must match track colour"
+
+    prev_pt = ring_point(75, 187)
+    today_body = ring_point(140, 185)
+    today_core = ring_point(140, 187)
+    empty_pt = ring_point(240, 187)
+
     prev_px = before.getpixel(prev_pt)
-    today_px = before.getpixel(today_pt)
+    today_px = before.getpixel(today_body)
     empty_px = before.getpixel(empty_pt)
     assert empty_px == track_px, "Unfilled ring portion must match empty track"
     assert len({prev_px, today_px, empty_px}) == 3, "Expected distinct previous days, today and empty track colours on ring"
-    assert after.getpixel(prev_pt) == prev_px and after.getpixel(today_pt) == today_px, "Goal rollover lost today's share on ring"
-    assert has_gold(after, (180, 25, 195, 40)) and has_gold(after, (195, 25, 210, 40)), "Expected two golden goal stars"
-    assert not has_gold(after, (140, 25, 179, 40)) and not has_gold(after, (211, 25, 250, 40)), "Unexpected golden marker after two goals"
-    crown = (135, 24, 255, 42)
+    assert after.getpixel(prev_pt) == prev_px and after.getpixel(today_body) == today_px, "Goal rollover lost today's share on ring"
+
+    clasp_box = (182, 372, 208, 389)
+    assert has_gold(before, clasp_box), "Expected golden workout clasp on ring when hasWorkoutToday is true"
+    assert before.getpixel(today_core) != today_px, "Expected luminous workout core streak inside today's arc"
+    behind_clasp_pt = ring_point(120, 187)
+    behind_clasp_box = (behind_clasp_pt[0] - 10, behind_clasp_pt[1] - 10, behind_clasp_pt[0] + 10, behind_clasp_pt[1] + 10)
+    assert not has_gold(behind, behind_clasp_box), "Unexpected workout clasp when hasWorkoutToday is false"
+    assert behind.getpixel(ring_point(95, 187)) != before.getpixel(today_core), "No-workout arc should not show golden workout core"
+
+    pace_pt = ring_point(3 * 360.0 / 7.0, 175)
+    pace_box = (pace_pt[0] - 6, pace_pt[1] - 6, pace_pt[0] + 6, pace_pt[1] + 6)
+    assert ImageChops.difference(before.crop(pace_box), after.crop(pace_box)).getbbox(), "Pace pointer missing on first weekly lap"
+    assert has_gold(before, pace_box), "On/ahead-of-pace pointer must turn warm gold"
+    assert not has_gold(behind, pace_box), "Behind-pace pointer must stay cool grey"
+    assert ImageChops.difference(behind.crop(pace_box), after.crop(pace_box)).getbbox(), "Behind-pace pointer missing on first weekly lap"
+
+    assert not has_gold(before, (140, 18, 250, 34)), "First weekly lap should have a clean crown with no wings or stars"
+    assert has_gold(after, (180, 18, 195, 34)) and has_gold(after, (195, 18, 210, 34)), "Expected two golden goal stars"
+    assert not has_gold(after, (140, 18, 179, 34)) and not has_gold(after, (211, 18, 250, 34)), "Unexpected golden marker after two goals"
+    crown = (140, 18, 250, 35)
     assert ImageChops.difference(triple.crop(crown), quad.crop(crown)).getbbox(), "4x weekly goal must be visually distinct from 3x"
-    assert triple.getpixel(prev_pt) == prev_px and triple.getpixel(today_pt) == today_px, "3x rollover lost ring share"
-    assert quad.getpixel(prev_pt) == prev_px and quad.getpixel(today_pt) == today_px, "4x rollover lost ring share"
-    row = after.crop((132, 92, 258, 93)).convert("L").tobytes()
-    segments = 0
-    in_seg = False
-    for px in row:
-        if px > 80:
-            if not in_seg:
-                segments += 1
-                in_seg = True
-        else:
-            in_seg = False
-    assert segments == 4, f"Expected four recovery days, found {segments}"
+    assert triple.getpixel(prev_pt) == prev_px and triple.getpixel(today_body) == today_px, "3x rollover lost ring share"
+    assert quad.getpixel(prev_pt) == prev_px and quad.getpixel(today_body) == today_px, "4x rollover lost ring share"
+
+    dial_box = (179, 66, 211, 98)
+    assert not has_amber(cold, dial_box) and ImageChops.difference(after.crop(dial_box), cold.crop(dial_box)).getbbox(), "0h recovery must hide the dial"
+    for deg in (45, 135, 225):
+        rad = math.radians(deg)
+        px = int(round(194 + 10 * math.sin(rad)))
+        py = int(round(81 - 10 * math.cos(rad)))
+        r, g, b = before.getpixel((px, py))
+        assert min(r, g, b) >= 150 and max(r, g, b) - min(r, g, b) <= 35, f"Expected pearl 17h recovery arc at {deg}° ({(px, py)}), got {(r, g, b)}"
+    for deg in (45, 135, 225, 315):
+        rad = math.radians(deg)
+        px = int(round(194 + 10 * math.sin(rad)))
+        py = int(round(81 - 10 * math.cos(rad)))
+        r, g, b = after.getpixel((px, py))
+        assert r >= 180 and g >= 100 and b <= 80, f"Expected amber 96h recovery arc in quadrant {deg}° at {(px, py)}, got {(r, g, b)}"
+    for deg in (0, 90, 180, 270):
+        rad = math.radians(deg)
+        px = int(round(194 + 10 * math.sin(rad)))
+        py = int(round(81 - 10 * math.cos(rad)))
+        assert sum(after.getpixel((px, py))) < 140, f"Expected dark 24h divider tick at {deg}° ({(px, py)}), got {after.getpixel((px, py))}"
+    for deg in (45, 135, 225, 315):
+        rad = math.radians(deg)
+        px = int(round(195 + 11 * math.sin(rad)))
+        py = int(round(82 - 11 * math.cos(rad)))
+        assert has_amber(after_aod, (px - 2, py - 2, px + 3, py + 3)), f"Expected amber AOD recovery arc at {deg}°"
+    for deg in (0, 90, 180, 270):
+        rad = math.radians(deg)
+        px = int(round(195 + 11 * math.sin(rad)))
+        py = int(round(82 - 11 * math.cos(rad)))
+        assert not has_amber(after_aod, (px - 1, py - 1, px + 2, py + 2)), f"Expected dark AOD 24h divider at {deg}°"
 
 
 def check_circular_bounds(image):
@@ -143,10 +197,10 @@ def check_circular_bounds(image):
 
 def check_modes(day, following, cold):
     regions = {
-        "date": (120, 100, 270, 128),
-        "time": (75, 130, 315, 206),
-        "stress": (135, 38, 210, 74),
-        "pulse": (198, 42, 265, 72),
+        "date": (120, 102, 270, 130),
+        "time": (75, 131, 315, 207),
+        "stress": (135, 34, 210, 68),
+        "pulse": (198, 37, 265, 67),
         "notifications": (296, 143, 360, 195),
     }
     for folder in (day, following, cold):
@@ -168,12 +222,22 @@ def check_modes(day, following, cold):
 
 if __name__ == "__main__":
     with TemporaryDirectory() as work:
-        day, following, triple, quad, cold = [Path(work) / state for state in ("day", "next", "triple", "quad", "cold")]
+        day, following, behind, triple, quad, cold = [
+            Path(work) / state for state in ("day", "next", "behind", "triple", "quad", "cold")
+        ]
         capture(day, overcast, DEVICE)
         capture(following, next_minute, DEVICE)
+        capture(behind, behind_no_workout, DEVICE)
         capture(triple, triple_goal, DEVICE)
         capture(quad, quad_goal, DEVICE)
         capture(cold, cold_start, DEVICE)
-        check_forecast(frame(day), frame(following), frame(cold), frame(day, "watch-screen-aod.png"), frame(following, "watch-screen-aod.png"), frame(cold, "watch-screen-aod.png"))
-        check_training(frame(day), frame(following), frame(triple), frame(quad), frame(cold))
+        check_forecast(
+            frame(day),
+            frame(following),
+            frame(cold),
+            frame(day, "watch-screen-aod.png"),
+            frame(following, "watch-screen-aod.png"),
+            frame(cold, "watch-screen-aod.png"),
+        )
+        check_training(frame(day), frame(following), frame(following, "watch-screen-aod.png"), frame(behind), frame(triple), frame(quad), frame(cold))
         check_modes(day, following, cold)

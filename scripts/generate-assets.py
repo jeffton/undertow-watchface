@@ -6,7 +6,7 @@ import tempfile
 
 from PIL import Image
 
-OUT = Path(__file__).resolve().parents[1] / "resources-amoled/drawables"
+OUT = Path(__file__).resolve().parents[1] / "resources/drawables"
 INK = "#080A0E"
 
 
@@ -305,18 +305,46 @@ def notif_bubble_svg(mode):
 </svg>"""
 
 
-def streak_svg(right=False):
-    transform = ' transform="translate(30 0) scale(-1 1)"' if right else ""
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 14">
-  <g{transform} stroke="{INK}" stroke-width="1.4" stroke-linejoin="miter">
-    <polygon points="1.2,2.6 28.8,1.2 28.8,4.6 5.8,4.2" fill="#6AC48E"/>
-    <polygon points="6.0,6.8 28.8,5.7 28.8,8.8 9.8,8.4" fill="#4E9E6E"/>
-    <polygon points="11.6,10.9 28.8,10.0 28.8,12.8 14.8,12.4" fill="#367550"/>
+def shoe_svg():
+    upper = (
+        "M2.6 10.6 L3.2 4.8 L6.4 3.4 L9.2 6.0 L13.4 4.8 L16.2 7.8 "
+        "L21.2 9.0 C22.4 9.3 22.8 10.6 22.6 11.8 L2.6 11.8 Z"
+    )
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 18">
+  <defs><clipPath id="sc"><path d="{upper}"/></clipPath></defs>
+  <g transform="translate(1.2 1.4)">
+    <path d="M2.6 10.6 L3.2 4.8 L6.4 3.4 L9.2 6.0 L13.4 4.8 L16.2 7.8 L21.2 9.0 C22.4 9.3 22.8 10.6 22.6 14.2 L2.2 14.2 Z" fill="#232930"/>
   </g>
-  <g{transform} fill="none" stroke-linecap="square">
-    <line x1="7.8" y1="2.4" x2="27.2" y2="2.2" stroke="#BDF2CF" stroke-width="1.0"/>
-    <line x1="12.4" y1="6.7" x2="27.2" y2="6.6" stroke="#9CE3B6" stroke-width="0.9"/>
+  <path d="{upper}" fill="#F4F0E6"/>
+  <g clip-path="url(#sc)">
+    <polygon points="2,3 9.5,3 7.5,12 2,12" fill="#5CB57E"/>
+    <polygon points="2,8.5 8.2,8.5 7.5,12 2,12" fill="#336B49"/>
+    <polygon points="10.2,11.8 13.6,6.8 15.8,7.4 13.0,11.8" fill="#5CB57E"/>
+    <path d="M16.4 8.2 L21.6 9.5" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="square"/>
   </g>
+  <path d="{upper}" fill="none" stroke="{INK}" stroke-width="1.6" stroke-linejoin="miter"/>
+  <polygon points="2.0,11.6 22.6,11.6 22.2,14.6 2.2,14.6" fill="#D4DCE4" stroke="{INK}" stroke-width="1.6" stroke-linejoin="miter"/>
+  <line x1="3.4" y1="13.5" x2="21.0" y2="13.5" stroke="#8C96A2" stroke-width="1.1"/>
+  <line x1="11.6" y1="5.2" x2="12.8" y2="6.8" stroke="{INK}" stroke-width="1.3"/>
+  <line x1="14.0" y1="6.1" x2="15.1" y2="7.5" stroke="{INK}" stroke-width="1.3"/>
+</svg>"""
+
+
+def recovery_dial_svg():
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <circle cx="16.8" cy="17.0" r="13.8" fill="#262C34" stroke="{INK}" stroke-width="1.4"/>
+  <circle cx="15.0" cy="15.0" r="13.8" fill="#7D8793"/>
+  <path d="M5.2 5.2 A13.8 13.8 0 0 0 24.8 24.8 A13.8 13.8 0 0 1 5.2 5.2 Z" fill="#4C5560"/>
+  <path d="M5.6 24.2 A13.8 13.8 0 0 1 24.2 5.6 L22.2 7.6 A11.0 11.0 0 0 0 7.6 22.2 Z" fill="#C7D0DA"/>
+  <circle cx="15.0" cy="15.0" r="13.8" fill="none" stroke="{INK}" stroke-width="1.8"/>
+  <circle cx="15.0" cy="15.0" r="11.8" fill="#141920" stroke="{INK}" stroke-width="1.4"/>
+  <circle cx="15.0" cy="15.0" r="10.2" fill="none" stroke="#242C36" stroke-width="2.6"/>
+  <rect x="14.2" y="2.0" width="1.6" height="2.6" fill="{INK}"/>
+  <polygon points="11.2,9.8 18.8,9.8 16.0,14.8 18.8,20.2 11.2,20.2 14.0,14.8" fill="#28303A" stroke="{INK}" stroke-width="1.2" stroke-linejoin="miter"/>
+  <polygon points="12.4,10.8 17.6,10.8 15.0,14.3" fill="#F2EDE2"/>
+  <polygon points="15.0,15.8 17.6,19.4 12.4,19.4" fill="#F2BA42"/>
+  <line x1="10.6" y1="9.6" x2="19.4" y2="9.6" stroke="#DCE2E8" stroke-width="1.5" stroke-linecap="square"/>
+  <line x1="10.6" y1="20.4" x2="19.4" y2="20.4" stroke="#DCE2E8" stroke-width="1.5" stroke-linecap="square"/>
 </svg>"""
 
 
@@ -359,8 +387,8 @@ def main():
     render_svg(notif_bubble_svg("offline"), 60, 48, "notif-offline.png")
     render_svg(notif_bubble_svg("aod"), 60, 48, "notif-aod.png")
     render_svg(notif_bubble_svg("aod-offline"), 60, 48, "notif-aod-offline.png")
-    render_svg(streak_svg(False), 30, 14, "wing-left.png")
-    render_svg(streak_svg(True), 30, 14, "wing-right.png")
+    render_svg(shoe_svg(), 22, 16, "steps-shoe.png")
+    render_svg(recovery_dial_svg(), 32, 32, "recovery-dial.png")
     render_svg(star_goal_svg(), 15, 15, "star-goal.png")
     render_svg(mini_bolt_svg("#9BE8FA", "#4DB4D4"), 14, 18, "bolt-cyan.png")
     render_svg(mini_bolt_svg("#FAD678", "#D98324"), 14, 18, "bolt-amber.png")

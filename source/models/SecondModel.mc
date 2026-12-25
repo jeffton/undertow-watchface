@@ -27,10 +27,4 @@ class SecondModel {
     var heartRateNumber = activityInfo.currentHeartRate;
     self.heartRate = heartRateNumber == null ? "--" : heartRateNumber;
   }
-
-  function notificationsChanged(previous as SecondModel) as Boolean {
-    return isPhoneConnected != previous.isPhoneConnected ||
-      doNotDisturb != previous.doNotDisturb ||
-      (!doNotDisturb && notificationCount != previous.notificationCount);
-  }
 }

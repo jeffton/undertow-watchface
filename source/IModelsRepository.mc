@@ -12,5 +12,4 @@ typedef IModelsRepository as interface {
     function forecastTime() as Number;
     function onWeatherUpdated(data as Dictionary) as Void;
     function updateModels() as Boolean;
-    function updateModelsPartial() as Boolean;
 };

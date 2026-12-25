@@ -1,26 +1,51 @@
-<drawables xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
-    <bitmap dithering="none" id="LauncherIcon" filename="launcher_icon.svg" />
-    <bitmap dithering="none" id="heart" filename="heart.png" />
-    <bitmap dithering="none" id="heartRest" filename="heart-rest.png" />
-    <bitmap dithering="none" id="heartStressLow" filename="heart-stress-low.png" />
-    <bitmap dithering="none" id="heartStressMedium" filename="heart-stress-medium.png" />
-    <bitmap dithering="none" id="heartStressHigh" filename="heart-stress-high.png" />
-    <bitmap dithering="none" id="starTiny" filename="star-tiny.png" />
-    <bitmap dithering="none" id="arrows" filename="arrows.png" />
-    <bitmap dithering="none" id="alarm" filename="alarm.png" />
-    <bitmap dithering="none" id="check" filename="check.png" />
-    <bitmap dithering="none" id="waves" filename="waves3.png" />
-    <bitmap dithering="none" id="mountains" filename="mountains.png" />
-    <bitmap dithering="none" id="minutesLinearGrey" filename="minutes-linear-grey.png" />
-    <bitmap dithering="none" id="minutesLinearBackground" filename="minutes-linear-background.png" />
-    <bitmap dithering="none" id="weatherFog" filename="weather-fog.png" />
-    <bitmap dithering="none" id="weatherRain" filename="weather-rain.png" />
-    <bitmap dithering="none" id="weatherRainLight" filename="weather-rain-light.png" />
-    <bitmap dithering="none" id="weatherThunder" filename="weather-thunder.png" />
-    <bitmap dithering="none" id="weatherSnow" filename="weather-snow.png" />
-    <bitmap dithering="none" id="barometer" filename="barometer.png" />
-    <bitmap dithering="none" id="notification" filename="notification.png" />
-    <bitmap dithering="none" id="notificationOffline" filename="notification-offline.png" />
-    <bitmap dithering="none" id="activeLeft" filename="active-left.png" />
-    <bitmap dithering="none" id="activeRight" filename="active-right.png" />
+<drawables>
+  <bitmap id="LauncherIcon" filename="undertow.svg" />
+  <bitmap id="SleepMask" filename="sleep-mask.png" dithering="none" />
+  <bitmap id="DigitH0" filename="digit-h-0.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitH1" filename="digit-h-1.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitH2" filename="digit-h-2.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitH3" filename="digit-h-3.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitH4" filename="digit-h-4.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitH5" filename="digit-h-5.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitH6" filename="digit-h-6.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitH7" filename="digit-h-7.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitH8" filename="digit-h-8.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitH9" filename="digit-h-9.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitM0" filename="digit-m-0.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitM1" filename="digit-m-1.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitM2" filename="digit-m-2.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitM3" filename="digit-m-3.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitM4" filename="digit-m-4.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitM5" filename="digit-m-5.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitM6" filename="digit-m-6.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitM7" filename="digit-m-7.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitM8" filename="digit-m-8.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitM9" filename="digit-m-9.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="StressNull" filename="stress-null.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="StressRest" filename="stress-rest.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="StressLow" filename="stress-low.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="StressMedium" filename="stress-medium.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="StressHigh" filename="stress-high.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="SunRise" filename="sun-rise.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="SunSet" filename="sun-set.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="SeaWave" filename="sea-wave.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="Mountains" filename="mountains.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="WeatherRain" filename="weather-rain.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="WeatherRainLight" filename="weather-rain-light.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="WeatherSnow" filename="weather-snow.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="WeatherFog" filename="weather-fog.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="WeatherThunder" filename="weather-thunder.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="Alarm" filename="alarm.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="BarometerDial" filename="barometer-dial.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="NotifBubble" filename="notif-bubble.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="NotifOffline" filename="notif-offline.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="NotifAod" filename="notif-aod.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="NotifAodOffline" filename="notif-aod-offline.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="StepsShoe" filename="steps-shoe.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="RecoveryDial" filename="recovery-dial.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="StarGoal" filename="star-goal.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="BoltCyan" filename="bolt-cyan.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="BoltAmber" filename="bolt-amber.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="BoltCrimson" filename="bolt-crimson.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="BoltSlate" filename="bolt-slate.png" automaticPalette="false" dithering="none" compress="true" />
 </drawables>

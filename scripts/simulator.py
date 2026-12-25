@@ -11,7 +11,7 @@ def prepare(folder):
     folder.mkdir()
     for name in ("manifest.xml", "monkey.jungle"):
         shutil.copy(ROOT / name, folder)
-    for name in ("source", "source-instinct2", "source-amoled", "resources", "resources-amoled"):
+    for name in ("source", "resources"):
         shutil.copytree(ROOT / name, folder / name, ignore=shutil.ignore_patterns("WakeServiceSettings.mc"))
     template = folder / "source/background/WakeServiceSettings.mc.template"
     shutil.copy(template, template.with_suffix(""))
@@ -20,7 +20,7 @@ def prepare(folder):
     return shutil.copy(ROOT / "scripts/simulate.sh", scripts)
 
 
-def capture(output, configure, device="instinct2"):
+def capture(output, configure, device="instinct3amoled45mm"):
     with tempfile.TemporaryDirectory() as work:
         folder = Path(work) / "app"
         simulator = prepare(folder)

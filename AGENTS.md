@@ -1,10 +1,10 @@
 Skip comments.
 
-Use typing for everything the compiler permits. Monkey C 3.4 rejects explicit typing of local variables, so let local variable types be inferred.
+Use typing for everything the compiler permits. Let local variable types be inferred where Monkey C rejects explicit local typing.
 
 ## Linux build environment
 
-The Arch server uses Connect IQ SDK 9.3.0 (20 October 2026), Instinct 2 and Instinct 3 AMOLED 45 mm device support and fonts under `~/.Garmin/ConnectIQ/`. The signing key is `~/.Garmin/ConnectIQ/Keys/developer_key.der`. `monkeyc` and `monkeydo` wrappers in `/usr/local/bin/` follow `current-sdk.cfg`.
+The Arch server uses Connect IQ SDK 9.3.0 (20 October 2026), Instinct 3 AMOLED 45 mm device support and fonts under `~/.Garmin/ConnectIQ/`. The signing key is `~/.Garmin/ConnectIQ/Keys/developer_key.der`. `monkeyc` and `monkeydo` wrappers in `/usr/local/bin/` follow `current-sdk.cfg`.
 
 `connect-iq-sdk-manager` 0.8.4 is installed in `~/.local/bin/`. Check Garmin's [SDK page](https://developer.garmin.com/connect-iq/sdk/) and the installed SDK's `doc/docs/Readme/History.html` before upgrading:
 
@@ -51,10 +51,10 @@ Always compile after changes:
 mkdir -p bin
 monkeyc -o bin/Undertow.prg -f monkey.jungle \
   -y "$HOME/.Garmin/ConnectIQ/Keys/developer_key.der" \
-  -d instinct2_sim -l 1 -w
+  -d instinct3amoled45mm_sim -l 1 -w
 ```
 
-For a sideloadable release, use the real Wake configuration and add `-r`. Keep `dist/Undertow.prg` for Instinct 2. Build the Instinct 3 AMOLED 45 mm separately:
+For a sideloadable release, use the real Wake configuration and add `-r`:
 
 ```bash
 mkdir -p dist/instinct3amoled45mm
@@ -78,13 +78,12 @@ Run from the repo:
 
 ```bash
 bash scripts/simulate.sh
-bash scripts/simulate.sh dist/screens instinct3amoled45mm
-python3 scripts/capture-states.py dist/states --device instinct3amoled45mm
+python3 scripts/capture-states.py dist/states
 python3 scripts/test-solar-curve.py
 python3 scripts/test-amoled.py
 ```
 
-Debug builds use `DemoModelsRepository`. The harness captures `simulator-window.png`, `watch-screen.png` and logs. Instinct 2 is the default, using a 176×176 crop. The AMOLED target uses the simulator’s native 390×390 export and switches to Always-On for `watch-screen-aod.png`. It checks the lit-pixel budget against the circular display. The AMOLED regression also verifies cold start without Wake data and disjoint frames across consecutive minutes.
+Debug builds use `DemoModelsRepository`. The harness captures the simulator's native 390×390 export for `watch-screen.png` and switches to Always-On for `watch-screen-aod.png`, checking the lit-pixel budget against the circular display. The regression suite also verifies cold start without Wake data, workout ring states, recovery dial, solar curve continuity, and disjoint frames across consecutive minutes.
 
 Device fonts and their existing Bitstream aliases are preserved in `~/.Garmin/ConnectIQ/Fonts/`. If setting up from scratch and Garmin's API rejects the three generic filenames containing spaces, install aliases from the corresponding Garmin fonts:
 

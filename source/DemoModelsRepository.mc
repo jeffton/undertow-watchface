@@ -91,8 +91,4 @@ class DemoModelsRepository {
     function updateModels() as Boolean {
         return false;
     }
-    
-    function updateModelsPartial() as Boolean {
-        return false;
-    }
 }

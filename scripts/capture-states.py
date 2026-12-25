@@ -1,4 +1,4 @@
-"""Capture native watch face layouts with deterministic demo inputs."""
+"""Capture native Instinct 3 AMOLED watch face layouts with deterministic demo inputs."""
 
 from argparse import ArgumentParser
 from functools import partial
@@ -76,24 +76,20 @@ def configure(values, code):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--device", choices=("instinct2", "instinct3amoled45mm"), default="instinct2")
     args = parser.parse_args()
     folder = args.output.resolve()
-    amoled = args.device == "instinct3amoled45mm"
-    size = 390 if amoled else 176
-    sheets = {"": Image.new("RGB", (3 * size, 2 * size))}
-    if amoled:
-        sheets["-aod"] = Image.new("RGB", (3 * size, 2 * size))
+    size = 390
+    sheets = {
+        "": Image.new("RGB", (3 * size, 2 * size)),
+        "-aod": Image.new("RGB", (3 * size, 2 * size)),
+    }
     for index, (name, values) in enumerate(STATES.items()):
-        capture(folder / name, partial(configure, values), args.device)
+        capture(folder / name, partial(configure, values))
         for suffix, sheet in sheets.items():
             with Image.open(folder / name / f"watch-screen{suffix}.png") as screen:
                 sheet.paste(screen, (index % 3 * size, index // 3 * size))
     for suffix, sheet in sheets.items():
         sheet.save(folder / f"states{suffix}.png")
-    if not amoled:
-        sheet = sheets[""]
-        sheet.resize((sheet.width * 4, sheet.height * 4), Image.Resampling.NEAREST).save(folder / "states-4x.png")
 
 
 if __name__ == "__main__":

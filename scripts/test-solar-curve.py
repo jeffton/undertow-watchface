@@ -8,12 +8,12 @@ from PIL import Image
 
 from simulator import capture
 
-PLOT = (3, 103, 131, 127)
+PLOT = (51, 215, 339, 265)
 
 
 def read_plot(path):
     with Image.open(path) as screen:
-        return screen.crop(PLOT).convert("L")
+        return screen.crop(PLOT).convert("RGB")
 
 
 def overcast_day(code):
@@ -24,21 +24,35 @@ def overcast_day(code):
     return code.replace("var layers = covers[i];", "var layers = [100, 100, 100];")
 
 
-def check_arc(plot):
-    for x in range(25, 105):
-        ink = [y for y in range(plot.height) if plot.getpixel((x, y)) == 0]
-        assert [y - ink[0] for y in ink] == [0, 1, 4, 5], (x, ink)
+def is_sun_gold(rgb):
+    r, g, b = rgb
+    return r >= 180 and g >= 115 and b <= 95
 
-    previous = None
-    for y in range(plot.height - 3, plot.height):
-        row = plot.crop((0, y, plot.width, y + 1)).tobytes()
-        runs = list(re.finditer(rb"\x00+", row))
-        assert len(runs) == 4, (y, runs)
-        edges = [runs[0].start(), runs[1].start(), runs[2].end(), runs[3].end()]
-        if previous is not None:
-            for i, direction in enumerate((-1, -1, 1, 1)):
-                assert (edges[i] - previous[i]) * direction > 0, (y, previous, edges)
-        previous = edges
+
+def check_arc(plot):
+    ys_by_x = {}
+    for x in range(plot.width):
+        ys = [y for y in range(plot.height) if is_sun_gold(plot.getpixel((x, y)))]
+        if ys:
+            ys_by_x[x] = (min(ys), max(ys))
+
+    lit_xs = sorted(ys_by_x)
+    assert len(lit_xs) >= 160, f"Solar arc too short on overcast day: {len(lit_xs)} columns"
+    for a, b in zip(lit_xs, lit_xs[1:]):
+        assert b - a <= 2, f"Break in overcast solar arc between x={a} and x={b}"
+
+    mid_xs = lit_xs[20:-20]
+    for x in mid_xs:
+        top, bot = ys_by_x[x]
+        assert bot - top >= 1, f"Solar stroke too thin at x={x}: {top}..{bot}"
+        above = [sum(plot.getpixel((x, y))) for y in range(max(0, top - 2), top)]
+        below = [sum(plot.getpixel((x, y))) for y in range(bot + 1, min(plot.height, bot + 3))]
+        assert min(above + below) <= 95, f"Missing ink outline around solar arc at x={x}"
+
+    peak_y = min(ys_by_x[x][0] for x in lit_xs)
+    assert peak_y < 32, f"Expected solar arc peak well above horizon, got y={peak_y}"
+    assert ys_by_x[lit_xs[0]][1] >= 44, f"Sunrise did not meet horizon cleanly: {ys_by_x[lit_xs[0]]}"
+    assert ys_by_x[lit_xs[-1]][1] >= 44, f"Sunset did not meet horizon cleanly: {ys_by_x[lit_xs[-1]]}"
 
 
 if __name__ == "__main__":
