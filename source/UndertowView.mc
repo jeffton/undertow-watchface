@@ -121,6 +121,21 @@ class UndertowView extends WatchUi.WatchFace {
     dc.fillRectangle(boxX + 2, boxY + 2, boxW - 4, boxH - 4);
   }
 
+  private function skewPoly(
+    x as Numeric,
+    y as Numeric,
+    w as Numeric,
+    h as Numeric,
+    skew as Numeric
+  ) as Array<[Numeric, Numeric]> {
+    return [
+      [x + skew, y],
+      [x + skew + w, y],
+      [x + w, y + h],
+      [x, y + h]
+    ] as Array<[Numeric, Numeric]>;
+  }
+
   private function drawSteps(dc as Dc, boxX as Number, steps as DailyWeekly, dim as Boolean) as Void {
     dc.drawBitmap(boxX - 26, 74, icons.shoe.get(Rez.Drawables.StepsShoe));
     if (steps.goal <= 0) {
@@ -136,20 +151,44 @@ class UndertowView extends WatchUi.WatchFace {
     var boxY = dim ? 74 : 72;
     var boxW = BODY_BAR_WIDTH;
     var boxH = dim ? 16 : 20;
-    drawBarFrame(dc, boxX, boxY, boxW, boxH, dim);
+    var skew = dim ? 3.0 : 4.0;
+    var frameW = boxW.toFloat() - skew;
 
-    var innerX = boxX + 4;
-    var gap = 3;
-    var segW = (boxW - 8 - 4 * gap) / 5;
-    var cellY = dim ? boxY + 3 : boxY + 4;
-    var cellH = dim ? boxH - 6 : boxH - 8;
+    if (dim) {
+      Tide.ink(dc, Tide.PEARL, 1);
+      Tide.strokePolygon(dc, skewPoly(boxX, boxY, frameW - 1, boxH - 1, skew));
+    } else {
+      Tide.ink(dc, Tide.DROP, 1);
+      dc.fillPolygon(skewPoly(boxX + 2, boxY + 2, frameW, boxH, skew));
+      Tide.ink(dc, Tide.PEARL, 1);
+      dc.fillPolygon(skewPoly(boxX, boxY, frameW, boxH, skew));
+      Tide.ink(dc, Tide.WHITE, 1);
+      dc.drawLine(boxX + skew.toNumber() + 1, boxY, boxX + boxW - 1, boxY);
+      Tide.ink(dc, Tide.SILVER, 1);
+      dc.drawLine(boxX + 1, boxY + boxH - 1, boxX + frameW.toNumber() - 1, boxY + boxH - 1);
+      var cavitySkew = (boxH - 4).toFloat() * skew / boxH.toFloat();
+      var cavityX = boxX.toFloat() + 2.0 + skew * 2.0 / boxH.toFloat();
+      Tide.ink(dc, 0x0B0F14, 1);
+      dc.fillPolygon(skewPoly(cavityX, boxY + 2, frameW - 4.0, boxH - 4, cavitySkew));
+    }
+
+    var padY = dim ? 3 : 4;
+    var cellY = boxY + padY;
+    var cellH = boxH - 2 * padY;
+    var cellSkew = cellH.toFloat() * skew / boxH.toFloat();
+    var hiSkew = 3.0 * skew / boxH.toFloat();
+    var segW = 9.0;
+    var gap = 2.0;
+    var contentW = 5.0 * segW + 4.0 * gap;
+    var padX = (frameW - contentW) / 2.0;
+    var innerX = boxX.toFloat() + padX + skew * padY.toFloat() / boxH.toFloat();
     var progressCells = ratio * 5.0;
 
     for (var i = 0; i < 5; i++) {
-      var sx = innerX + i * (segW + gap);
+      var sx = innerX + i.toFloat() * (segW + gap);
       if (!dim) {
         Tide.ink(dc, Tide.TRACK, 1);
-        dc.fillRectangle(sx, cellY, segW, cellH);
+        dc.fillPolygon(skewPoly(sx, cellY, segW, cellH, cellSkew));
       }
 
       var cellFill = progressCells - i.toFloat();
@@ -157,20 +196,20 @@ class UndertowView extends WatchUi.WatchFace {
         cellFill = 1.0;
       }
       if (cellFill > 0.0) {
-        var fill = Math.round(cellFill * segW.toFloat()).toNumber();
-        if (fill < 1) {
-          fill = 1;
+        var fill = cellFill * segW;
+        if (fill < 1.0) {
+          fill = 1.0;
         } else if (fill > segW) {
           fill = segW;
         }
-        if (!dim && fill < 2) {
-          fill = 2;
+        if (!dim && fill < 2.0) {
+          fill = 2.0;
         }
         Tide.ink(dc, Tide.CORAL, 1);
-        dc.fillRectangle(sx, cellY, fill, cellH);
+        dc.fillPolygon(skewPoly(sx, cellY, fill, cellH, cellSkew));
         if (!dim) {
           Tide.ink(dc, Tide.CORAL_HI, 1);
-          dc.fillRectangle(sx, cellY, fill, 3);
+          dc.fillPolygon(skewPoly(sx + cellSkew - hiSkew, cellY, fill, 3, hiSkew));
         }
       }
     }
