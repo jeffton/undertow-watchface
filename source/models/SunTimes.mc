@@ -28,14 +28,14 @@ class SunTimes {
     return null;
   }
 
-  function next(now as Number) as [Moment?, Moment?] {
+  function next(now as Number) as Moment? {
     var elapsed = now - Gregorian.SECONDS_PER_HOUR;
     for (var i = 0; i < self.events.size(); i++) {
       var event = self.events[i];
       if (event != null && event.value() > elapsed) {
-        return [event, i + 1 < self.events.size() ? self.events[i + 1] : null];
+        return event;
       }
     }
-    return [null, null];
+    return null;
   }
 }

@@ -1,9 +1,10 @@
 import Toybox.Time;
 import Toybox.Lang;
+
 class ModelsRepository {
-    var lastUpdateTime as UpdateTime;
+    private var updateTime as UpdateTime;
     var dayModel as DayModel;
-    var weatherRepository as WeatherRepository;
+    private var weatherRepository as WeatherRepository;
     var weatherModel as WeatherModel;
     private var weatherHour as Number;
     var sunTimes as SunTimes;
@@ -11,44 +12,38 @@ class ModelsRepository {
     var secondModel as SecondModel;
 
     function initialize() {
-        self.lastUpdateTime = new UpdateTime();
-        self.dayModel = new DayModel(lastUpdateTime);
+        self.updateTime = new UpdateTime();
+        self.dayModel = new DayModel(updateTime);
         self.weatherRepository = new WeatherRepository();
-        self.weatherRepository.update();
         var now = forecastTime();
         self.weatherHour = now / CloudForecast.SECONDS_PER_HOUR;
         self.weatherModel = self.weatherRepository.getWeatherModel(now);
-        self.sunTimes = new SunTimes(self.lastUpdateTime.today, self.weatherModel.sun);
-        self.secondModel = new SecondModel(lastUpdateTime);
+        self.weatherRepository.update();
+        self.sunTimes = new SunTimes(updateTime.today, self.weatherModel.sun);
+        self.secondModel = new SecondModel(updateTime);
         self.minuteModel = new MinuteModel();
     }
 
-    function forecastTime() as Number {
+    private function forecastTime() as Number {
         return Time.now().value();
     }
 
     function onWeatherUpdated(data as Dictionary) as Void {
-        self.weatherRepository.onWeatherUpdated(data);
-        refreshWeather(forecastTime());
+        var now = forecastTime();
+        self.weatherHour = now / CloudForecast.SECONDS_PER_HOUR;
+        self.weatherModel = self.weatherRepository.parse(data, now);
         self.sunTimes = new SunTimes(Time.today(), self.weatherModel.sun);
     }
 
-    private function refreshWeather(now as Number) as Void {
-        self.weatherHour = now / CloudForecast.SECONDS_PER_HOUR;
-        self.weatherModel = self.weatherRepository.getWeatherModel(now);
-    }
-
-    function updateModels() as Boolean {
+    function updateModels() as Number {
         var now = forecastTime();
-        if (now / CloudForecast.SECONDS_PER_HOUR != self.weatherHour) {
-            refreshWeather(now);
+        var hour = now / CloudForecast.SECONDS_PER_HOUR;
+        if (hour != self.weatherHour) {
+            self.weatherHour = hour;
+            self.weatherModel = self.weatherRepository.getWeatherModel(now);
         }
 
-        var updateTime = new UpdateTime();
-        var diff = updateTime.compare(lastUpdateTime);
-        lastUpdateTime = updateTime;
-
-        switch (diff) {
+        switch (updateTime.advance()) {
         case UpdateTime.DAY:
             self.dayModel = new DayModel(updateTime);
             self.sunTimes = new SunTimes(updateTime.today, self.weatherModel.sun);
@@ -58,9 +53,7 @@ class ModelsRepository {
             self.minuteModel = new MinuteModel();
         case UpdateTime.SECOND:
             self.secondModel = new SecondModel(updateTime);
-            return true;
-        default:
-            return false;
         }
+        return now;
     }
 }

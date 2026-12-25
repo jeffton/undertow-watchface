@@ -91,23 +91,20 @@ function testSlotNormalizationRolloverAndDeferredWake(logger as Test.Logger) as 
     var hour = CloudForecast.SECONDS_PER_HOUR;
     var baseHour = 1791972000;
 
-    var startInfo = ForecastPlot.normalizeSlot(baseHour);
-    Test.assertEqual(baseHour, startInfo[0]);
-    Test.assertEqual(0, startInfo[1]);
-
-    var beforeRollover = ForecastPlot.normalizeSlot(baseHour + 3449);
-    Test.assertEqual(baseHour, beforeRollover[0]);
-    Test.assertEqual(11, beforeRollover[1]);
-
-    var atRollover = ForecastPlot.normalizeSlot(baseHour + 3450);
-    Test.assertEqual(baseHour + hour, atRollover[0]);
-    Test.assertEqual(0, atRollover[1]);
-    Test.assertEqual(beforeRollover[2] + 1, atRollover[2]);
-
-    var atNextHour = ForecastPlot.normalizeSlot(baseHour + hour);
-    Test.assertEqual(baseHour + hour, atNextHour[0]);
-    Test.assertEqual(0, atNextHour[1]);
-    Test.assertEqual(atRollover[2], atNextHour[2]);
+    var first = ForecastPlot.slotAt(baseHour);
+    Test.assertEqual(baseHour, first * 300);
+    Test.assertEqual(0, first % 12);
+    var beforeRollover = ForecastPlot.slotAt(baseHour + 3449);
+    Test.assertEqual(first + 11, beforeRollover);
+    Test.assertEqual(11, beforeRollover % 12);
+    var atRollover = ForecastPlot.slotAt(baseHour + 3450);
+    Test.assertEqual(baseHour + hour, atRollover * 300);
+    Test.assertEqual(0, atRollover % 12);
+    Test.assertEqual(beforeRollover + 1, atRollover);
+    var nextHour = ForecastPlot.slotAt(baseHour + hour);
+    Test.assertEqual(baseHour + hour, nextHour * 300);
+    Test.assertEqual(0, nextHour % 12);
+    Test.assertEqual(atRollover, nextHour);
 
     var canvas = Graphics.createBufferedBitmap({:width => 390, :height => 280}).get() as BufferedBitmap;
     var dc = canvas.getDc();
@@ -122,22 +119,22 @@ function testSlotNormalizationRolloverAndDeferredWake(logger as Test.Logger) as 
 
     var plot = new ForecastPlot();
     plot.draw(dc, weather1, baseHour + 3450, false, false);
-    Test.assertEqual(atRollover[2], plot.cachedActiveSlot());
+    Test.assertEqual(atRollover, plot.cachedActiveSlot());
 
     var later = baseHour + hour + 600;
-    var laterSlot = ForecastPlot.normalizeSlot(later)[2];
-    Test.assert(laterSlot != atRollover[2]);
+    var laterSlot = ForecastPlot.slotAt(later);
+    Test.assert(laterSlot != atRollover);
 
     plot.draw(dc, weather1, later, true, false);
     Test.assertEqual(laterSlot, plot.cachedAodSlot());
-    Test.assertEqual(atRollover[2], plot.cachedActiveSlot());
+    Test.assertEqual(atRollover, plot.cachedActiveSlot());
 
     var weather2 = new WeatherModel();
     weather2.sun = weather1.sun;
     weather2.cloudForecast = weather1.cloudForecast;
 
     plot.draw(dc, weather2, later, false, true);
-    Test.assertEqual(atRollover[2], plot.cachedActiveSlot());
+    Test.assertEqual(atRollover, plot.cachedActiveSlot());
     Test.assertEqual(weather1, plot.cachedActiveForecast());
 
     plot.draw(dc, weather2, later + 1, false, false);

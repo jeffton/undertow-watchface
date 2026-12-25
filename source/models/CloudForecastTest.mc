@@ -93,16 +93,16 @@ function testStoredFortyEightHoursAcrossMidnight(logger as Test.Logger) as Boole
 function testWeatherFormattingAndMissingCurrentHour(logger as Test.Logger) as Boolean {
     var start = 1797843600;
     var repo = new WeatherRepository();
-    repo.onWeatherUpdated({
+    var data = {
         "forecast" => [
             [start + 3600, -0.6, 1.2, 180, -3.6, 12.4, 270, "heavy rain", 10.2, 99, 0x323232, 85.5],
             [start + 7200, -0.3, 0, 0, 0.2, 0, 0, "light rain", 0, 0, 0, 0],
             [start + 10800, 6.4, 0.4, 90, 12.4, 5, 45, "snow", 11, 50, 0, null],
             [start + 14400, 9.6, 2.4, 315, 19.6, 8, 135, "thunder", 2, 100, 0, 100]
         ]
-    });
+    };
 
-    var weather = repo.getWeatherModel(start + 1800);
+    var weather = repo.parse(data, start + 1800);
     Test.assert(weather.uvIndex == null);
     Test.assertEqual("-4°", weather.temperature);
     Test.assertEqual("-1°", weather.seaTemperature);
@@ -110,21 +110,21 @@ function testWeatherFormattingAndMissingCurrentHour(logger as Test.Logger) as Bo
     Test.assertEqual("1.2", weather.waveHeight);
     Test.assertEqual("heavy rain", weather.condition);
 
-    weather = repo.getWeatherModel(start + 3600);
+    weather = repo.parse(data, start + 3600);
     Test.assertEqual(10, weather.uvIndex);
     Test.assertEqual("-1°", weather.seaTemperature);
     Test.assertEqual("heavy rain", weather.condition);
 
-    weather = repo.getWeatherModel(start + 7200);
+    weather = repo.parse(data, start + 7200);
     Test.assertEqual(0, weather.uvIndex);
     Test.assertEqual("0°", weather.seaTemperature);
     Test.assertEqual("0.0", weather.waveHeight);
 
-    weather = repo.getWeatherModel(start + 10800);
+    weather = repo.parse(data, start + 10800);
     Test.assertEqual("6°", weather.seaTemperature);
     Test.assertEqual(11, weather.uvIndex);
 
-    weather = repo.getWeatherModel(start + 14400);
+    weather = repo.parse(data, start + 14400);
     Test.assertEqual("10°", weather.seaTemperature);
     return true;
 }

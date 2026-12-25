@@ -12,7 +12,7 @@ class WakeSyncService {
     var lastData = Storage.getValue("weather") as Dictionary?;
     var activityService = new ActivityCountService();
     var hasPendingSync = activityService.hasPendingSync();
-    if (!shouldSync(lastData, hasPendingSync)) {
+    if (!shouldSync(requestTime(lastData), hasPendingSync)) {
       Background.exit(null);
       return;
     }
@@ -33,7 +33,7 @@ class WakeSyncService {
     }
 
     var lastData = Storage.getValue("weather") as Dictionary?;
-    if (!shouldSync(lastData, true)) {
+    if (!shouldSync(requestTime(lastData), true)) {
       Background.exit(null);
       return;
     }
@@ -41,10 +41,15 @@ class WakeSyncService {
     requestData();
   }
 
-  function update(lastData as Dictionary?) as Void {
+  static function requestTime(data as Dictionary?) as Number? {
+    var time = data == null ? null : data.get("requestTime");
+    return time instanceof Number ? time : null;
+  }
+
+  function update(lastRequestTime as Number?) as Void {
     var activityService = new ActivityCountService();
     var hasPendingSync = activityService.hasPendingSync();
-    if (shouldSync(lastData, hasPendingSync)) {
+    if (shouldSync(lastRequestTime, hasPendingSync)) {
       try {
         Background.registerForTemporalEvent(Time.now());
       } catch (e) {
@@ -52,29 +57,9 @@ class WakeSyncService {
     }
   }
 
-  function shouldSync(
-    lastData as Dictionary?,
-    hasPendingSync as Boolean
-  ) as Boolean {
-    if (!System.getDeviceSettings().phoneConnected) {
-      return false;
-    }
-    if (hasPendingSync) {
-      return true;
-    }
-    if (!(lastData instanceof Dictionary)) {
-      return true;
-    }
-  
-    var lastRequestTime = lastData.get("requestTime");
-
-    if (!(lastRequestTime instanceof Number)) {
-      return true;
-    }
-
-    var timeSinceLastRequest = Time.now().subtract(new Time.Moment(lastRequestTime)) as Time.Duration;
-    var syncInterval = new Time.Duration(1140);
-    return timeSinceLastRequest.greaterThan(syncInterval);
+  private function shouldSync(lastRequestTime as Number?, hasPendingSync as Boolean) as Boolean {
+    return System.getDeviceSettings().phoneConnected &&
+      (hasPendingSync || lastRequestTime == null || Time.now().value() - lastRequestTime > 1140);
   }
 
   function requestData() as Void {

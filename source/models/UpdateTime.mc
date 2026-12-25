@@ -20,23 +20,17 @@ class UpdateTime {
     self.today = Time.today();
   }
 
-  // Safely assumes that previous is at most one minute ago (otherwise the watch face would have restarted)
-  function compare(previous as UpdateTime) as Diff {
-    if (previous.today.compare(self.today) != 0) {
+  function advance() as Diff {
+    var previous = clockTime;
+    var previousDay = today;
+    self.clockTime = System.getClockTime();
+    self.today = Time.today();
+    if (previousDay.compare(today) != 0) {
       return DAY;
-    } 
-    
-    if (previous.clockTime.hour != self.clockTime.hour || previous.clockTime.min != self.clockTime.min) {
-      if (self.clockTime.min % 10 == 0) {
-        return TEN_MINUTES; // not actually ten minutes since last, but we return this once every ten minutes
-      } else {
-        return MINUTE;
-      }
-    } 
-    if (previous.clockTime.sec != self.clockTime.sec) {
-      return SECOND;
     }
-
-    return EQUAL;
+    if (previous.hour != clockTime.hour || previous.min != clockTime.min) {
+      return clockTime.min % 10 == 0 ? TEN_MINUTES : MINUTE;
+    }
+    return previous.sec == clockTime.sec ? EQUAL : SECOND;
   }
 }

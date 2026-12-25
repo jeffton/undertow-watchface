@@ -25,7 +25,6 @@ class UndertowApp extends Application.AppBase {
     }
   }
 
-  // Return the initial view of your application here
   function getInitialView() as [Views] or [Views, InputDelegates] {
     if (self.view == null) {
       self.view = new UndertowView();

@@ -180,8 +180,8 @@ module Training {
     var rad = Math.toRadians(cwDeg);
     var dx = Math.sin(rad);
     var dy = -Math.cos(rad);
-    var tx = Math.cos(rad);
-    var ty = Math.sin(rad);
+    var tx = -dy;
+    var ty = dx;
 
     var rMid = RING_R.toFloat();
     var rOut = 192.4;
@@ -225,8 +225,8 @@ module Training {
     var rad = Math.toRadians(cwDeg);
     var dx = Math.sin(rad);
     var dy = -Math.cos(rad);
-    var tx = Math.cos(rad);
-    var ty = Math.sin(rad);
+    var tx = -dy;
+    var ty = dx;
 
     var rBack = 171.0;
     var rNotch = 174.8;

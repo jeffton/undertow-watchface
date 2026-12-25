@@ -3,7 +3,7 @@ import Toybox.Application.Storage;
 import Toybox.Math;
 
 class WeatherRepository {
-  var weatherData as Dictionary?;
+  private var lastRequestTime as Number?;
   const FORECAST_IDX_TIME as Number = 0;
   const FORECAST_IDX_SEA_TEMPERATURE as Number = 1;
   const FORECAST_IDX_WAVE_HEIGHT as Number = 2;
@@ -14,30 +14,27 @@ class WeatherRepository {
   const FORECAST_IDX_CONDITION as Number = 7;
   const FORECAST_IDX_UV_INDEX as Number = 8;
 
-  function initialize() {
-    self.weatherData = Storage.getValue("weather") as Dictionary?;
-  }
-
-  function update() {
-    new WakeSyncService().update(self.weatherData);
-  }
-
-  function onWeatherUpdated(data as Dictionary) as Void {
-    self.weatherData = data;
+  function update() as Void {
+    new WakeSyncService().update(lastRequestTime);
   }
 
   function getWeatherModel(now as Number) as WeatherModel {
+    return parse(Storage.getValue("weather") as Dictionary?, now);
+  }
+
+  function parse(data as Dictionary?, now as Number) as WeatherModel {
     var model = new WeatherModel();
-    if (self.weatherData == null) {
+    lastRequestTime = WakeSyncService.requestTime(data);
+    if (data == null) {
       return model;
     }
 
-    var position = self.weatherData.get("requestPosition") as [Double, Double]?;
+    var position = data.get("requestPosition") as [Double, Double]?;
     if (position != null) {
       model.sun = new SunModel(position[0].toFloat(), position[1].toFloat());
     }
 
-    var hours = self.weatherData.get("forecast") as Array;
+    var hours = data.get("forecast") as Array;
     var firstHour = now - now % CloudForecast.SECONDS_PER_HOUR;
     model.cloudForecast = new CloudForecast(hours);
 

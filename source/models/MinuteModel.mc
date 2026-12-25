@@ -18,7 +18,7 @@ class MinuteModel {
     var activityInfo = Activity.getActivityInfo();
 
     self.bodyBattery = getBodyBattery();
-    self.stress = getStress(activityMonitorInfo);
+    self.stress = activityMonitorInfo.stressScore;
     self.recoveryTime = getRecoveryTime(activityMonitorInfo);
     self.activeMinutes = getActiveMinutes(activityMonitorInfo);
     self.steps = getSteps(activityMonitorInfo);
@@ -66,10 +66,6 @@ class MinuteModel {
     }
 
     return null;
-  }
-
-  private function getStress(activityMonitorInfo as ActivityMonitor.Info) as Numeric? {
-    return activityMonitorInfo.stressScore;
   }
 
   private function getRecoveryTime(activityMonitorInfo as ActivityMonitor.Info) as Number {

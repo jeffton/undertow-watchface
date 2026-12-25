@@ -38,8 +38,10 @@ class SunModel {
     var t = (timestamp - J2000) / 3155760000.0;
     var l = normalizeDegrees(280.46646 + t * (36000.76983 + 0.0003032 * t));
     var m = Math.toRadians(normalizeDegrees(357.52911 + t * (35999.05029 - 0.0001537 * t)));
-    var center = Math.sin(m) * (1.914602 - t * (0.004817 + 0.000014 * t))
-      + Math.sin(2.0 * m) * (0.019993 - 0.000101 * t)
+    var sinM = Math.sin(m);
+    var sin2M = Math.sin(2.0 * m);
+    var center = sinM * (1.914602 - t * (0.004817 + 0.000014 * t))
+      + sin2M * (0.019993 - 0.000101 * t)
       + Math.sin(3.0 * m) * 0.000289;
     var omega = Math.toRadians(125.04 - 1934.136 * t);
     var lambda = Math.toRadians(l + center - 0.00569 - 0.00478 * Math.sin(omega));
@@ -53,10 +55,10 @@ class SunModel {
     var y = tangent * tangent;
     var lRad = Math.toRadians(l);
     var equation = 4.0 * Math.toDegrees(
-      y * Math.sin(2.0 * lRad) - 2.0 * eccentricity * Math.sin(m)
-      + 4.0 * eccentricity * y * Math.sin(m) * Math.cos(2.0 * lRad)
+      y * Math.sin(2.0 * lRad) - 2.0 * eccentricity * sinM
+      + 4.0 * eccentricity * y * sinM * Math.cos(2.0 * lRad)
       - 0.5 * y * y * Math.sin(4.0 * lRad)
-      - 1.25 * eccentricity * eccentricity * Math.sin(2.0 * m)
+      - 1.25 * eccentricity * eccentricity * sin2M
     );
     var utcMinutes = (timestamp % 86400) / 60.0;
     var solarAngle = Math.toRadians((utcMinutes + equation) / 4.0 + self.longitudeDegrees - 180.0);

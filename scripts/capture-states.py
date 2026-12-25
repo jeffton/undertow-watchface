@@ -73,11 +73,39 @@ def configure(values, code):
     return code
 
 
+def readme_face(code):
+    fields = {
+        "demoHour": "9",
+        "demoMinute": "38",
+        "demoSecond": "36",
+        "dayModel.date": '"LÖR 20"',
+        "dayModel.weekday": "5",
+        "minuteModel.stress": "66",
+        "minuteModel.steps": "new DailyWeekly(5000, 5000, 10000)",
+        "minuteModel.activeMinutes": "new DailyWeekly(40, 240, 300)",
+        "minuteModel.bodyBattery": "81",
+        "minuteModel.recoveryTime": "12",
+        "weatherModel.temperature": '"22°"',
+        "weatherModel.windSpeed": '"5"',
+        "weatherModel.waveHeight": '"0.3"',
+        "weatherModel.uvIndex": "3",
+        "weatherModel.seaTemperature": '"18°"',
+        "weatherModel.condition": '"heavy rain"',
+    }
+    code = re.sub(r"DEMO_DAY_UTC as Number = \d+;", "DEMO_DAY_UTC as Number = 1781913600;", code)
+    return configure(fields, code)
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--readme", action="store_true", help="Capture only the two README images")
     args = parser.parse_args()
     folder = args.output.resolve()
+    if args.readme:
+        capture(folder, readme_face)
+        return
+
     size = 390
     sheets = {
         "": Image.new("RGB", (3 * size, 2 * size)),

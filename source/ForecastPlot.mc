@@ -8,10 +8,11 @@ import Toybox.Time.Gregorian;
 class ForecastPlot {
   private const HORIZON as Number = 49;
   private const LEFT as Number = 4;
-  private const HOUR as Number = 12;
+  private static const HOUR as Number = 12;
   private const SPAN as Number = 24 * HOUR;
   private const HOUR_SECONDS as Number = CloudForecast.SECONDS_PER_HOUR;
-  private const STEP as Number = 6;
+  private const STEP as Number = HOUR / 2;
+  private const HALF_HOUR as Number = HOUR_SECONDS / 2;
   private var activeImage as BufferedBitmap;
   private var aodImage as BufferedBitmap;
   private var activeForecast as WeatherModel?;
@@ -37,21 +38,17 @@ class ForecastPlot {
     if (weather.sun == null && weather.cloudForecast == null) {
       return;
     }
-    var info = normalizeSlot(now);
-    var hour = info[0];
-    var offset = info[1];
-    var slot = info[2];
-    var renderNow = hour + offset * (HOUR_SECONDS / HOUR);
+    var slot = slotAt(now);
     if (dim) {
       if (aodForecast != weather || aodSlot != slot) {
-        render(aodImage.getDc(), weather, renderNow, hour, offset, true);
+        render(aodImage.getDc(), weather, slot, true);
         aodSlot = slot;
         aodForecast = weather;
       }
       dc.drawBitmap(47, 213, aodImage);
     } else {
       if ((activeForecast != weather || activeSlot != slot) && (!deferRender || activeSlot == null)) {
-        render(activeImage.getDc(), weather, renderNow, hour, offset, false);
+        render(activeImage.getDc(), weather, slot, false);
         activeSlot = slot;
         activeForecast = weather;
       }
@@ -59,17 +56,9 @@ class ForecastPlot {
     }
   }
 
-  static function normalizeSlot(now as Number) as [Number, Number, Number] {
-    var step = CloudForecast.SECONDS_PER_HOUR;
-    var pixels = 12;
-    var hour = now - now % step;
-    var offset = Utils.scaleValue(now - hour, step, pixels);
-    if (offset >= pixels) {
-      hour += step;
-      offset = 0;
-    }
-    var slot = (hour / step) * pixels + offset;
-    return [hour, offset, slot];
+  static function slotAt(now as Number) as Number {
+    var secondsPerPixel = CloudForecast.SECONDS_PER_HOUR / HOUR;
+    return (now + secondsPerPixel / 2) / secondsPerPixel;
   }
 
   (:debug)
@@ -90,11 +79,12 @@ class ForecastPlot {
   private function render(
     dc as Dc,
     weather as WeatherModel,
-    now as Number,
-    hour as Number,
-    offset as Number,
+    slot as Number,
     dim as Boolean
   ) as Void {
+    var now = slot * (HOUR_SECONDS / HOUR);
+    var offset = slot % HOUR;
+    var hour = now - offset * (HOUR_SECONDS / HOUR);
     dc.setAntiAlias(true);
     dc.setColor(Tide.TRACK, Graphics.COLOR_BLACK);
     dc.clear();
@@ -262,42 +252,54 @@ class ForecastPlot {
     var count = SPAN / STEP + 1;
     var covers = new Array<Float>[count];
     var shift = 16;
+    var hour = now - now % HOUR_SECONDS;
+    var phase = now % HALF_HOUR;
+    var before = cloudWeight(phase + HALF_HOUR);
+    var after = cloudWeight(phase);
+    var first = now - hour < HALF_HOUR ? 0 : -1;
     for (var layer = 0; layer < 3; layer++) {
       var center = centers[layer];
       var body = bodies[layer];
       var rim = rims[layer];
       var outline = outlines[layer];
-      for (var i = 0; i < count; i++) {
-        covers[i] = sampleCover(cloud, now + i * STEP * HOUR_SECONDS / HOUR, shift);
+      var previous = rawCover(cloud.at(hour - HOUR_SECONDS), shift);
+      var current = rawCover(cloud.at(hour), shift);
+      var nextHour = hour + HOUR_SECONDS;
+      for (var i = first; i < count; i += 2) {
+        var next = rawCover(cloud.at(nextHour), shift);
+        nextHour += HOUR_SECONDS;
+        if (i >= 0) {
+          covers[i] = current < 0 ? -2.0 : interpolateCover(previous, current, before);
+        }
+        if (i + 1 < count) {
+          covers[i + 1] = current < 0 ? -2.0 : interpolateCover(current, next, after);
+        }
+        previous = current;
+        current = next;
       }
       var runStart = -1;
       for (var i = 0; i <= count; i++) {
         var cover = i < count ? covers[i] : -1.0;
-        if (cover == -2.0) {
-          if (runStart >= 0) {
-            if (dim) {
-              strokeCloudRibbon(dc, covers, center, outline, runStart, i - 1);
-            } else {
-              fillCloudRibbon(dc, covers, center, body, rim, runStart, i - 1);
-            }
-            runStart = -1;
-          }
-          var mx = LEFT + i * STEP;
-          var x0 = i > 0 ? mx - STEP / 2 : mx;
-          var x1 = i < count - 1 ? mx + STEP / 2 : LEFT + SPAN;
-          Tide.ink(dc, Tide.TRACK, 1);
-          dc.fillRectangle(x0, center.toNumber() - 1, x1 - x0, dim ? 1 : 2);
-        } else if (cover > 0.0) {
+        if (cover > 0.0) {
           if (runStart < 0) {
             runStart = i;
           }
-        } else if (runStart >= 0) {
+          continue;
+        }
+        if (runStart >= 0) {
           if (dim) {
             strokeCloudRibbon(dc, covers, center, outline, runStart, i - 1);
           } else {
             fillCloudRibbon(dc, covers, center, body, rim, runStart, i - 1);
           }
           runStart = -1;
+        }
+        if (cover == -2.0) {
+          var mx = LEFT + i * STEP;
+          var x0 = i > 0 ? mx - STEP / 2 : mx;
+          var x1 = i < count - 1 ? mx + STEP / 2 : LEFT + SPAN;
+          Tide.ink(dc, Tide.TRACK, 1);
+          dc.fillRectangle(x0, center.toNumber() - 1, x1 - x0, dim ? 1 : 2);
         }
       }
       shift -= 8;
@@ -314,23 +316,14 @@ class ForecastPlot {
   ) as Void {
     Tide.ink(dc, color, 1);
     var prevX = LEFT + startIndex * STEP;
-    var prevCover = covers[startIndex];
-    if (prevCover < 0.0) {
-      prevCover = 0.0;
-    }
-    var prevHalf = 0.7 + (prevCover / 100.0) * 5.6;
+    var prevHalf = 0.7 + (covers[startIndex] / 100.0) * 5.6;
+    dc.drawLine(prevX, center - prevHalf, prevX, center + prevHalf);
     if (startIndex == endIndex) {
-      dc.drawLine(prevX, center - prevHalf, prevX, center + prevHalf);
       return;
     }
-    dc.drawLine(prevX, center - prevHalf, prevX, center + prevHalf);
     for (var idx = startIndex + 1; idx <= endIndex; idx++) {
       var x = LEFT + idx * STEP;
-      var cover = covers[idx];
-      if (cover < 0.0) {
-        cover = 0.0;
-      }
-      var half = 0.7 + (cover / 100.0) * 5.6;
+      var half = 0.7 + (covers[idx] / 100.0) * 5.6;
       dc.drawLine(prevX, center - prevHalf, x, center - half);
       dc.drawLine(prevX, center + prevHalf, x, center + half);
       prevX = x;
@@ -350,11 +343,7 @@ class ForecastPlot {
   ) as Void {
     if (startIndex == endIndex) {
       var x = LEFT + startIndex * STEP;
-      var cover = covers[startIndex];
-      if (cover < 0.0) {
-        cover = 0.0;
-      }
-      var half = 0.7 + (cover / 100.0) * 5.6;
+      var half = 0.7 + (covers[startIndex] / 100.0) * 5.6;
       var height = Math.round(half * 2.0).toNumber();
       var width = startIndex == SPAN / STEP ? 1 : STEP / 2;
       Tide.ink(dc, body, 1);
@@ -375,11 +364,7 @@ class ForecastPlot {
       for (var k = 0; k < length; k++) {
         var idx = segStart + k;
         var x = LEFT + idx * STEP;
-        var cover = covers[idx];
-        if (cover < 0.0) {
-          cover = 0.0;
-        }
-        var half = 0.7 + (cover / 100.0) * 5.6;
+        var half = 0.7 + (covers[idx] / 100.0) * 5.6;
         var topY = center - half;
         var botY = center + half;
         var rimH = half > 2.2 ? 2.0 : half;
@@ -387,7 +372,7 @@ class ForecastPlot {
         inkPoly[length * 2 - 1 - k] = [x, botY + 1.8];
         bodyPoly[k] = [x, topY];
         bodyPoly[length * 2 - 1 - k] = [x, botY];
-        rimPoly[k] = [x, topY];
+        rimPoly[k] = bodyPoly[k];
         rimPoly[length * 2 - 1 - k] = [x, topY + rimH];
       }
       Tide.ink(dc, Tide.INK, 1);
@@ -403,28 +388,19 @@ class ForecastPlot {
     }
   }
 
-  private function sampleCover(cloud as CloudForecast, time as Number, shift as Number) as Float {
-    var baseHour = time - time % HOUR_SECONDS;
-    var current = rawCover(cloud.at(baseHour), shift);
-    if (current < 0) {
-      return -2.0;
+  private function cloudWeight(seconds as Number) as Float {
+    var t = seconds.toFloat() / HOUR_SECONDS.toFloat();
+    return 0.5 - 0.5 * Math.cos(Math.PI * t);
+  }
+
+  private function interpolateCover(a as Number, b as Number, weight as Float) as Float {
+    if (a < 0) {
+      return b.toFloat();
     }
-    var centerA = baseHour + HOUR_SECONDS / 2;
-    var h0 = time < centerA ? baseHour - HOUR_SECONDS : baseHour;
-    var h1 = h0 + HOUR_SECONDS;
-    var c0 = h0 == baseHour ? current : rawCover(cloud.at(h0), shift);
-    var c1 = h1 == baseHour ? current : rawCover(cloud.at(h1), shift);
-    if (c0 < 0 || c1 < 0) {
-      return current.toFloat();
+    if (b < 0) {
+      return a.toFloat();
     }
-    var t = (time - (h0 + HOUR_SECONDS / 2)).toFloat() / HOUR_SECONDS.toFloat();
-    if (t < 0.0) {
-      t = 0.0;
-    } else if (t > 1.0) {
-      t = 1.0;
-    }
-    var smooth = 0.5 - 0.5 * Math.cos(Math.PI * t);
-    return c0.toFloat() + (c1 - c0).toFloat() * smooth;
+    return a.toFloat() + (b - a).toFloat() * weight;
   }
 
   private function rawCover(layers as Number?, shift as Number) as Number {

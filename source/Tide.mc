@@ -10,12 +10,10 @@ module Tide {
   const SILVER as Number = 0xABB3BC;
   const MUTED as Number = 0x767E87;
   const RIM as Number = 0x5B6572;
-  const PANEL as Number = 0x161B22;
   const DROP as Number = 0x2E3640;
   const TRACK as Number = 0x1D2228;
   const SEA as Number = 0x4EA6C7;
   const SEA_HI as Number = 0x8EDAF0;
-  const SEA_SOFT as Number = 0x6F9FB2;
   const RAIN as Number = 0x3D95CE;
   const RAIN_HI as Number = 0x8CD9FA;
   const CORAL as Number = 0xE86E56;
@@ -124,57 +122,6 @@ module Tide {
       var b = pts[(i + 1) % count];
       dc.drawLine(a[0], a[1], b[0], b[1]);
     }
-  }
-
-  function drawComicBox(
-    dc as Dc,
-    x as Number,
-    y as Number,
-    w as Number,
-    h as Number,
-    cut as Number,
-    fill as Number,
-    rimColor as Number,
-    dropX as Number,
-    dropY as Number
-  ) as Void {
-    if (cut <= 0) {
-      ink(dc, DROP, 1);
-      dc.fillRectangle(x + dropX, y + dropY, w, h);
-      ink(dc, rimColor, 1);
-      dc.fillRectangle(x - 1, y - 1, w + 2, h + 2);
-      ink(dc, fill, 1);
-      dc.fillRectangle(x, y, w, h);
-      ink(dc, INK, 2);
-      dc.drawRectangle(x, y, w, h);
-      return;
-    }
-    ink(dc, DROP, 1);
-    dc.fillPolygon(chamferPoints(x + dropX, y + dropY, w, h, cut));
-    ink(dc, rimColor, 1);
-    dc.fillPolygon(chamferPoints(x - 1, y - 1, w + 2, h + 2, cut));
-    ink(dc, fill, 1);
-    dc.fillPolygon(chamferPoints(x, y, w, h, cut));
-    ink(dc, INK, 2);
-    strokePolygon(dc, chamferPoints(x, y, w, h, cut));
-  }
-
-  function drawComicOutline(
-    dc as Dc,
-    x as Number,
-    y as Number,
-    w as Number,
-    h as Number,
-    cut as Number,
-    color as Number,
-    width as Number
-  ) as Void {
-    ink(dc, color, width);
-    if (cut <= 0) {
-      dc.drawRectangle(x, y, w, h);
-      return;
-    }
-    strokePolygon(dc, chamferPoints(x, y, w, h, cut));
   }
 
   function pressureNeedle(dc as Dc, x as Number, y as Number, value as Float) as Void {

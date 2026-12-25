@@ -96,7 +96,7 @@ class DemoModelsRepository {
 
     function onWeatherUpdated(data as Dictionary) as Void {}
 
-    function updateModels() as Boolean {
-        return false;
+    function updateModels() as Number {
+        return forecastTime();
     }
 }
