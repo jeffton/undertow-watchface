@@ -25,7 +25,7 @@ The 390×390 dial is designed in a unified cel-shaded comic / *ligne claire* sty
 - **Weather & Ocean (bottom):** frameless 24-hour forecast plot with three cel-shaded grey cloud strata, a warm stepped golden sunset glow beneath the ink-outlined solar curve, outlined blue rain pillars and whole-hour markers with 6-hour and midnight accents (dark lines mark missing cloud data; clear skies leave the band empty; separate active and always-on buffers let the first wake frame reuse the last active plot), followed by the weather, wind and sea row (breaking wave or snow-capped peaks inland) and a centred lower instrument strip combining the clean barometer dial (12-o'clock 1013.25 hPa notch and bold red-tipped needle, 3° clockwise per hPa), next sunrise/sunset and dynamic UV badge.
 
 ### Always-On Display
-- Transforms the face into a coloured line-drawing counterpart — hollow outline clock digits, outlined ring, speech bubble, barometer, recovery dial and badges, plus crisp grey cloud-layer contours alongside the solar curve and rain bars — behind a checkerboard mask that shifts by one pixel each minute so consecutive frames share no lit pixels and stay well below the 10% burn-in budget.
+- Transforms the face into a coloured line-drawing counterpart — slimmer filled clock digits, outlined ring, speech bubble, barometer, recovery dial and badges, plus crisp grey cloud-layer contours alongside the solar curve and rain bars — behind a checkerboard mask that shifts by one pixel each minute so consecutive frames share no lit pixels and stay well below the 10% burn-in budget.
 
 ### Weather
 - Weather & ocean data provided by [YR](https://www.yr.no/) via [Wake Service](https://github.com/jeffton/wake-service)

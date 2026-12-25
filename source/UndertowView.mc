@@ -196,38 +196,43 @@ class UndertowView extends WatchUi.WatchFace {
   private function drawBodyBattery(dc as Dc, boxX as Number, energy as Number?, dim as Boolean) as Void {
     var color = Tide.energyColor(energy);
     var hi = Tide.energyHighlight(energy);
-    var boxY = dim ? 75 : 73;
+    var boxY = dim ? 74 : 72;
     var boxW = BODY_BAR_WIDTH;
-    dc.drawBitmap(boxX + boxW + 8, 73, icons.boltBitmap(energy));
-    var boxH = dim ? 14 : 18;
+    var boxH = dim ? 16 : 20;
     var nubY = boxY + (boxH - 8) / 2;
+    dc.drawBitmap(boxX + boxW + 7, 73, icons.boltBitmap(energy));
 
     if (dim) {
-      Tide.drawComicOutline(dc, boxX, boxY, boxW, boxH, 2, Tide.RIM, 1);
-      Tide.ink(dc, Tide.RIM, 1);
-      dc.drawRectangle(boxX + boxW, nubY, 4, 8);
+      Tide.ink(dc, Tide.PEARL, 1);
+      dc.drawRectangle(boxX, boxY, boxW, boxH);
+      dc.fillRectangle(boxX + boxW, nubY, 4, 8);
     } else {
-      Tide.drawComicBox(dc, boxX, boxY, boxW, boxH, 2, Tide.TRACK, Tide.RIM, 2, 2);
       Tide.ink(dc, Tide.DROP, 1);
-      dc.fillRectangle(boxX + boxW + 1, nubY + 2, 5, 8);
-      Tide.ink(dc, Tide.SILVER, 1);
-      dc.fillRectangle(boxX + boxW, nubY, 5, 8);
+      dc.fillRectangle(boxX + 2, boxY + 2, boxW, boxH);
+      dc.fillRectangle(boxX + boxW + 1, nubY + 2, 4, 8);
+      Tide.ink(dc, Tide.PEARL, 1);
+      dc.fillRectangle(boxX, boxY, boxW, boxH);
+      dc.fillRectangle(boxX + boxW, nubY, 4, 8);
       Tide.ink(dc, Tide.WHITE, 1);
-      dc.fillRectangle(boxX + boxW, nubY + 1, 4, 2);
-      Tide.ink(dc, Tide.INK, 2);
-      dc.drawRectangle(boxX + boxW, nubY, 5, 8);
+      dc.fillRectangle(boxX + 1, boxY, boxW - 2, 1);
+      dc.fillRectangle(boxX + boxW, nubY, 4, 2);
+      Tide.ink(dc, Tide.SILVER, 1);
+      dc.fillRectangle(boxX + 1, boxY + boxH - 1, boxW - 2, 1);
+      dc.fillRectangle(boxX + boxW, nubY + 6, 4, 2);
+      Tide.ink(dc, 0x0B0F14, 1);
+      dc.fillRectangle(boxX + 2, boxY + 2, boxW - 4, boxH - 4);
     }
 
-    var innerX = boxX + 3;
-    var gap = 2;
-    var segW = (boxW - 6 - 3 * gap) / 4;
-    var cellY = boxY + 3;
-    var cellH = boxH - 6;
+    var innerX = boxX + 4;
+    var gap = 3;
+    var segW = (boxW - 8 - 3 * gap) / 4;
+    var cellY = dim ? boxY + 3 : boxY + 4;
+    var cellH = dim ? boxH - 6 : boxH - 8;
 
     for (var i = 0; i < 4; i++) {
       var sx = innerX + i * (segW + gap);
       if (!dim) {
-        Tide.ink(dc, 0x13171D, 1);
+        Tide.ink(dc, Tide.TRACK, 1);
         dc.fillRectangle(sx, cellY, segW, cellH);
       }
       if (energy != null && energy > i * 25) {
@@ -244,10 +249,6 @@ class UndertowView extends WatchUi.WatchFace {
             dc.fillRectangle(sx, cellY, fill, 3);
           }
         }
-      }
-      if (!dim && i > 0) {
-        Tide.ink(dc, Tide.INK, 2);
-        dc.drawLine(sx - 1, boxY + 2, sx - 1, boxY + boxH - 2);
       }
     }
   }
@@ -311,9 +312,9 @@ class UndertowView extends WatchUi.WatchFace {
       Tide.ink(dc, Tide.SILVER, 1);
       dc.drawText(minStart + digitW / 2, cy, sleepFont, (time.min / 10).toString(), MIDDLE);
       dc.drawText(minStart + step + digitW / 2, cy, sleepFont, (time.min % 10).toString(), MIDDLE);
-      Tide.ink(dc, Tide.SILVER, 1);
-      dc.drawRectangle(colonX - 3, cy - 17, 7, 7);
-      dc.drawRectangle(colonX - 3, cy + 10, 7, 7);
+      Tide.ink(dc, Tide.PEARL, 1);
+      dc.fillRectangle(colonX - 3, topY + 17, 7, 7);
+      dc.fillRectangle(colonX - 3, topY + 45, 7, 7);
     } else {
       if (twoDigitHour) {
         dc.drawBitmap(colonX - 6 - step - digitW, topY, icons.hourDigit(time.hour / 10));

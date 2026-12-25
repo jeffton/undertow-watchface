@@ -1,4 +1,4 @@
-"""Generate cel-shaded 3D Space Grotesk clock digits, hollow AOD font, custom UI bmfonts, and sleep mask."""
+"""Generate cel-shaded 3D Space Grotesk clock digits, slim filled AOD font, custom UI bmfonts, and sleep mask."""
 
 from argparse import ArgumentParser
 from pathlib import Path
@@ -6,7 +6,7 @@ from string import digits
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from scipy.ndimage import binary_dilation, binary_erosion
+from scipy.ndimage import binary_dilation
 
 ROOT = Path(__file__).resolve().parents[1]
 FONTS_OUT = ROOT / "resources/fonts"
@@ -112,13 +112,24 @@ def build_cel_digit(mask, oversample, palette):
     return img.resize((w // oversample, h // oversample), Image.Resampling.LANCZOS)
 
 
-def build_aod_outline(mask, oversample):
-    h, w = mask.shape
-    outer = binary_dilation(mask, structure=make_disk(1.1 * oversample))
-    inner = binary_erosion(mask, structure=make_disk(1.7 * oversample))
-    ring = outer & ~inner
-    img = Image.fromarray((ring.astype(np.uint8) * 255), mode="L")
-    return img.resize((w // oversample, h // oversample), Image.Resampling.LANCZOS)
+def build_aod_digit(font, char, cell_w, cell_h, oversample, scale, x_scale):
+    canvas_w = cell_w * oversample
+    canvas_h = cell_h * oversample
+    tmp = Image.new("L", (canvas_h * 2, canvas_h * 2), 0)
+    ImageDraw.Draw(tmp).text((canvas_h // 2, canvas_h // 2), char, font=font, fill=255)
+    left, top, right, bottom = tmp.getbbox()
+    glyph = tmp.crop((left, top, right, bottom))
+    gw = max(1, round(glyph.width * scale * x_scale))
+    gh = max(1, round(glyph.height * scale))
+    max_gw = (cell_w - 8) * oversample
+    if gw > max_gw:
+        gw = max_gw
+    glyph = glyph.resize((gw, gh), Image.Resampling.LANCZOS)
+    canvas = Image.new("L", (canvas_w, canvas_h), 0)
+    dx = (canvas_w - gw - 4 * oversample) // 2
+    dy = (canvas_h - gh - 4 * oversample) // 2
+    canvas.paste(glyph, (max(oversample * 2, dx), max(oversample * 2, dy)))
+    return canvas.resize((cell_w, cell_h), Image.Resampling.LANCZOS)
 
 
 def build_bmfont(path, name, px_size, weight, chars, extra_tracking=0):
@@ -235,11 +246,17 @@ def main():
     oversample = 4
     cell_w, cell_h = 44, 72
     font = load_font(args.font, cell_h * oversample, 700)
+    aod_font = load_font(args.font, cell_h * oversample, 450)
 
     ref = Image.new("L", (cell_h * oversample * 2, cell_h * oversample * 2), 0)
     ImageDraw.Draw(ref).text((cell_h * oversample // 2, cell_h * oversample // 2), "0", font=font, fill=255)
     _, rtop, _, rbot = ref.getbbox()
     scale = ((cell_h - 12) * oversample) / (rbot - rtop)
+
+    aod_ref = Image.new("L", (cell_h * oversample * 2, cell_h * oversample * 2), 0)
+    ImageDraw.Draw(aod_ref).text((cell_h * oversample // 2, cell_h * oversample // 2), "0", font=aod_font, fill=255)
+    _, atop, _, abot = aod_ref.getbbox()
+    aod_scale = ((cell_h - 12) * oversample) / (abot - atop)
 
     hour_palette = {
         "ink": (8, 10, 14),
@@ -273,7 +290,7 @@ def main():
         h_img.save(DRAWABLES_OUT / f"digit-h-{char}.png", optimize=True)
         m_img.save(DRAWABLES_OUT / f"digit-m-{char}.png", optimize=True)
 
-        aod_glyph = build_aod_outline(mask, oversample)
+        aod_glyph = build_aod_digit(aod_font, char, cell_w, cell_h, oversample, aod_scale, 0.80)
         x, y = index % 5 * cell_w, index // 5 * cell_h
         sleep_atlas.paste(aod_glyph, (x, y))
         records.append(
