@@ -82,26 +82,16 @@ class UndertowView extends WatchUi.WatchFace {
 
   private function drawBodyZone(dc as Dc, dim as Boolean) as Void {
     var minute = models.minuteModel;
-    var pulseText = models.secondModel.heartRate.toString();
-    var pulseW = dc.getTextWidthInPixels(pulseText, largeFont);
-    var totalW = 64 + 6 + pulseW;
-    var heartX = 195 - totalW / 2;
-    dc.drawBitmap(heartX, 35, icons.stressBitmap(minute.stress));
+    var heart = icons.stressBitmap(minute.stress);
+    dc.drawBitmap(195 - heart.getWidth() / 2, 32, heart);
     Tide.ink(dc, Tide.PAPER, 1);
-    dc.drawText(heartX + 70, 50, largeFont, pulseText, LEFT);
+    dc.drawText(195, 83, largeFont, models.secondModel.heartRate.toString(), MIDDLE);
 
-    var hasRecovery = minute.recoveryTime > 0;
-    var stepsX = hasRecovery ? 68 : 79;
-    var batteryX = hasRecovery ? 221 : 210;
-
-    drawSteps(dc, stepsX, minute.steps, dim);
-    if (hasRecovery) {
-      Training.drawRecoveryDial(dc, minute.recoveryTime, icons, dim);
-    } else if (!dim) {
-      Tide.ink(dc, 0x313942, 2);
-      dc.drawLine(195, 74, 195, 90);
+    drawSteps(dc, 56, minute.steps, dim);
+    drawBodyBattery(dc, 225, minute.bodyBattery, dim);
+    if (minute.recoveryTime > 0) {
+      Training.drawRecoveryDial(dc, 111, 56, minute.recoveryTime, icons, dim);
     }
-    drawBodyBattery(dc, batteryX, minute.bodyBattery, dim);
   }
 
   private function drawSteps(dc as Dc, left as Number, steps as DailyWeekly, dim as Boolean) as Void {

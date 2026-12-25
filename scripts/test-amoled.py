@@ -21,6 +21,8 @@ def next_minute(code):
         .replace("new DailyWeekly(50, 150, 300)", "new DailyWeekly(50, 750, 300)")
         .replace("self.minuteModel.recoveryTime = 17;", "self.minuteModel.recoveryTime = 96;")
         .replace("self.minuteModel.stress = 33;", "self.minuteModel.stress = 88;")
+        .replace("self.secondModel.heartRate = 67;", "self.secondModel.heartRate = 199;")
+        .replace("new DailyWeekly(24000, 24000, 10000)", "new DailyWeekly(30000, 30000, 10000)")
         .replace("var layers = covers[i];", "var layers = [100, 100, 100];")
         .replace(
             "row[CloudForecast.ROW_INDEX] = (layers[0] << 16) | (layers[1] << 8) | layers[2];",
@@ -52,6 +54,7 @@ def cold_start(code):
         .replace("self.dayModel.hasWorkoutToday = true;", "self.dayModel.hasWorkoutToday = false;")
         .replace("self.minuteModel.recoveryTime = 17;", "self.minuteModel.recoveryTime = 0;")
         .replace("self.minuteModel.stress = 33;", "self.minuteModel.stress = null;")
+        .replace("self.secondModel.heartRate = 67;", 'self.secondModel.heartRate = "--";')
         .replace("self.minuteModel.bodyBattery = 88;", "self.minuteModel.bodyBattery = null;")
     )
 
@@ -125,7 +128,7 @@ def check_forecast(day, following, cold, day_aod, following_aod, cold_aod):
 def check_training(before, after, after_aod, behind, triple, quad, cold):
     track_px = cold.getpixel(ring_point(75))
     assert track_px != (0, 0, 0), "Empty ring track must be non-black"
-    assert cold.getpixel((109, 82)) == track_px, "Empty steps stride cell must match track colour"
+    assert cold.getpixel((86, 82)) == track_px, "Empty steps stride cell must match track colour"
 
     prev_pt = ring_point(75, 187)
     weekday_seam = ring_point(360.0 / 7.0, 187)
@@ -162,34 +165,35 @@ def check_training(before, after, after_aod, behind, triple, quad, cold):
     assert triple.getpixel(prev_pt) == prev_px and triple.getpixel(today_pt) == today_px, "3x rollover lost ring share"
     assert quad.getpixel(prev_pt) == prev_px and quad.getpixel(today_pt) == today_px, "4x rollover lost ring share"
 
-    dial_box = (179, 66, 211, 98)
-    assert not has_amber(cold, dial_box) and ImageChops.difference(after.crop(dial_box), cold.crop(dial_box)).getbbox(), "0h recovery must hide the dial"
+    cx, cy = 111, 56
+    dial_box = (cx - 13, cy - 13, cx + 14, cy + 14)
+    assert not cold.crop(dial_box).getbbox(), "0h recovery must hide the dial"
     for deg in (45, 135, 225):
         rad = math.radians(deg)
-        px = int(round(194 + 10 * math.sin(rad)))
-        py = int(round(81 - 10 * math.cos(rad)))
+        px = int(round(cx - 1 + 10 * math.sin(rad)))
+        py = int(round(cy - 1 - 10 * math.cos(rad)))
         r, g, b = before.getpixel((px, py))
         assert min(r, g, b) >= 150 and max(r, g, b) - min(r, g, b) <= 35, f"Expected pearl 17h recovery arc at {deg}° ({(px, py)}), got {(r, g, b)}"
     for deg in (45, 135, 225, 315):
         rad = math.radians(deg)
-        px = int(round(194 + 10 * math.sin(rad)))
-        py = int(round(81 - 10 * math.cos(rad)))
+        px = int(round(cx - 1 + 10 * math.sin(rad)))
+        py = int(round(cy - 1 - 10 * math.cos(rad)))
         r, g, b = after.getpixel((px, py))
         assert r >= 180 and g >= 100 and b <= 80, f"Expected amber 96h recovery arc in quadrant {deg}° at {(px, py)}, got {(r, g, b)}"
     for deg in (0, 90, 180, 270):
         rad = math.radians(deg)
-        px = int(round(194 + 10 * math.sin(rad)))
-        py = int(round(81 - 10 * math.cos(rad)))
+        px = int(round(cx - 1 + 10 * math.sin(rad)))
+        py = int(round(cy - 1 - 10 * math.cos(rad)))
         assert sum(after.getpixel((px, py))) < 140, f"Expected dark 24h divider tick at {deg}° ({(px, py)}), got {after.getpixel((px, py))}"
     for deg in (45, 135, 225, 315):
         rad = math.radians(deg)
-        px = int(round(195 + 11 * math.sin(rad)))
-        py = int(round(82 - 11 * math.cos(rad)))
+        px = int(round(cx + 11 * math.sin(rad)))
+        py = int(round(cy - 11 * math.cos(rad)))
         assert has_amber(after_aod, (px - 2, py - 2, px + 3, py + 3)), f"Expected amber AOD recovery arc at {deg}°"
     for deg in (0, 90, 180, 270):
         rad = math.radians(deg)
-        px = int(round(195 + 11 * math.sin(rad)))
-        py = int(round(82 - 11 * math.cos(rad)))
+        px = int(round(cx + 11 * math.sin(rad)))
+        py = int(round(cy - 11 * math.cos(rad)))
         assert not has_amber(after_aod, (px - 1, py - 1, px + 2, py + 2)), f"Expected dark AOD 24h divider at {deg}°"
 
 
@@ -204,8 +208,8 @@ def check_modes(day, following, cold):
     regions = {
         "date": (120, 102, 270, 130),
         "time": (75, 131, 315, 207),
-        "stress": (135, 34, 210, 68),
-        "pulse": (198, 37, 265, 67),
+        "stress": (151, 34, 239, 70),
+        "pulse": (171, 72, 222, 97),
         "notifications": (296, 143, 360, 195),
     }
     for folder in (day, following, cold):
@@ -214,6 +218,11 @@ def check_modes(day, following, cold):
             check_circular_bounds(image)
             for label, box in regions.items():
                 assert image.crop(box).getbbox(), (folder, name, label)
+            for label in ("stress", "pulse"):
+                box = regions[label]
+                left, _, right, _ = image.crop(box).getbbox()
+                center = box[0] + (left + right) / 2
+                assert abs(center - 195) <= 4, (folder, name, label, center)
 
     for border_pt in ((195, 102), (125, 117), (265, 117)):
         assert frame(day).getpixel(border_pt) == (0, 0, 0), f"Unexpected date border pixel at {border_pt}"

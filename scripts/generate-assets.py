@@ -364,7 +364,7 @@ def mini_bolt_svg(light, dark):
 
 def main():
     for kind in ("null", "rest", "low", "medium", "high"):
-        render_svg(stress_svg(kind), 64, 30, f"stress-{kind}.png")
+        render_svg(stress_svg(kind), 80, 38, f"stress-{kind}.png")
     render_svg(sun_event_svg(True), 24, 20, "sun-rise.png")
     render_svg(sun_event_svg(False), 24, 20, "sun-set.png")
     render_svg(wave_svg(), 28, 24, "sea-wave.png")

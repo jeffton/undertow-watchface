@@ -85,9 +85,7 @@ module Training {
     drawCrownStars(dc, completed, icons, font);
   }
 
-  function drawRecoveryDial(dc as Dc, hours as Number, icons as Icons, dim as Boolean) as Void {
-    var cx = 195;
-    var cy = 82;
+  function drawRecoveryDial(dc as Dc, cx as Number, cy as Number, hours as Number, icons as Icons, dim as Boolean) as Void {
     var days = (hours + 23) / 24;
     var deg = Utils.scaleValue(hours, days * 24, 360);
     if (deg > 360) {
@@ -105,6 +103,9 @@ module Training {
       if (days > 1) {
         drawRecoveryDividers(dc, cx, cy, days, 8.5, 13.0, Graphics.COLOR_BLACK, 3);
       }
+      Tide.ink(dc, Tide.SILVER, 1);
+      dc.fillPolygon([[cx - 4, cy - 5], [cx + 4, cy - 5], [cx, cy]]);
+      dc.fillPolygon([[cx - 4, cy + 5], [cx + 4, cy + 5], [cx, cy]]);
       return;
     }
 
