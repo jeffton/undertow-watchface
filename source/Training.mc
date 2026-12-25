@@ -286,10 +286,10 @@ module Training {
     var tx = Math.cos(rad);
     var ty = Math.sin(rad);
 
-    var rBack = 192.4;
-    var rNotch = 188.6;
-    var rMid = 181.8;
-    var rTip = 170.2;
+    var rBack = 171.0;
+    var rNotch = 174.8;
+    var rMid = 180.5;
+    var rTip = 191.6;
     var halfBack = 8.0;
     var halfMid = 7.4;
 
@@ -314,9 +314,11 @@ module Training {
     var sy = 1.8;
     Tide.ink(dc, 0x1A2027, 1);
     dc.fillPolygon([
-      [midL[0] + sx, midL[1] + sy],
+      [backL[0] + sx, backL[1] + sy],
+      [notch[0] + sx, notch[1] + sy],
+      [backR[0] + sx, backR[1] + sy],
       [midR[0] + sx, midR[1] + sy],
-      [tip[0] + sx, tip[1] + sy]
+      [midL[0] + sx, midL[1] + sy]
     ]);
 
     Tide.ink(dc, light, 1);
