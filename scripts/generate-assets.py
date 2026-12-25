@@ -317,9 +317,9 @@ def shoe_svg():
   </g>
   <path d="{upper}" fill="#F4F0E6"/>
   <g clip-path="url(#sc)">
-    <polygon points="2,3 9.5,3 7.5,12 2,12" fill="#5CB57E"/>
-    <polygon points="2,8.5 8.2,8.5 7.5,12 2,12" fill="#336B49"/>
-    <polygon points="10.2,11.8 13.6,6.8 15.8,7.4 13.0,11.8" fill="#5CB57E"/>
+    <polygon points="2,3 9.5,3 7.5,12 2,12" fill="#E86E56"/>
+    <polygon points="2,8.5 8.2,8.5 7.5,12 2,12" fill="#94452C"/>
+    <polygon points="10.2,11.8 13.6,6.8 15.8,7.4 13.0,11.8" fill="#E86E56"/>
     <path d="M16.4 8.2 L21.6 9.5" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="square"/>
   </g>
   <path d="{upper}" fill="none" stroke="{INK}" stroke-width="1.6" stroke-linejoin="miter"/>

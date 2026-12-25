@@ -123,24 +123,24 @@ def check_training(before, after, after_aod, behind, triple, quad, cold):
     assert cold.getpixel((109, 82)) == track_px, "Empty steps stride cell must match track colour"
 
     prev_pt = ring_point(75, 187)
-    today_body = ring_point(140, 185)
-    today_core = ring_point(140, 187)
+    weekday_seam = ring_point(360.0 / 7.0, 187)
+    today_pt = ring_point(140, 187)
     empty_pt = ring_point(240, 187)
 
     prev_px = before.getpixel(prev_pt)
-    today_px = before.getpixel(today_body)
+    today_px = before.getpixel(today_pt)
     empty_px = before.getpixel(empty_pt)
     assert empty_px == track_px, "Unfilled ring portion must match empty track"
     assert len({prev_px, today_px, empty_px}) == 3, "Expected distinct previous days, today and empty track colours on ring"
-    assert after.getpixel(prev_pt) == prev_px and after.getpixel(today_body) == today_px, "Goal rollover lost today's share on ring"
+    assert before.getpixel(weekday_seam) == prev_px, "Expected smooth ring with no weekday notch"
+    assert after.getpixel(prev_pt) == prev_px and after.getpixel(today_pt) == today_px, "Goal rollover lost today's share on ring"
 
-    clasp_box = (182, 372, 208, 389)
-    assert has_gold(before, clasp_box), "Expected golden workout clasp on ring when hasWorkoutToday is true"
-    assert before.getpixel(today_core) != today_px, "Expected luminous workout core streak inside today's arc"
-    behind_clasp_pt = ring_point(120, 187)
-    behind_clasp_box = (behind_clasp_pt[0] - 10, behind_clasp_pt[1] - 10, behind_clasp_pt[0] + 10, behind_clasp_pt[1] + 10)
-    assert not has_gold(behind, behind_clasp_box), "Unexpected workout clasp when hasWorkoutToday is false"
-    assert behind.getpixel(ring_point(95, 187)) != before.getpixel(today_core), "No-workout arc should not show golden workout core"
+    diamond_box = (184, 374, 206, 389)
+    assert has_gold(before, diamond_box), "Expected golden workout diamond at arc tip when hasWorkoutToday is true"
+    assert has_gold(after_aod, diamond_box), "Expected golden AOD workout diamond outline at arc tip"
+    behind_tip_pt = ring_point(120, 187)
+    behind_tip_box = (behind_tip_pt[0] - 10, behind_tip_pt[1] - 10, behind_tip_pt[0] + 10, behind_tip_pt[1] + 10)
+    assert not has_gold(behind, behind_tip_box), "Unexpected workout diamond when hasWorkoutToday is false"
 
     pace_pt = ring_point(3 * 360.0 / 7.0, 175)
     pace_box = (pace_pt[0] - 6, pace_pt[1] - 6, pace_pt[0] + 6, pace_pt[1] + 6)
@@ -154,8 +154,8 @@ def check_training(before, after, after_aod, behind, triple, quad, cold):
     assert not has_gold(after, (140, 18, 179, 34)) and not has_gold(after, (211, 18, 250, 34)), "Unexpected golden marker after two goals"
     crown = (140, 18, 250, 35)
     assert ImageChops.difference(triple.crop(crown), quad.crop(crown)).getbbox(), "4x weekly goal must be visually distinct from 3x"
-    assert triple.getpixel(prev_pt) == prev_px and triple.getpixel(today_body) == today_px, "3x rollover lost ring share"
-    assert quad.getpixel(prev_pt) == prev_px and quad.getpixel(today_body) == today_px, "4x rollover lost ring share"
+    assert triple.getpixel(prev_pt) == prev_px and triple.getpixel(today_pt) == today_px, "3x rollover lost ring share"
+    assert quad.getpixel(prev_pt) == prev_px and quad.getpixel(today_pt) == today_px, "4x rollover lost ring share"
 
     dial_box = (179, 66, 211, 98)
     assert not has_amber(cold, dial_box) and ImageChops.difference(after.crop(dial_box), cold.crop(dial_box)).getbbox(), "0h recovery must hide the dial"
@@ -209,6 +209,15 @@ def check_modes(day, following, cold):
             check_circular_bounds(image)
             for label, box in regions.items():
                 assert image.crop(box).getbbox(), (folder, name, label)
+
+    battery_box = (32, 146, 58, 190)
+    for folder in (day, following, cold):
+        batt_bbox = frame(folder).crop(battery_box).getbbox()
+        assert batt_bbox is not None, (folder, "missing watch battery")
+        batt_w = batt_bbox[2] - batt_bbox[0]
+        batt_h = batt_bbox[3] - batt_bbox[1]
+        assert batt_h > batt_w, f"Expected vertical watch battery, got {batt_w}x{batt_h}"
+        assert not frame(folder, "watch-screen-aod.png").crop(battery_box).getbbox(), (folder, "watch battery visible in AOD")
 
     low_stress = frame(day).crop(regions["stress"])
     high_stress = frame(following).crop(regions["stress"])

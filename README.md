@@ -11,17 +11,17 @@ Garmin watch face for Instinct 3 AMOLED 45 mm with weather, ocean data, health a
 
 ## Features
 
-The 390×390 dial is designed in a unified cel-shaded comic / *ligne claire* style with crisp ink outlines, 3D extrusion shadows and consistent top-left highlights on a restrained Nordic palette: neutral paper white and greys for structure, warm gold for sun and milestones, sea blue for water and energy, and muted sage green for activity.
+The 390×390 dial is designed in a unified cel-shaded comic / *ligne claire* style with crisp ink outlines, 3D extrusion shadows and consistent top-left highlights on a restrained Nordic palette: neutral paper white and greys for structure, warm gold for sun and milestones, sea blue for water and energy, and burnt copper / warm coral for activity.
 
 ### 360° Active-Minutes Ring
-- Wraps the outer edge of the dial in muted sage green (deep sage for earlier days, luminous sage for today), divided into seven weekday sectors.
+- Wraps smoothly around the outer edge of the dial in burnt copper (earlier days) and warm coral (today).
 - A notched 3D pace chevron straddles the ring at the current weekday marker and flips colour from cool grey (behind pace) to warm gold (on or ahead of pace).
-- Logging a workout today energises today's arc with a luminous warm-gold core, inked momentum chevrons and a faceted golden-white spear clasp at the leading edge.
+- Logging a workout today places a faceted golden diamond on the leading tip of the active arc.
 - Completed weekly goals replace the pace chevron with golden crown stars (1–3 stars, or a star with `4×`+ counter from four goals upward).
 
 ### Three Dial Groups
 - **Body (top):** inked cel-shaded stress heart (blue ripples for rest, gold bolts for low, orange bolts + sparks for medium, crimson fractured heart for high, slate when missing) beside live pulse, above three distinct instruments: a running shoe with five slanted stride bars for steps (with checkmark or `N×` badge), a centred circular hourglass cooldown dial with segmented 24-hour recovery arc (pearl up to 48 h, amber above 48 h), and a cel-shaded 4-cell Body Battery power pack with lightning bolt.
-- **Time & Status (centre):** chamfered date plaque directly above chunky 3D-extruded Space Grotesk clock digits with seconds and golden alarm bell tucked beside the minutes, flanked by the watch battery on the left and an inked comic speech bubble on the right (dash for Do Not Disturb, amber outline when disconnected).
+- **Time & Status (centre):** chamfered date plaque directly above chunky 3D-extruded Space Grotesk clock digits with seconds and golden alarm bell tucked beside the minutes, flanked by the vertical watch battery on the left and an inked comic speech bubble on the right (dash for Do Not Disturb, amber outline when disconnected).
 - **Weather & Ocean (bottom):** framed 12-hour forecast panel with three cel-shaded grey cloud strata, a warm stepped golden sunset glow beneath the ink-outlined solar curve, outlined blue rain pillars and whole-hour markers (dark lines mark missing cloud data; clear skies leave the band empty; cached in graphics memory), followed by the weather, wind and sea row (breaking wave or snow-capped peaks inland) and a centred lower instrument strip combining the 3D barometer (red-tipped needle straight up at 1013.25 hPa, 3° clockwise per hPa), next sunrise/sunset and dynamic UV badge.
 
 ### Always-On Display

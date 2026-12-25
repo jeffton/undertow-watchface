@@ -130,7 +130,7 @@ class UndertowView extends WatchUi.WatchFace {
       if (dim) {
         if (cellFill >= 0.25) {
           var fw = cellFill * segW.toFloat();
-          Tide.ink(dc, Tide.SAGE, 1);
+          Tide.ink(dc, Tide.CORAL, 1);
           dc.fillPolygon([
             [bx + skew, top + 1],
             [bx + skew + fw, top + 1],
@@ -138,7 +138,7 @@ class UndertowView extends WatchUi.WatchFace {
             [bx, top + h - 1]
           ]);
         }
-        Tide.ink(dc, cellFill > 0.0 ? Tide.SAGE_HI : Tide.RIM, 1);
+        Tide.ink(dc, cellFill > 0.0 ? Tide.CORAL_HI : Tide.RIM, 1);
         Tide.strokePolygon(dc, poly);
       } else {
         Tide.ink(dc, Tide.DROP, 1);
@@ -158,14 +158,14 @@ class UndertowView extends WatchUi.WatchFace {
           if (fw < 2.0) {
             fw = 2.0;
           }
-          Tide.ink(dc, Tide.SAGE, 1);
+          Tide.ink(dc, Tide.CORAL, 1);
           dc.fillPolygon([
             [bx + skew, top],
             [bx + skew + fw, top],
             [bx + fw, top + h],
             [bx, top + h]
           ]);
-          Tide.ink(dc, Tide.SAGE_HI, 1);
+          Tide.ink(dc, Tide.CORAL_HI, 1);
           dc.fillPolygon([
             [bx + skew, top + 1],
             [bx + skew + fw, top + 1],
@@ -179,7 +179,7 @@ class UndertowView extends WatchUi.WatchFace {
     }
 
     var badgeX = startX + 5 * segW + 4 * gap + skew + 3;
-    Tide.ink(dc, Tide.SAGE_HI, 2);
+    Tide.ink(dc, Tide.CORAL_HI, 2);
     if (completed == 1) {
       dc.drawLine(badgeX, 82, badgeX + 4, 86);
       dc.drawLine(badgeX + 4, 86, badgeX + 11, 78);
@@ -277,17 +277,25 @@ class UndertowView extends WatchUi.WatchFace {
     var battery = Math.round(System.getSystemStats().battery).toNumber();
     var fillColor = battery <= 15 ? Tide.CRIMSON : battery <= 25 ? Tide.AMBER : Tide.PEARL;
     var hiColor = battery <= 15 ? 0xFF8898 : battery <= 25 ? 0xFFCC78 : Tide.WHITE;
-    Tide.drawComicBox(dc, 29, 162, 28, 15, 0, Tide.TRACK, Tide.RIM, 2, 2);
+    Tide.ink(dc, Tide.DROP, 1);
+    dc.fillRectangle(43, 152, 8, 5);
+    Tide.drawComicBox(dc, 37, 155, 16, 28, 0, Tide.TRACK, Tide.RIM, 2, 2);
     Tide.ink(dc, Tide.RIM, 1);
-    dc.fillRectangle(57, 165, 5, 9);
+    dc.fillRectangle(41, 150, 8, 5);
+    Tide.ink(dc, Tide.SILVER, 1);
+    dc.fillRectangle(42, 151, 6, 1);
     Tide.ink(dc, Tide.INK, 1);
-    dc.drawRectangle(57, 165, 5, 9);
+    dc.drawRectangle(41, 150, 8, 5);
     var charge = Utils.scaleValue(battery, 100, 22);
+    if (charge > 22) {
+      charge = 22;
+    }
     if (charge > 0) {
+      var top = 180 - charge;
       Tide.ink(dc, fillColor, 1);
-      dc.fillRectangle(32, 165, charge, 9);
+      dc.fillRectangle(40, top, 10, charge);
       Tide.ink(dc, hiColor, 1);
-      dc.fillRectangle(32, 165, charge, 2);
+      dc.fillRectangle(40, top, 2, charge);
     }
   }
 

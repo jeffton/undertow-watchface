@@ -18,10 +18,10 @@ module Tide {
   const SEA_SOFT as Number = 0x6F9FB2;
   const RAIN as Number = 0x3D95CE;
   const RAIN_HI as Number = 0x8CD9FA;
-  const SAGE as Number = 0x5CB57E;
-  const SAGE_HI as Number = 0x9DE8B9;
-  const SAGE_DEEP as Number = 0x2B593E;
-  const SAGE_DEEP_HI as Number = 0x42805B;
+  const CORAL as Number = 0xE86E56;
+  const CORAL_HI as Number = 0xFFA794;
+  const COPPER as Number = 0x94452C;
+  const COPPER_HI as Number = 0xC46A4A;
   const SUN as Number = 0xEDA62E;
   const SUN_HI as Number = 0xFFE88C;
   const AMBER as Number = 0xE58230;

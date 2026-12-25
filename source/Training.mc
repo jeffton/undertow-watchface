@@ -54,53 +54,32 @@ module Training {
 
       if (filledDeg > 0) {
         if (prevDeg > 0) {
-          drawArcSpan(dc, RING_R, dim ? 3 : 7, Tide.SAGE_DEEP, 90, prevDeg);
+          drawArcSpan(dc, RING_R, dim ? 3 : 7, Tide.COPPER, 90, prevDeg);
           if (!dim) {
-            drawArcSpan(dc, RING_R + 2, 2, Tide.SAGE_DEEP_HI, 90, prevDeg);
+            drawArcSpan(dc, RING_R + 2, 2, Tide.COPPER_HI, 90, prevDeg);
           }
         }
         if (todayDeg > 0) {
           var startDeg = (90 - prevDeg + 720) % 360;
-          if (hasWorkout) {
-            drawArcSpan(dc, RING_R, dim ? 3 : 7, Tide.SAGE, startDeg, todayDeg);
-            if (!dim) {
-              drawArcSpan(dc, RING_R + 2, 2, Tide.SAGE_HI, startDeg, todayDeg);
-              drawArcSpan(dc, RING_R, 2, Tide.SUN_HI, startDeg, todayDeg);
-            } else {
-              drawArcSpan(dc, RING_R, 1, Tide.SUN, startDeg, todayDeg);
-            }
-          } else {
-            drawArcSpan(dc, RING_R, dim ? 3 : 7, Tide.SAGE, startDeg, todayDeg);
-            if (!dim) {
-              drawArcSpan(dc, RING_R + 2, 2, Tide.SAGE_HI, startDeg, todayDeg);
-            }
+          drawArcSpan(dc, RING_R, dim ? 3 : 7, Tide.CORAL, startDeg, todayDeg);
+          if (!dim) {
+            drawArcSpan(dc, RING_R + 2, 2, Tide.CORAL_HI, startDeg, todayDeg);
           }
         }
-      }
-
-      drawWeekdayNotches(dc, dim);
-      if (!dim && prevDeg >= 4 && todayDeg >= 4) {
-        drawRadialTick(dc, prevDeg.toFloat(), RING_R - 5, RING_R + 5, Tide.INK, 2);
       }
     } else if (hasWorkout) {
       Tide.ink(dc, dim ? 0x262C33 : Tide.RIM, 1);
       dc.drawCircle(CX, CY, RING_R);
     }
 
-    if (hasWorkout) {
-      if (!dim && todayDeg >= 14) {
-        drawRingMomentumCut(dc, (filledDeg - 8).toFloat());
-        if (todayDeg >= 22) {
-          drawRingMomentumCut(dc, (filledDeg - 14).toFloat());
-        }
-      }
-      drawWorkoutClasp(dc, filledDeg.toFloat(), dim);
-    }
-
     if (goal > 0 && completed == 0) {
       var weekday = models.dayModel.weekday;
       var ahead = progress * 7 >= weekday * goal;
       drawPacePointer(dc, weekday, ahead, dim);
+    }
+
+    if (hasWorkout) {
+      drawWorkoutDiamond(dc, filledDeg.toFloat(), dim);
     }
 
     drawCrownStars(dc, completed, icons, font);
@@ -196,51 +175,7 @@ module Training {
     drawArcAt(dc, CX, CY, radius, width, color, startDeg, spanDeg);
   }
 
-  function drawWeekdayNotches(dc as Dc, dim as Boolean) as Void {
-    var inner = dim ? RING_R - 2 : RING_R - 5;
-    var outer = dim ? RING_R + 2 : RING_R + 5;
-    for (var i = 0; i < 7; i++) {
-      var deg = (i * 360.0) / 7.0;
-      drawRadialTick(dc, deg, inner, outer, Tide.INK, i == 0 ? 3 : 2);
-    }
-    if (!dim) {
-      drawRadialTick(dc, 0.0, RING_R - 4, RING_R + 4, Tide.PAPER, 1);
-    }
-  }
-
-  function drawRadialTick(
-    dc as Dc,
-    cwDeg as Float,
-    r0 as Number,
-    r1 as Number,
-    color as Number,
-    width as Number
-  ) as Void {
-    var rad = Math.toRadians(cwDeg);
-    var dx = Math.sin(rad);
-    var dy = -Math.cos(rad);
-    Tide.ink(dc, color, width);
-    dc.drawLine(CX + r0 * dx, CY + r0 * dy, CX + r1 * dx, CY + r1 * dy);
-  }
-
-  function drawRingMomentumCut(dc as Dc, cwDeg as Float) as Void {
-    var rad = Math.toRadians(cwDeg);
-    var dx = Math.sin(rad);
-    var dy = -Math.cos(rad);
-    var tx = Math.cos(rad);
-    var ty = Math.sin(rad);
-
-    var rMid = RING_R.toFloat();
-    var pLead = [CX + rMid * dx + 2.4 * tx, CY + rMid * dy + 2.4 * ty] as [Numeric, Numeric];
-    var pOut = [CX + (rMid + 3.4) * dx - 1.6 * tx, CY + (rMid + 3.4) * dy - 1.6 * ty] as [Numeric, Numeric];
-    var pIn = [CX + (rMid - 3.4) * dx - 1.6 * tx, CY + (rMid - 3.4) * dy - 1.6 * ty] as [Numeric, Numeric];
-
-    Tide.ink(dc, Tide.INK, 2);
-    dc.drawLine(pOut[0], pOut[1], pLead[0], pLead[1]);
-    dc.drawLine(pLead[0], pLead[1], pIn[0], pIn[1]);
-  }
-
-  function drawWorkoutClasp(dc as Dc, cwDeg as Float, dim as Boolean) as Void {
+  function drawWorkoutDiamond(dc as Dc, cwDeg as Float, dim as Boolean) as Void {
     var rad = Math.toRadians(cwDeg);
     var dx = Math.sin(rad);
     var dy = -Math.cos(rad);
@@ -250,11 +185,13 @@ module Training {
     var rMid = RING_R.toFloat();
     var rOut = 192.4;
     var rIn = 181.6;
+    var halfT = 7.4;
 
-    var lead = [CX + rMid * dx + 9.5 * tx, CY + rMid * dy + 9.5 * ty] as [Numeric, Numeric];
-    var tail = [CX + rMid * dx - 7.0 * tx, CY + rMid * dy - 7.0 * ty] as [Numeric, Numeric];
-    var outer = [CX + rOut * dx - 1.0 * tx, CY + rOut * dy - 1.0 * ty] as [Numeric, Numeric];
-    var inner = [CX + rIn * dx - 1.0 * tx, CY + rIn * dy - 1.0 * ty] as [Numeric, Numeric];
+    var mid = [CX + rMid * dx, CY + rMid * dy] as [Numeric, Numeric];
+    var lead = [mid[0] + halfT * tx, mid[1] + halfT * ty] as [Numeric, Numeric];
+    var tail = [mid[0] - halfT * tx, mid[1] - halfT * ty] as [Numeric, Numeric];
+    var outer = [CX + rOut * dx, CY + rOut * dy] as [Numeric, Numeric];
+    var inner = [CX + rIn * dx, CY + rIn * dy] as [Numeric, Numeric];
 
     if (dim) {
       Tide.ink(dc, Tide.SUN_HI, 2);
@@ -263,14 +200,18 @@ module Training {
     }
 
     Tide.ink(dc, Tide.SUN_HI, 1);
-    dc.fillPolygon([lead, outer, tail]);
+    dc.fillPolygon([mid, outer, lead]);
+    Tide.ink(dc, 0xF7C64A, 1);
+    dc.fillPolygon([mid, tail, outer]);
     Tide.ink(dc, Tide.SUN, 1);
-    dc.fillPolygon([lead, tail, inner]);
+    dc.fillPolygon([mid, lead, inner]);
+    Tide.ink(dc, 0xC97616, 1);
+    dc.fillPolygon([mid, inner, tail]);
 
-    var pLead = [CX + rMid * dx + 4.2 * tx, CY + rMid * dy + 4.2 * ty] as [Numeric, Numeric];
-    var pTail = [CX + rMid * dx - 2.8 * tx, CY + rMid * dy - 2.8 * ty] as [Numeric, Numeric];
-    var pOut = [CX + (rMid + 2.2) * dx - 0.5 * tx, CY + (rMid + 2.2) * dy - 0.5 * ty] as [Numeric, Numeric];
-    var pIn = [CX + (rMid - 2.2) * dx - 0.5 * tx, CY + (rMid - 2.2) * dy - 0.5 * ty] as [Numeric, Numeric];
+    var pLead = [mid[0] + 2.8 * tx, mid[1] + 2.8 * ty] as [Numeric, Numeric];
+    var pTail = [mid[0] - 2.8 * tx, mid[1] - 2.8 * ty] as [Numeric, Numeric];
+    var pOut = [CX + (rMid + 2.1) * dx, CY + (rMid + 2.1) * dy] as [Numeric, Numeric];
+    var pIn = [CX + (rMid - 2.1) * dx, CY + (rMid - 2.1) * dy] as [Numeric, Numeric];
     Tide.ink(dc, Tide.WHITE, 1);
     dc.fillPolygon([pLead, pOut, pTail, pIn]);
 
