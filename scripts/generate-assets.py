@@ -36,19 +36,19 @@ HEART_PATH = (
     "C43.0 19.6 32 26.5 32 26.5 Z"
 )
 
-BOLT_LEFT = "M16.4 8.0 L8.8 8.0 L12.2 14.0 L7.4 14.0 L15.6 25.4 L13.4 16.8 L17.6 16.8 Z"
-BOLT_RIGHT = "M47.6 8.0 L55.2 8.0 L51.8 14.0 L56.6 14.0 L48.4 25.4 L50.6 16.8 L46.4 16.8 Z"
+BOLT_LEFT = "M11.9 5.1 L18.7 8.1 L13.1 12.8 L17.3 14.7 L5.5 23.5 L11.2 16.4 L7.0 14.5 Z"
+BOLT_RIGHT = "M52.1 5.1 L45.3 8.1 L50.9 12.8 L46.7 14.7 L58.5 23.5 L52.8 16.4 L57.0 14.5 Z"
 
 
 def sparks_svg(fill, hi):
     return f"""
   <g stroke="{INK}" stroke-width="1.3" stroke-linejoin="round">
-    <path d="M5.2 6.8 L7.2 9.4 L4.4 10.6 L2.6 8.2 Z" fill="{hi}"/>
-    <path d="M6.8 19.6 L8.6 22.0 L5.8 23.8 L4.0 21.2 Z" fill="{fill}"/>
-    <path d="M19.0 21.8 L20.8 23.6 L18.6 25.8 L16.8 23.8 Z" fill="{hi}"/>
-    <path d="M58.8 6.8 L56.8 9.4 L59.6 10.6 L61.4 8.2 Z" fill="{hi}"/>
-    <path d="M57.2 19.6 L55.4 22.0 L58.2 23.8 L60.0 21.2 Z" fill="{fill}"/>
-    <path d="M45.0 21.8 L43.2 23.6 L45.4 25.8 L47.2 23.8 Z" fill="{hi}"/>
+    <path d="M5.6 5.4 L7.6 7.8 L5.0 9.0 L3.2 6.6 Z" fill="{hi}"/>
+    <path d="M4.6 14.8 L6.4 17.0 L4.0 18.6 L2.2 16.4 Z" fill="{fill}"/>
+    <path d="M16.2 22.0 L18.0 23.8 L15.8 26.0 L14.0 24.0 Z" fill="{hi}"/>
+    <path d="M58.4 5.4 L56.4 7.8 L59.0 9.0 L60.8 6.6 Z" fill="{hi}"/>
+    <path d="M59.4 14.8 L57.6 17.0 L60.0 18.6 L61.8 16.4 Z" fill="{fill}"/>
+    <path d="M47.8 22.0 L46.0 23.8 L48.2 26.0 L50.0 24.0 Z" fill="{hi}"/>
   </g>
 """
 
@@ -93,7 +93,7 @@ def stress_svg(kind):
 
     if kind == "low":
         bolts = f"""
-  <g stroke="{INK}" stroke-width="1.8" stroke-linejoin="miter">
+  <g stroke="{INK}" stroke-width="1.6" stroke-linejoin="miter">
     <path d="{BOLT_LEFT}" fill="#F2BA38"/>
     <path d="{BOLT_RIGHT}" fill="#F2BA38"/>
   </g>"""
@@ -102,7 +102,7 @@ def stress_svg(kind):
     if kind == "medium":
         bolts = f"""
   {sparks_svg("#F2B83B", "#FFF099")}
-  <g stroke="{INK}" stroke-width="1.8" stroke-linejoin="miter">
+  <g stroke="{INK}" stroke-width="1.6" stroke-linejoin="miter">
     <path d="{BOLT_LEFT}" fill="#F28530"/>
     <path d="{BOLT_RIGHT}" fill="#F28530"/>
   </g>"""
@@ -110,7 +110,7 @@ def stress_svg(kind):
 
     bolts = f"""
   {sparks_svg("#F2BE42", "#FFF4A8")}
-  <g stroke="{INK}" stroke-width="1.8" stroke-linejoin="miter">
+  <g stroke="{INK}" stroke-width="1.6" stroke-linejoin="miter">
     <path d="{BOLT_LEFT}" fill="#F05632"/>
     <path d="{BOLT_RIGHT}" fill="#F05632"/>
   </g>"""

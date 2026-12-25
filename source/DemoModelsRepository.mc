@@ -30,7 +30,7 @@ class DemoModelsRepository {
         self.dayModel.weekday = 3;
 
         self.weatherModel = new WeatherModel();
-        self.weatherModel.seaTemperature = "7.8°";
+        self.weatherModel.seaTemperature = "8°";
         self.weatherModel.temperature = "10°";
         self.weatherModel.windSpeed = "8";
         self.weatherModel.windDirection = 20;

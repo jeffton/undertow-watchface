@@ -48,10 +48,7 @@ class WeatherRepository {
 
     var seaTemp = getForecastValue(forecast, FORECAST_IDX_SEA_TEMPERATURE);
     if (seaTemp != null) {
-      var seaValue = (seaTemp as Numeric).toFloat();
-      model.seaTemperature = seaValue >= 0.0 && seaValue < 9.95
-        ? seaValue.format("%.1f") + "°"
-        : Math.round(seaValue).toNumber().format("%i") + "°";
+      model.seaTemperature = Math.round((seaTemp as Numeric).toFloat()).toNumber().format("%i") + "°";
     }
 
     var temp = getForecastValue(forecast, FORECAST_IDX_TEMPERATURE);

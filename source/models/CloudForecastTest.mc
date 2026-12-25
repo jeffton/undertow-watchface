@@ -97,8 +97,8 @@ function testWeatherFormattingAndMissingCurrentHour(logger as Test.Logger) as Bo
         "forecast" => [
             [start + 3600, -0.6, 1.2, 180, -3.6, 12.4, 270, "heavy rain", 10.2, 99, 0x323232, 85.5],
             [start + 7200, -0.3, 0, 0, 0.2, 0, 0, "light rain", 0, 0, 0, 0],
-            [start + 10800, 9.9, 0.4, 90, 12.4, 5, 45, "snow", 11, 50, 0, null],
-            [start + 14400, 9.96, 2.4, 315, 19.6, 8, 135, "thunder", 2, 100, 0, 100]
+            [start + 10800, 6.4, 0.4, 90, 12.4, 5, 45, "snow", 11, 50, 0, null],
+            [start + 14400, 9.6, 2.4, 315, 19.6, 8, 135, "thunder", 2, 100, 0, 100]
         ]
     });
 
@@ -121,7 +121,7 @@ function testWeatherFormattingAndMissingCurrentHour(logger as Test.Logger) as Bo
     Test.assertEqual("0.0", weather.waveHeight);
 
     weather = repo.getWeatherModel(start + 10800);
-    Test.assertEqual("9.9°", weather.seaTemperature);
+    Test.assertEqual("6°", weather.seaTemperature);
     Test.assertEqual(11, weather.uvIndex);
 
     weather = repo.getWeatherModel(start + 14400);
