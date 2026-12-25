@@ -304,23 +304,23 @@ class UndertowView extends WatchUi.WatchFace {
     var fillColor = battery <= 15 ? Tide.CRIMSON : battery <= 25 ? Tide.AMBER : Tide.SEA;
     var hiColor = battery <= 15 ? 0xFF8898 : battery <= 25 ? 0xFFCC78 : Tide.SEA_HI;
     Tide.ink(dc, Tide.PEARL, 1);
-    dc.fillRectangle(42, 149, 8, 4);
+    dc.fillRectangle(43, 155, 6, 3);
     Tide.ink(dc, Tide.WHITE, 1);
-    dc.fillRectangle(43, 149, 6, 1);
+    dc.fillRectangle(44, 155, 4, 1);
+    Tide.ink(dc, Tide.PEARL, 1);
+    dc.fillRectangle(40, 158, 12, 21);
     Tide.ink(dc, 0x11151B, 1);
-    dc.fillRectangle(37, 154, 18, 30);
-    Tide.ink(dc, Tide.PEARL, 2);
-    dc.drawRectangle(37, 154, 18, 30);
-    var charge = Utils.scaleValue(battery, 100, 22);
-    if (charge > 22) {
-      charge = 22;
+    dc.fillRectangle(41, 159, 10, 19);
+    var charge = Utils.scaleValue(battery, 100, 17);
+    if (charge > 17) {
+      charge = 17;
     }
     if (charge > 0) {
-      var top = 180 - charge;
+      var top = 177 - charge;
       Tide.ink(dc, fillColor, 1);
-      dc.fillRectangle(41, top, 10, charge);
+      dc.fillRectangle(42, top, 8, charge);
       Tide.ink(dc, hiColor, 1);
-      dc.fillRectangle(41, top, 3, charge);
+      dc.fillRectangle(42, top, 2, charge);
     }
   }
 
@@ -377,13 +377,14 @@ class UndertowView extends WatchUi.WatchFace {
 
   private function drawNotifications(dc as Dc, dim as Boolean) as Void {
     var second = models.secondModel;
-    dc.drawBitmap(298, 146, icons.notifBitmap(second.isPhoneConnected, dim));
-    var textColor = dim || !second.isPhoneConnected
-      ? (second.isPhoneConnected ? Tide.PAPER : Tide.AMBER)
-      : Tide.INK;
-    Tide.ink(dc, textColor, 1);
-    dc.drawText(327, 164, medFont,
-      second.doNotDisturb ? "-" : second.notificationCount.toString(), MIDDLE);
+    if (!second.isPhoneConnected) {
+      dc.drawBitmap(315, 118, icons.phoneOfflineBitmap(dim));
+    }
+    dc.drawBitmap(298, 146, icons.notifBitmap(second.doNotDisturb, dim));
+    if (!second.doNotDisturb) {
+      Tide.ink(dc, dim ? Tide.PAPER : Tide.INK, 1);
+      dc.drawText(327, 164, medFont, second.notificationCount.toString(), MIDDLE);
+    }
   }
 
   private function drawWeatherRow(dc as Dc, weather as WeatherModel) as Void {

@@ -29,6 +29,8 @@ class Icons {
   var barometer as IconSlot = new IconSlot();
   var notifActive as IconSlot = new IconSlot();
   var notifAod as IconSlot = new IconSlot();
+  var phoneOfflineActive as IconSlot = new IconSlot();
+  var phoneOfflineAod as IconSlot = new IconSlot();
   var shoe as IconSlot = new IconSlot();
   var recovery as IconSlot = new IconSlot();
   var star as IconSlot = new IconSlot();
@@ -85,11 +87,18 @@ class Icons {
     return bitmap as BitmapResource;
   }
 
-  function notifBitmap(connected as Boolean, dim as Boolean) as BitmapResource {
+  function notifBitmap(dnd as Boolean, dim as Boolean) as BitmapResource {
     if (dim) {
-      return notifAod.get(connected ? Rez.Drawables.NotifAod : Rez.Drawables.NotifAodOffline);
+      return notifAod.get(dnd ? Rez.Drawables.NotifDnd : Rez.Drawables.NotifAod);
     }
-    return notifActive.get(connected ? Rez.Drawables.NotifBubble : Rez.Drawables.NotifOffline);
+    return notifActive.get(dnd ? Rez.Drawables.NotifDnd : Rez.Drawables.NotifBubble);
+  }
+
+  function phoneOfflineBitmap(dim as Boolean) as BitmapResource {
+    if (dim) {
+      return phoneOfflineAod.get(Rez.Drawables.PhoneOfflineAod);
+    }
+    return phoneOfflineActive.get(Rez.Drawables.PhoneOffline);
   }
 
   function stressBitmap(value as Numeric?) as BitmapResource {

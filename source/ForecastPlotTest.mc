@@ -113,7 +113,7 @@ function testSlotNormalizationRolloverAndDeferredWake(logger as Test.Logger) as 
     weather1.sun = new SunModel(55.68, 12.57);
     var rows = new Array<Array>[26];
     for (var i = 0; i < 26; i++) {
-        rows[i] = cloudRow(baseHour + i * hour, 0x323232, i == 25 ? 80 : 0);
+        rows[i] = cloudRow(baseHour + i * hour, 0x323232, i == 25 ? 80 : 0, i == 25 ? 2.5 : 0.0);
     }
     weather1.cloudForecast = new CloudForecast(rows);
 

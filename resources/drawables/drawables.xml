@@ -58,9 +58,10 @@
   <bitmap id="Alarm" filename="alarm.png" automaticPalette="false" dithering="none" compress="true" />
   <bitmap id="BarometerDial" filename="barometer-dial.png" automaticPalette="false" dithering="none" compress="true" />
   <bitmap id="NotifBubble" filename="notif-bubble.png" automaticPalette="false" dithering="none" compress="true" />
-  <bitmap id="NotifOffline" filename="notif-offline.png" automaticPalette="false" dithering="none" compress="true" />
   <bitmap id="NotifAod" filename="notif-aod.png" automaticPalette="false" dithering="none" compress="true" />
-  <bitmap id="NotifAodOffline" filename="notif-aod-offline.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="NotifDnd" filename="notif-dnd.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="PhoneOffline" filename="phone-offline.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="PhoneOfflineAod" filename="phone-offline-aod.png" automaticPalette="false" dithering="none" compress="true" />
   <bitmap id="StepsShoe" filename="steps-shoe.png" automaticPalette="false" dithering="none" compress="true" />
   <bitmap id="RecoveryDial" filename="recovery-dial.png" automaticPalette="false" dithering="none" compress="true" />
   <bitmap id="StarGoal" filename="star-goal.png" automaticPalette="false" dithering="none" compress="true" />

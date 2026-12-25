@@ -57,6 +57,8 @@ def cold_start(code):
         .replace("self.minuteModel.stress = 33;", "self.minuteModel.stress = null;")
         .replace("self.secondModel.heartRate = 67;", 'self.secondModel.heartRate = "--";')
         .replace("self.minuteModel.bodyBattery = 88;", "self.minuteModel.bodyBattery = null;")
+        .replace("self.secondModel.isPhoneConnected = true;", "self.secondModel.isPhoneConnected = false;")
+        .replace("self.secondModel.doNotDisturb = false;", "self.secondModel.doNotDisturb = true;")
     )
 
 
@@ -110,6 +112,12 @@ def check_forecast(day, following, cold, day_aod, following_aod, cold_aod):
         for x in range(120, 200):
             r, g, b = plot_rgb.getpixel((x, y))
             assert max(r, g, b) >= 50 and max(r, g, b) - min(r, g, b) <= 25, f"Expected cloud pixel at ({x}, {y}): {(r, g, b)}"
+    def blue_width(img, cx, y):
+        return sum(1 for x in range(cx - 4, cx + 5) if img.getpixel((x, y))[2] > img.getpixel((x, y))[0] + 40)
+    light_w = blue_width(day, 61, 258)
+    mod_w = blue_width(day, 73, 258)
+    heavy_w = blue_width(day, 97, 258)
+    assert light_w == 2 and mod_w == 4 and heavy_w == 6, f"Expected 2/4/6 px rain tiers, got {light_w}/{mod_w}/{heavy_w}"
     for center_y in (223, 237, 251):
         assert has_grey_contour(day_aod, (120, center_y - 8, 200, center_y + 8)), f"Grey cloud contour missing in AOD night span at y={center_y}"
         assert has_grey_contour(day_aod, (265, center_y - 8, 335, center_y + 8)), f"Grey cloud contour missing in AOD late 24h span at y={center_y}"
@@ -245,10 +253,10 @@ def check_modes(day, following, cold):
         assert batt_bbox is not None, (folder, "missing watch battery")
         batt_w = batt_bbox[2] - batt_bbox[0]
         batt_h = batt_bbox[3] - batt_bbox[1]
-        assert batt_h > batt_w, f"Expected vertical watch battery, got {batt_w}x{batt_h}"
-        outline_px = active.getpixel((37, 154))
+        assert batt_h > batt_w and batt_w <= 14 and batt_h <= 26, f"Expected compact vertical watch battery, got {batt_w}x{batt_h}"
+        outline_px = active.getpixel((40, 158))
         assert min(outline_px) >= 180, f"Expected bright visible battery outline, got {outline_px}"
-        fill_px = active.getpixel((45, 174))
+        fill_px = active.getpixel((46, 173))
         assert fill_px[2] > fill_px[0] + 40, f"Expected distinct sea-blue watch battery fill, got {fill_px}"
         assert not frame(folder, "watch-screen-aod.png").crop(battery_box).getbbox(), (folder, "watch battery visible in AOD")
         steps_shell = active.getpixel((90, 72))
@@ -261,6 +269,17 @@ def check_modes(day, following, cold):
         aod = frame(folder, "watch-screen-aod.png")
         assert aod.crop((87, 74, 149, 76)).getbbox(), (folder, "missing AOD steps top frame")
         assert aod.crop((241, 74, 306, 76)).getbbox(), (folder, "missing AOD Body Battery top frame")
+        offline_box = (315, 118, 339, 142)
+        bubble_inner = (315, 157, 340, 173)
+        if folder == cold:
+            assert has_amber(active, offline_box), "Expected amber phone-offline icon above bubble when disconnected"
+            assert has_amber(aod, offline_box), "Expected amber phone-offline icon in AOD when disconnected"
+            assert not active.crop(bubble_inner).getbbox(), "Expected empty dashed DND bubble with no interior fill or text"
+            assert not aod.crop(bubble_inner).getbbox(), "Expected empty dashed DND bubble in AOD"
+        else:
+            assert not active.crop(offline_box).getbbox(), "Unexpected phone-offline icon when connected"
+            assert not aod.crop(offline_box).getbbox(), "Unexpected AOD phone-offline icon when connected"
+            assert active.crop(bubble_inner).getbbox(), "Expected filled notification bubble when not in DND"
 
     low_stress = frame(day).crop(regions["stress"])
     high_stress = frame(following).crop(regions["stress"])

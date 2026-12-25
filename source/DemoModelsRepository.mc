@@ -82,13 +82,15 @@ class DemoModelsRepository {
             [75, 65, 55], [50, 40, 25], [30, 20, 10], [15, 10, 0]
         ];
         var rain = [0, 20, 44, 64, 76, 56, 40, 20, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 36, 48, 28, 12, 0, 0, 0, 0, 0, 0, 15, 30, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 18, 35, 42, 24, 10, 0, 0];
-        var hours = new Array<Array<Number?>>[covers.size()];
+        var rainAmount = [0.0, 0.2, 0.9, 2.6, 3.4, 1.4, 0.8, 0.3, 0.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.2, 1.1, 2.4, 0.7, 0.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.2, 1.0, 0.4, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.3, 1.2, 2.3, 0.6, 0.2, 0.0, 0.0];
+        var hours = new Array<Array<Numeric?>>[covers.size()];
         for (var i = 0; i < covers.size(); i++) {
             var layers = covers[i];
-            var row = new Array<Number?>[CloudForecast.RAIN_INDEX + 1];
+            var row = new Array<Numeric?>[CloudForecast.RAIN_AMOUNT_INDEX + 1];
             row[0] = firstHour + i * CloudForecast.SECONDS_PER_HOUR;
             row[CloudForecast.ROW_INDEX] = (layers[0] << 16) | (layers[1] << 8) | layers[2];
             row[CloudForecast.RAIN_INDEX] = rain[i];
+            row[CloudForecast.RAIN_AMOUNT_INDEX] = rainAmount[i];
             hours[i] = row;
         }
         return new CloudForecast(hours);

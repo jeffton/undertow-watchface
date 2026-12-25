@@ -119,9 +119,10 @@ class ForecastPlot {
           Tide.ink(dc, dim ? 0x404852 : 0x4B5561, 1);
           dc.fillRectangle(x, HORIZON + 2, 1, 2);
         }
-        var probability = cloud == null ? null : cloud.probabilityAt(hour + j * HOUR_SECONDS);
+        var timestamp = hour + j * HOUR_SECONDS;
+        var probability = cloud == null ? null : cloud.probabilityAt(timestamp);
         if (probability != null && probability > 0) {
-          drawRainBar(dc, x, Utils.scaleValue(probability, 100, 42), dim);
+          drawRainBar(dc, x, Utils.scaleValue(probability, 100, 42), cloud.amountAt(timestamp), dim);
         }
       }
     }
@@ -164,24 +165,51 @@ class ForecastPlot {
     return heights;
   }
 
-  private function drawRainBar(dc as Dc, x as Number, rain as Number, dim as Boolean) as Void {
+  private function drawRainBar(
+    dc as Dc,
+    x as Number,
+    rain as Number,
+    amount as Numeric?,
+    dim as Boolean
+  ) as Void {
     if (rain <= 0) {
       return;
     }
     var top = HORIZON - rain;
+    var light = amount != null && amount < 0.5;
+    var heavy = amount != null && amount > 2.0;
+
     if (dim) {
-      Tide.ink(dc, Tide.RAIN, 1);
-      dc.fillRectangle(x - 1, top, 2, rain);
+      var aodColor = light ? 0x7CC8E8 : heavy ? 0x2B7FD4 : Tide.RAIN;
+      Tide.ink(dc, aodColor, 1);
+      dc.fillRectangle(x, top, 1, rain);
+      if (heavy && rain >= 3) {
+        Tide.ink(dc, 0xB8ECFF, 1);
+        dc.fillRectangle(x - 1, top, 3, 2);
+      } else if (!light && rain >= 3) {
+        Tide.ink(dc, Tide.RAIN_HI, 1);
+        dc.fillRectangle(x, top, 1, 1);
+      }
       return;
     }
-    var width = 4;
+
+    var width = light ? 2 : heavy ? 6 : 4;
+    var fill = light ? 0x7CC8E8 : heavy ? 0x1E6BB8 : Tide.RAIN;
+    var left = x - width / 2;
     Tide.ink(dc, Tide.INK, 1);
-    dc.fillRectangle(x - width / 2 - 1, top - 1, width + 2, rain + 1);
-    Tide.ink(dc, Tide.RAIN, 1);
-    dc.fillRectangle(x - width / 2, top, width, rain);
-    if (rain >= 3) {
+    dc.fillRectangle(left - 1, top - 1, width + 2, rain + 1);
+    Tide.ink(dc, fill, 1);
+    dc.fillRectangle(left, top, width, rain);
+    if (heavy) {
+      if (rain >= 3) {
+        Tide.ink(dc, 0x4DA6E8, 1);
+        dc.fillRectangle(left, top, 1, rain);
+        Tide.ink(dc, 0xB8ECFF, 1);
+        dc.fillRectangle(left, top, width, 2);
+      }
+    } else if (!light && rain >= 3) {
       Tide.ink(dc, Tide.RAIN_HI, 1);
-      dc.fillRectangle(x - width / 2, top, 1, rain);
+      dc.fillRectangle(left, top, 1, rain);
     }
   }
 

@@ -286,17 +286,31 @@ def notif_bubble_svg(mode):
   </g>
   <path d="{bubble}" fill="none" stroke="{INK}" stroke-width="2.4" stroke-linejoin="miter"/>
 </svg>"""
-    if mode == "offline":
+    if mode == "dnd":
         return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 62 50">
-  <g transform="translate(3.0 3.0)">
-    <path d="{bubble}" fill="#4D2F10" stroke="{INK}" stroke-width="1.8" stroke-linejoin="miter"/>
-  </g>
-  <path d="{bubble}" fill="#17130E" stroke="#EDA038" stroke-width="2.6" stroke-linejoin="miter"/>
-  <line x1="10" y1="7" x2="26" y2="7" stroke="#FFE09E" stroke-width="1.4" opacity="0.7"/>
+  <path d="{bubble}" fill="none" stroke="#DCE1E6" stroke-width="2.4" stroke-dasharray="5.2 3.8" stroke-linecap="butt" stroke-linejoin="miter"/>
 </svg>"""
-    stroke = "#CFD6DF" if mode == "aod" else "#EDA038"
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 62 50">
-  <path d="{bubble}" fill="none" stroke="{stroke}" stroke-width="2.2" stroke-linejoin="miter"/>
+  <path d="{bubble}" fill="none" stroke="#CFD6DF" stroke-width="2.2" stroke-linejoin="miter"/>
+</svg>"""
+
+
+def phone_offline_svg(aod=False):
+    if aod:
+        return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <rect x="6.5" y="2.5" width="11.0" height="19.0" rx="2.2" fill="none" stroke="#CFD6DF" stroke-width="1.6"/>
+  <line x1="3.6" y1="20.4" x2="20.4" y2="3.6" stroke="#000000" stroke-width="4.0" stroke-linecap="round"/>
+  <line x1="3.6" y1="20.4" x2="20.4" y2="3.6" stroke="#E58230" stroke-width="2.2" stroke-linecap="round"/>
+</svg>"""
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <rect x="6.5" y="2.5" width="11.0" height="19.0" rx="2.2" fill="#2A3038" stroke="{INK}" stroke-width="1.6"/>
+  <rect x="7.8" y="4.8" width="8.4" height="13.0" rx="0.8" fill="#5B6572"/>
+  <rect x="8.6" y="5.4" width="3.0" height="11.6" fill="#7D8896" opacity="0.5"/>
+  <rect x="10.2" y="19.0" width="3.6" height="1.2" rx="0.6" fill="#DCE1E6"/>
+  <rect x="6.5" y="2.5" width="11.0" height="19.0" rx="2.2" fill="none" stroke="#DCE1E6" stroke-width="1.4"/>
+  <line x1="3.4" y1="20.6" x2="20.6" y2="3.4" stroke="{INK}" stroke-width="4.6" stroke-linecap="round"/>
+  <line x1="3.4" y1="20.6" x2="20.6" y2="3.4" stroke="#E58230" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="4.0" y1="19.6" x2="19.6" y2="4.0" stroke="#FFCC78" stroke-width="0.9" stroke-linecap="round"/>
 </svg>"""
 
 
@@ -379,9 +393,10 @@ def main():
     render_svg(alarm_svg(), 20, 20, "alarm.png")
     render_svg(barometer_svg(), 38, 38, "barometer-dial.png")
     render_svg(notif_bubble_svg("connected"), 60, 48, "notif-bubble.png")
-    render_svg(notif_bubble_svg("offline"), 60, 48, "notif-offline.png")
     render_svg(notif_bubble_svg("aod"), 60, 48, "notif-aod.png")
-    render_svg(notif_bubble_svg("aod-offline"), 60, 48, "notif-aod-offline.png")
+    render_svg(notif_bubble_svg("dnd"), 60, 48, "notif-dnd.png")
+    render_svg(phone_offline_svg(), 24, 24, "phone-offline.png")
+    render_svg(phone_offline_svg(aod=True), 24, 24, "phone-offline-aod.png")
     render_svg(shoe_svg(), 22, 16, "steps-shoe.png")
     render_svg(recovery_dial_svg(), 32, 32, "recovery-dial.png")
     render_svg(star_goal_svg(), 15, 15, "star-goal.png")

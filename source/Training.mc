@@ -54,14 +54,14 @@ module Training {
 
       if (filledDeg > 0) {
         if (prevDeg > 0) {
-          drawArcSpan(dc, RING_R, dim ? 3 : 7, Tide.COPPER, 90, prevDeg);
+          drawArcSpan(dc, RING_R, dim ? 2 : 7, Tide.COPPER, 90, prevDeg);
           if (!dim) {
             drawArcSpan(dc, RING_R + 2, 2, Tide.COPPER_HI, 90, prevDeg);
           }
         }
         if (todayDeg > 0) {
           var startDeg = (90 - prevDeg + 720) % 360;
-          drawArcSpan(dc, RING_R, dim ? 3 : 7, Tide.CORAL, startDeg, todayDeg);
+          drawArcSpan(dc, RING_R, dim ? 2 : 7, Tide.CORAL, startDeg, todayDeg);
           if (!dim) {
             drawArcSpan(dc, RING_R + 2, 2, Tide.CORAL_HI, startDeg, todayDeg);
           }

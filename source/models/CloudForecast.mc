@@ -6,11 +6,13 @@ class CloudForecast {
     SECONDS_PER_HOUR = 3600,
     ROW_INDEX = 10,
     RAIN_INDEX = 11,
+    RAIN_AMOUNT_INDEX = 12,
     MISSING = 255
   }
 
   private var samples as Array<Number?>;
   private var rain as Array<Numeric?> = new Array<Numeric?>[HOURS];
+  private var rainAmount as Array<Numeric?> = new Array<Numeric?>[HOURS];
   private var firstHour as Number = 0;
 
   function initialize(rows as Array) {
@@ -25,6 +27,9 @@ class CloudForecast {
         var index = seconds / SECONDS_PER_HOUR;
         self.samples[index] = row[ROW_INDEX] as Number?;
         rain[index] = row[RAIN_INDEX] as Numeric?;
+        if (row.size() > RAIN_AMOUNT_INDEX) {
+          rainAmount[index] = row[RAIN_AMOUNT_INDEX] as Numeric?;
+        }
       }
     }
   }
@@ -37,6 +42,11 @@ class CloudForecast {
   function probabilityAt(timestamp as Number) as Numeric? {
     var index = indexFor(timestamp);
     return index == null ? null : rain[index];
+  }
+
+  function amountAt(timestamp as Number) as Numeric? {
+    var index = indexFor(timestamp);
+    return index == null ? null : rainAmount[index];
   }
 
   private function indexFor(timestamp as Number) as Number? {
