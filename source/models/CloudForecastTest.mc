@@ -11,8 +11,8 @@ function testCloudsStayOnTheirUtcHour(logger as Test.Logger) as Boolean {
         cloudRow(start + hour + 60, 0x646464, 50),
         cloudRow(start + 2 * hour, 0x0032FF, 37.5),
         cloudRow(start + 3 * hour, null, null),
-        cloudRow(start + 23 * hour, 0x506400, 100),
-        cloudRow(start + 24 * hour, 0x646464, 80)
+        cloudRow(start + 47 * hour, 0x506400, 100),
+        cloudRow(start + 48 * hour, 0x646464, 80)
     ]);
 
     Test.assert(clouds.at(start - 1) == null);
@@ -21,27 +21,43 @@ function testCloudsStayOnTheirUtcHour(logger as Test.Logger) as Boolean {
     Test.assert(clouds.at(start + hour) == null);
     Test.assertEqual(0x0032FF, clouds.at(start + 2 * hour + 1800));
     Test.assert(clouds.at(start + 3 * hour) == null);
-    Test.assertEqual(0x506400, clouds.at(start + 24 * hour - 1));
-    Test.assert(clouds.at(start + 24 * hour) == null);
+    Test.assertEqual(0x506400, clouds.at(start + 48 * hour - 1));
+    Test.assert(clouds.at(start + 48 * hour) == null);
 
     Test.assert(clouds.probabilityAt(start - 1) == null);
     Test.assertEqual(0, clouds.probabilityAt(start));
     Test.assert(clouds.probabilityAt(start + hour) == null);
     Test.assertEqual(37.5, clouds.probabilityAt(start + 2 * hour));
     Test.assert(clouds.probabilityAt(start + 3 * hour) == null);
-    Test.assertEqual(100, clouds.probabilityAt(start + 23 * hour));
-    Test.assert(clouds.probabilityAt(start + 24 * hour) == null);
+    Test.assertEqual(100, clouds.probabilityAt(start + 47 * hour));
+    Test.assert(clouds.probabilityAt(start + 48 * hour) == null);
     return true;
 }
 
 (:test)
-function testStoredSixteenHoursAcrossMidnight(logger as Test.Logger) as Boolean {
+function testStoredFortyEightHoursAcrossMidnight(logger as Test.Logger) as Boolean {
     var hour = CloudForecast.SECONDS_PER_HOUR;
     var syncHour = 1797843600;
-    var rows = new Array<Array>[16];
+    var rows = new Array<Array>[48];
     for (var i = 0; i < rows.size(); i++) {
-        rows[i] = cloudRow(syncHour + i * hour, (i << 16) | 0x64FF, i % 3 == 0 ? null : i * 6.5);
+        rows[i] = [
+            syncHour + i * hour,
+            14.2,
+            0.6,
+            180,
+            18.4,
+            6.5,
+            240,
+            i % 4 == 0 ? "heavy rain" : null,
+            i % 12,
+            50,
+            (i << 16) | 0x64FF,
+            i % 3 == 0 ? null : i * 2.0
+        ];
     }
+    var syncBody = new WakeSyncService().getBody(0);
+    Test.assertEqual(48, syncBody.get("hours"));
+
     getApp().onBackgroundData({
         "forecast" => rows,
         "requestPosition" => [55.68d, 12.57d],
@@ -55,11 +71,18 @@ function testStoredSixteenHoursAcrossMidnight(logger as Test.Logger) as Boolean 
         var clouds = weather.cloudForecast as CloudForecast;
         Test.assert(weather.sun != null);
         Test.assertEqual(0x0464FF, clouds.at(now));
-        Test.assertEqual(0x0764FF, clouds.at(now + 3 * hour));
-        Test.assertEqual(0x0F64FF, clouds.at(now + 11 * hour));
-        Test.assert(clouds.at(now + 12 * hour) == null);
-        Test.assertEqual(26.0, clouds.probabilityAt(now));
+        Test.assertEqual(0x1B64FF, clouds.at(now + 23 * hour));
+        Test.assertEqual(0x2F64FF, clouds.at(now + 43 * hour));
+        Test.assert(clouds.at(now + 44 * hour) == null);
+        Test.assertEqual(8.0, clouds.probabilityAt(now));
         Test.assert(clouds.probabilityAt(syncHour + 6 * hour) == null);
+
+        var offlineNow = syncHour + 24 * hour + 1800;
+        var offlineWeather = repo.getWeatherModel(offlineNow);
+        var offlineClouds = offlineWeather.cloudForecast as CloudForecast;
+        Test.assertEqual(0x1864FF, offlineClouds.at(offlineNow));
+        Test.assertEqual(0x2F64FF, offlineClouds.at(offlineNow + 23 * hour));
+        Test.assert(offlineClouds.at(offlineNow + 24 * hour) == null);
     } finally {
         Storage.deleteValue("weather");
     }

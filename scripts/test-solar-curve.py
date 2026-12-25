@@ -20,7 +20,8 @@ def overcast_day(code):
     midnight = int(datetime(2026, 10, 25, tzinfo=timezone.utc).timestamp())
     code = re.sub(r"DEMO_DAY_UTC as Number = \d+;", f"DEMO_DAY_UTC as Number = {midnight};", code)
     code = re.sub(r"self.demoHour = \d+;", "self.demoHour = 5;", code)
-    code = re.sub(r"var rain = \[.*?\];", "var rain = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];", code)
+    zeros = ",".join(["0"] * 48)
+    code = re.sub(r"var rain = \[.*?\];", f"var rain = [{zeros}];", code, flags=re.DOTALL)
     return code.replace("var layers = covers[i];", "var layers = [100, 100, 100];")
 
 
@@ -37,11 +38,11 @@ def check_arc(plot):
             ys_by_x[x] = (min(ys), max(ys))
 
     lit_xs = sorted(ys_by_x)
-    assert len(lit_xs) >= 160, f"Solar arc too short on overcast day: {len(lit_xs)} columns"
+    assert 95 <= len(lit_xs) <= 145, f"Unexpected 24h solar arc width on Oct 25: {len(lit_xs)} columns"
     for a, b in zip(lit_xs, lit_xs[1:]):
         assert b - a <= 2, f"Break in overcast solar arc between x={a} and x={b}"
 
-    mid_xs = lit_xs[20:-20]
+    mid_xs = lit_xs[12:-12]
     for x in mid_xs:
         top, bot = ys_by_x[x]
         assert bot - top >= 1, f"Solar stroke too thin at x={x}: {top}..{bot}"

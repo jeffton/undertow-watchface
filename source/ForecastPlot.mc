@@ -1,12 +1,15 @@
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
+import Toybox.Position;
+import Toybox.Time;
+import Toybox.Time.Gregorian;
 
 class ForecastPlot {
   private const HORIZON as Number = 49;
   private const LEFT as Number = 4;
-  private const HOUR as Number = 24;
-  private const SPAN as Number = 12 * HOUR;
+  private const HOUR as Number = 12;
+  private const SPAN as Number = 24 * HOUR;
   private const HOUR_SECONDS as Number = CloudForecast.SECONDS_PER_HOUR;
   private const STEP as Number = 6;
   private var image as BufferedBitmap;
@@ -55,12 +58,23 @@ class ForecastPlot {
     }
     Tide.ink(dc, sleeping ? Tide.TRACK : 0x3D4652, 1);
     dc.drawLine(LEFT, HORIZON, LEFT + SPAN, HORIZON);
-    for (var j = 0; j <= 12; j++) {
+    var location = sun == null ? null : sun.location();
+    for (var j = 0; j <= 24; j++) {
       var x = LEFT + j * HOUR - offset;
       if (x >= LEFT && x <= LEFT + SPAN) {
-        Tide.ink(dc, Tide.MUTED, 1);
-        dc.fillRectangle(x, HORIZON + 2, 1, 3);
-        var probability = cloud == null ? null : cloud.probabilityAt(hour + j * HOUR_SECONDS);
+        var tickTime = hour + j * HOUR_SECONDS;
+        var localHour = localHourAt(location, tickTime);
+        if (localHour == 0) {
+          Tide.ink(dc, sleeping ? Tide.PEARL : Tide.PAPER, 1);
+          dc.fillRectangle(x, HORIZON + 1, 2, 5);
+        } else if (localHour % 6 == 0) {
+          Tide.ink(dc, Tide.SILVER, 1);
+          dc.fillRectangle(x, HORIZON + 1, 1, 4);
+        } else {
+          Tide.ink(dc, sleeping ? 0x404852 : 0x4B5561, 1);
+          dc.fillRectangle(x, HORIZON + 2, 1, 2);
+        }
+        var probability = cloud == null ? null : cloud.probabilityAt(tickTime);
         if (probability != null && probability > 0) {
           drawRainBar(dc, x, Utils.scaleValue(probability, 100, 42));
         }
@@ -78,40 +92,62 @@ class ForecastPlot {
       dc.fillRectangle(x - 1, top, 2, rain);
       return;
     }
-    var width = 6;
+    var width = 4;
     Tide.ink(dc, Tide.INK, 1);
     dc.fillRectangle(x - width / 2 - 1, top - 1, width + 2, rain + 1);
     Tide.ink(dc, Tide.RAIN, 1);
     dc.fillRectangle(x - width / 2, top, width, rain);
     if (rain >= 3) {
       Tide.ink(dc, Tide.RAIN_HI, 1);
-      dc.fillRectangle(x - width / 2, top, 2, rain);
+      dc.fillRectangle(x - width / 2, top, 1, rain);
     }
   }
 
   private function drawSunGlow(dc as Dc, sun as SunModel, now as Number) as Void {
     var count = SPAN / STEP + 1;
-    var points = new Array<[Numeric, Numeric]>[count + 2];
-    var lit = false;
-    var minY = HORIZON.toFloat();
-    points[0] = [LEFT, HORIZON];
+    var heights = new Array<Float>[count];
     for (var i = 0; i < count; i++) {
-      var x = i * STEP;
-      var y = heightAt(sun, now + x * HOUR_SECONDS / HOUR);
-      if (y < HORIZON) {
-        lit = true;
-        if (y < minY) {
-          minY = y;
+      heights[i] = heightAt(sun, now + i * STEP * HOUR_SECONDS / HOUR);
+    }
+    var runStart = -1;
+    for (var i = 0; i <= count; i++) {
+      var above = i < count && heights[i] < HORIZON;
+      if (above) {
+        if (runStart < 0) {
+          runStart = i;
         }
-      } else {
-        y = HORIZON.toFloat();
+      } else if (runStart >= 0) {
+        fillSunLobe(dc, heights, runStart, i - 1);
+        runStart = -1;
       }
-      points[i + 1] = [LEFT + x, y];
     }
-    points[count + 1] = [LEFT + SPAN, HORIZON];
-    if (!lit) {
-      return;
+  }
+
+  private function fillSunLobe(dc as Dc, heights as Array<Float>, startIndex as Number, endIndex as Number) as Void {
+    var length = endIndex - startIndex + 1;
+    var points = new Array<[Numeric, Numeric]>[length + 2];
+    var xStart = (LEFT + startIndex * STEP).toFloat();
+    if (startIndex > 0) {
+      var prev = heights[startIndex - 1];
+      var curr = heights[startIndex];
+      xStart = (LEFT + (startIndex - 1) * STEP).toFloat() + STEP.toFloat() * (prev - HORIZON) / (prev - curr);
     }
+    var xEnd = (LEFT + endIndex * STEP).toFloat();
+    if (endIndex < heights.size() - 1) {
+      var curr = heights[endIndex];
+      var next = heights[endIndex + 1];
+      xEnd = (LEFT + endIndex * STEP).toFloat() + STEP.toFloat() * (HORIZON - curr) / (next - curr);
+    }
+    var minY = HORIZON.toFloat();
+    points[0] = [xStart, HORIZON];
+    for (var k = 0; k < length; k++) {
+      var y = heights[startIndex + k];
+      if (y < minY) {
+        minY = y;
+      }
+      points[k + 1] = [LEFT + (startIndex + k) * STEP, y];
+    }
+    points[length + 1] = [xEnd, HORIZON];
     var bands = [0x663D0C, 0x432708, 0x241404];
     var top = Math.floor(minY).toNumber();
     var total = HORIZON - top;
@@ -333,6 +369,17 @@ class ForecastPlot {
       }
       y = next;
     }
+  }
+
+  static function localHourAt(location as Position.Location?, timestamp as Number) as Number {
+    var moment = new Time.Moment(timestamp);
+    if (location != null) {
+      var local = Gregorian.localMoment(location, moment);
+      if (local != null) {
+        return Gregorian.info(local, Time.FORMAT_SHORT).hour;
+      }
+    }
+    return Gregorian.info(moment, Time.FORMAT_SHORT).hour;
   }
 
   private function heightAt(sun as SunModel, time as Number) as Float {

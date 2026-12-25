@@ -24,7 +24,7 @@ def next_minute(code):
         .replace("var layers = covers[i];", "var layers = [100, 100, 100];")
         .replace(
             "row[CloudForecast.ROW_INDEX] = (layers[0] << 16) | (layers[1] << 8) | layers[2];",
-            "row[CloudForecast.ROW_INDEX] = i == 8 ? null : (layers[0] << 16) | (layers[1] << 8) | layers[2];",
+            "row[CloudForecast.ROW_INDEX] = i == 14 ? null : (layers[0] << 16) | (layers[1] << 8) | layers[2];",
         )
     )
 
@@ -99,14 +99,15 @@ def check_forecast(day, following, cold, day_aod, following_aod, cold_aod):
         for x in range(plot_rgb.width):
             rgb = plot_rgb.getpixel((x, y))
             assert rgb != panel_bg and rgb != (0, 0, 0), f"Gap in overcast band at ({x}, {y}): {rgb}"
-        for x in range(220, plot_rgb.width - 2):
+        for x in range(120, 200):
             r, g, b = plot_rgb.getpixel((x, y))
             assert max(r, g, b) >= 50 and max(r, g, b) - min(r, g, b) <= 25, f"Expected cloud pixel at ({x}, {y}): {(r, g, b)}"
     for center_y in (225, 239, 253):
-        assert has_grey_contour(day_aod, (265, center_y - 8, 335, center_y + 8)), f"Grey cloud contour missing in AOD at y={center_y}"
-    missing_mid_x = 251
-    prev_mid_x = 227
-    next_mid_x = 275
+        assert has_grey_contour(day_aod, (120, center_y - 8, 200, center_y + 8)), f"Grey cloud contour missing in AOD night span at y={center_y}"
+        assert has_grey_contour(day_aod, (265, center_y - 8, 335, center_y + 8)), f"Grey cloud contour missing in AOD late 24h span at y={center_y}"
+    missing_mid_x = 222
+    prev_mid_x = 210
+    next_mid_x = 234
     for center_y in (225, 239, 253):
         assert following.getpixel((missing_mid_x, center_y)) == track, f"Missing track absent at y={center_y}"
         assert following.getpixel((missing_mid_x, center_y - 5)) == panel_bg, f"Missing hour leaked cloud fill at y={center_y}"
