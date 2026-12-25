@@ -12,82 +12,174 @@ class ForecastPlot {
   private const SPAN as Number = 24 * HOUR;
   private const HOUR_SECONDS as Number = CloudForecast.SECONDS_PER_HOUR;
   private const STEP as Number = 6;
-  private var image as BufferedBitmap;
-  private var forecast as WeatherModel?;
-  private var minute as Number?;
-  private var sleeping as Boolean = false;
+  private var activeImage as BufferedBitmap;
+  private var aodImage as BufferedBitmap;
+  private var activeForecast as WeatherModel?;
+  private var activeSlot as Number?;
+  private var aodForecast as WeatherModel?;
+  private var aodSlot as Number?;
+  private var tickBaseHour as Number?;
+  private var tickSun as SunModel?;
+  private var tickHours as Array<Number> = new Array<Number>[25];
 
   function initialize() {
-    image = Graphics.createBufferedBitmap({:width => SPAN + 8, :height => 56}).get() as BufferedBitmap;
+    activeImage = Graphics.createBufferedBitmap({:width => SPAN + 8, :height => 56}).get() as BufferedBitmap;
+    aodImage = Graphics.createBufferedBitmap({:width => SPAN + 8, :height => 56}).get() as BufferedBitmap;
   }
 
-  function draw(dc as Dc, weather as WeatherModel, now as Number, dim as Boolean) as Void {
+  function draw(
+    dc as Dc,
+    weather as WeatherModel,
+    now as Number,
+    dim as Boolean,
+    deferRender as Boolean
+  ) as Void {
     if (weather.sun == null && weather.cloudForecast == null) {
       return;
     }
-    if (forecast != weather || minute != now / 60 || sleeping != dim) {
-      sleeping = dim;
-      render(image.getDc(), weather, now);
-      minute = now / 60;
-      forecast = weather;
-    }
-    if (!dim) {
-      Tide.drawComicBox(dc, 44, 212, 302, 62, 5, 0x0C1016, Tide.RIM, 3, 3);
+    var info = normalizeSlot(now);
+    var hour = info[0];
+    var offset = info[1];
+    var slot = info[2];
+    var renderNow = hour + offset * (HOUR_SECONDS / HOUR);
+    if (dim) {
+      if (aodForecast != weather || aodSlot != slot) {
+        render(aodImage.getDc(), weather, renderNow, hour, offset, true);
+        aodSlot = slot;
+        aodForecast = weather;
+      }
+      dc.drawBitmap(47, 213, aodImage);
     } else {
-      Tide.drawComicOutline(dc, 44, 212, 302, 62, 5, 0x353D47, 1);
+      if ((activeForecast != weather || activeSlot != slot) && (!deferRender || activeSlot == null)) {
+        render(activeImage.getDc(), weather, renderNow, hour, offset, false);
+        activeSlot = slot;
+        activeForecast = weather;
+      }
+      dc.drawBitmap(47, 213, activeImage);
     }
-    dc.drawBitmap(47, 215, image);
   }
 
-  private function render(dc as Dc, weather as WeatherModel, now as Number) as Void {
+  static function normalizeSlot(now as Number) as [Number, Number, Number] {
+    var step = CloudForecast.SECONDS_PER_HOUR;
+    var pixels = 12;
+    var hour = now - now % step;
+    var offset = Utils.scaleValue(now - hour, step, pixels);
+    if (offset >= pixels) {
+      hour += step;
+      offset = 0;
+    }
+    var slot = (hour / step) * pixels + offset;
+    return [hour, offset, slot];
+  }
+
+  (:debug)
+  function cachedActiveSlot() as Number? {
+    return activeSlot;
+  }
+
+  (:debug)
+  function cachedAodSlot() as Number? {
+    return aodSlot;
+  }
+
+  (:debug)
+  function cachedActiveForecast() as WeatherModel? {
+    return activeForecast;
+  }
+
+  private function render(
+    dc as Dc,
+    weather as WeatherModel,
+    now as Number,
+    hour as Number,
+    offset as Number,
+    dim as Boolean
+  ) as Void {
     dc.setAntiAlias(true);
-    dc.setColor(Tide.TRACK, sleeping ? Graphics.COLOR_BLACK : 0x0C1016);
+    dc.setColor(Tide.TRACK, Graphics.COLOR_BLACK);
     dc.clear();
-    var hour = now - now % HOUR_SECONDS;
     var cloud = weather.cloudForecast;
     var sun = weather.sun;
-    var offset = Utils.scaleValue(now - hour, HOUR_SECONDS, HOUR);
-    if (!sleeping && sun != null) {
-      drawSunGlow(dc, sun, now);
-    }
-    if (cloud != null) {
-      drawSmoothClouds(dc, cloud, now);
-    }
     if (sun != null) {
-      drawSun(dc, sun, now);
+      var heights = computeHeights(sun, now);
+      if (!dim) {
+        drawSunGlow(dc, heights);
+      }
+      if (cloud != null) {
+        drawSmoothClouds(dc, cloud, now, dim);
+      }
+      drawSun(dc, heights, dim);
+    } else if (cloud != null) {
+      drawSmoothClouds(dc, cloud, now, dim);
     }
-    Tide.ink(dc, sleeping ? Tide.TRACK : 0x3D4652, 1);
+    Tide.ink(dc, dim ? Tide.TRACK : 0x46505D, 1);
     dc.drawLine(LEFT, HORIZON, LEFT + SPAN, HORIZON);
-    var location = sun == null ? null : sun.location();
+    updateTickHours(sun, hour);
     for (var j = 0; j <= 24; j++) {
       var x = LEFT + j * HOUR - offset;
       if (x >= LEFT && x <= LEFT + SPAN) {
-        var tickTime = hour + j * HOUR_SECONDS;
-        var localHour = localHourAt(location, tickTime);
+        var localHour = tickHours[j];
         if (localHour == 0) {
-          Tide.ink(dc, sleeping ? Tide.PEARL : Tide.PAPER, 1);
+          Tide.ink(dc, dim ? Tide.PEARL : Tide.PAPER, 1);
           dc.fillRectangle(x, HORIZON + 1, 2, 5);
         } else if (localHour % 6 == 0) {
           Tide.ink(dc, Tide.SILVER, 1);
           dc.fillRectangle(x, HORIZON + 1, 1, 4);
         } else {
-          Tide.ink(dc, sleeping ? 0x404852 : 0x4B5561, 1);
+          Tide.ink(dc, dim ? 0x404852 : 0x4B5561, 1);
           dc.fillRectangle(x, HORIZON + 2, 1, 2);
         }
-        var probability = cloud == null ? null : cloud.probabilityAt(tickTime);
+        var probability = cloud == null ? null : cloud.probabilityAt(hour + j * HOUR_SECONDS);
         if (probability != null && probability > 0) {
-          drawRainBar(dc, x, Utils.scaleValue(probability, 100, 42));
+          drawRainBar(dc, x, Utils.scaleValue(probability, 100, 42), dim);
         }
       }
     }
   }
 
-  private function drawRainBar(dc as Dc, x as Number, rain as Number) as Void {
+  private function updateTickHours(sun as SunModel?, hour as Number) as Void {
+    if (tickBaseHour == hour && tickSun == sun) {
+      return;
+    }
+    var location = sun == null ? null : sun.location();
+    tickHours = computeTickHours(location, hour);
+    tickBaseHour = hour;
+    tickSun = sun;
+  }
+
+  static function computeTickHours(location as Position.Location?, hour as Number) as Array<Number> {
+    var result = new Array<Number>[25];
+    var step = CloudForecast.SECONDS_PER_HOUR;
+    var startInfo = localInfoAt(location, hour);
+    var endInfo = localInfoAt(location, hour + 24 * step);
+    if (startInfo.hour == endInfo.hour && startInfo.min == endInfo.min) {
+      var baseHour = startInfo.hour;
+      for (var j = 0; j <= 24; j++) {
+        result[j] = (baseHour + j) % 24;
+      }
+    } else {
+      for (var j = 0; j <= 24; j++) {
+        result[j] = localHourAt(location, hour + j * step);
+      }
+    }
+    return result;
+  }
+
+  private function computeHeights(sun as SunModel, now as Number) as Array<Float> {
+    var count = SPAN / STEP + 1;
+    var heights = new Array<Float>[count];
+    for (var i = 0; i < count; i++) {
+      heights[i] = heightAt(sun, now + i * STEP * HOUR_SECONDS / HOUR);
+    }
+    return heights;
+  }
+
+  private function drawRainBar(dc as Dc, x as Number, rain as Number, dim as Boolean) as Void {
     if (rain <= 0) {
       return;
     }
     var top = HORIZON - rain;
-    if (sleeping) {
+    if (dim) {
       Tide.ink(dc, Tide.RAIN, 1);
       dc.fillRectangle(x - 1, top, 2, rain);
       return;
@@ -103,12 +195,8 @@ class ForecastPlot {
     }
   }
 
-  private function drawSunGlow(dc as Dc, sun as SunModel, now as Number) as Void {
-    var count = SPAN / STEP + 1;
-    var heights = new Array<Float>[count];
-    for (var i = 0; i < count; i++) {
-      heights[i] = heightAt(sun, now + i * STEP * HOUR_SECONDS / HOUR);
-    }
+  private function drawSunGlow(dc as Dc, heights as Array<Float>) as Void {
+    var count = heights.size();
     var runStart = -1;
     for (var i = 0; i <= count; i++) {
       var above = i < count && heights[i] < HORIZON;
@@ -166,27 +254,31 @@ class ForecastPlot {
     dc.clearClip();
   }
 
-  private function drawSmoothClouds(dc as Dc, cloud as CloudForecast, now as Number) as Void {
+  private function drawSmoothClouds(dc as Dc, cloud as CloudForecast, now as Number, dim as Boolean) as Void {
     var bodies = [0x828B96, 0x5E6670, 0x404750];
     var rims = [0xC6CFD9, 0x98A2AD, 0x717A85];
     var outlines = [0xB4BDC7, 0x89929D, 0x626B75];
     var centers = [10.0, 24.0, 38.0];
     var count = SPAN / STEP + 1;
+    var covers = new Array<Float>[count];
     var shift = 16;
     for (var layer = 0; layer < 3; layer++) {
       var center = centers[layer];
       var body = bodies[layer];
       var rim = rims[layer];
       var outline = outlines[layer];
+      for (var i = 0; i < count; i++) {
+        covers[i] = sampleCover(cloud, now + i * STEP * HOUR_SECONDS / HOUR, shift);
+      }
       var runStart = -1;
       for (var i = 0; i <= count; i++) {
-        var cover = i < count ? sampleCover(cloud, now + i * STEP * HOUR_SECONDS / HOUR, shift) : -1.0;
+        var cover = i < count ? covers[i] : -1.0;
         if (cover == -2.0) {
           if (runStart >= 0) {
-            if (sleeping) {
-              strokeCloudRibbon(dc, cloud, now, shift, center, outline, runStart, i - 1);
+            if (dim) {
+              strokeCloudRibbon(dc, covers, center, outline, runStart, i - 1);
             } else {
-              fillCloudRibbon(dc, cloud, now, shift, center, body, rim, runStart, i - 1);
+              fillCloudRibbon(dc, covers, center, body, rim, runStart, i - 1);
             }
             runStart = -1;
           }
@@ -194,16 +286,16 @@ class ForecastPlot {
           var x0 = i > 0 ? mx - STEP / 2 : mx;
           var x1 = i < count - 1 ? mx + STEP / 2 : LEFT + SPAN;
           Tide.ink(dc, Tide.TRACK, 1);
-          dc.fillRectangle(x0, center.toNumber() - 1, x1 - x0, sleeping ? 1 : 2);
+          dc.fillRectangle(x0, center.toNumber() - 1, x1 - x0, dim ? 1 : 2);
         } else if (cover > 0.0) {
           if (runStart < 0) {
             runStart = i;
           }
         } else if (runStart >= 0) {
-          if (sleeping) {
-            strokeCloudRibbon(dc, cloud, now, shift, center, outline, runStart, i - 1);
+          if (dim) {
+            strokeCloudRibbon(dc, covers, center, outline, runStart, i - 1);
           } else {
-            fillCloudRibbon(dc, cloud, now, shift, center, body, rim, runStart, i - 1);
+            fillCloudRibbon(dc, covers, center, body, rim, runStart, i - 1);
           }
           runStart = -1;
         }
@@ -214,9 +306,7 @@ class ForecastPlot {
 
   private function strokeCloudRibbon(
     dc as Dc,
-    cloud as CloudForecast,
-    now as Number,
-    shift as Number,
+    covers as Array<Float>,
     center as Float,
     color as Number,
     startIndex as Number,
@@ -224,7 +314,7 @@ class ForecastPlot {
   ) as Void {
     Tide.ink(dc, color, 1);
     var prevX = LEFT + startIndex * STEP;
-    var prevCover = sampleCover(cloud, now + startIndex * STEP * HOUR_SECONDS / HOUR, shift);
+    var prevCover = covers[startIndex];
     if (prevCover < 0.0) {
       prevCover = 0.0;
     }
@@ -236,7 +326,7 @@ class ForecastPlot {
     dc.drawLine(prevX, center - prevHalf, prevX, center + prevHalf);
     for (var idx = startIndex + 1; idx <= endIndex; idx++) {
       var x = LEFT + idx * STEP;
-      var cover = sampleCover(cloud, now + idx * STEP * HOUR_SECONDS / HOUR, shift);
+      var cover = covers[idx];
       if (cover < 0.0) {
         cover = 0.0;
       }
@@ -251,9 +341,7 @@ class ForecastPlot {
 
   private function fillCloudRibbon(
     dc as Dc,
-    cloud as CloudForecast,
-    now as Number,
-    shift as Number,
+    covers as Array<Float>,
     center as Float,
     body as Number,
     rim as Number,
@@ -262,7 +350,7 @@ class ForecastPlot {
   ) as Void {
     if (startIndex == endIndex) {
       var x = LEFT + startIndex * STEP;
-      var cover = sampleCover(cloud, now + startIndex * STEP * HOUR_SECONDS / HOUR, shift);
+      var cover = covers[startIndex];
       if (cover < 0.0) {
         cover = 0.0;
       }
@@ -287,7 +375,7 @@ class ForecastPlot {
       for (var k = 0; k < length; k++) {
         var idx = segStart + k;
         var x = LEFT + idx * STEP;
-        var cover = sampleCover(cloud, now + idx * STEP * HOUR_SECONDS / HOUR, shift);
+        var cover = covers[idx];
         if (cover < 0.0) {
           cover = 0.0;
         }
@@ -347,39 +435,43 @@ class ForecastPlot {
     return value == CloudForecast.MISSING ? -1 : value;
   }
 
-  private function drawSun(dc as Dc, sun as SunModel, now as Number) as Void {
+  private function drawSun(dc as Dc, heights as Array<Float>, dim as Boolean) as Void {
     dc.setClip(LEFT, 0, SPAN + 1, HORIZON);
-    if (!sleeping) {
-      strokeSun(dc, sun, now, Tide.INK, 7);
+    if (!dim) {
+      strokeSun(dc, heights, Tide.INK, 7);
     }
-    strokeSun(dc, sun, now, Tide.SUN, sleeping ? 2 : 4);
-    if (!sleeping) {
-      strokeSun(dc, sun, now, Tide.SUN_HI, 1);
+    strokeSun(dc, heights, Tide.SUN, dim ? 2 : 4);
+    if (!dim) {
+      strokeSun(dc, heights, Tide.SUN_HI, 1);
     }
     dc.clearClip();
   }
 
-  private function strokeSun(dc as Dc, sun as SunModel, now as Number, color as Number, width as Number) as Void {
+  private function strokeSun(dc as Dc, heights as Array<Float>, color as Number, width as Number) as Void {
     Tide.ink(dc, color, width);
-    var y = heightAt(sun, now);
-    for (var x = STEP; x <= SPAN; x += STEP) {
-      var next = heightAt(sun, now + x * HOUR_SECONDS / HOUR);
+    var y = heights[0];
+    for (var i = 1; i < heights.size(); i++) {
+      var next = heights[i];
       if (y <= HORIZON || next <= HORIZON) {
-        dc.drawLine(LEFT + x - STEP, y, LEFT + x, next);
+        dc.drawLine(LEFT + (i - 1) * STEP, y, LEFT + i * STEP, next);
       }
       y = next;
     }
   }
 
-  static function localHourAt(location as Position.Location?, timestamp as Number) as Number {
+  private static function localInfoAt(location as Position.Location?, timestamp as Number) as Gregorian.Info {
     var moment = new Time.Moment(timestamp);
     if (location != null) {
       var local = Gregorian.localMoment(location, moment);
       if (local != null) {
-        return Gregorian.info(local, Time.FORMAT_SHORT).hour;
+        return Gregorian.info(local, Time.FORMAT_SHORT);
       }
     }
-    return Gregorian.info(moment, Time.FORMAT_SHORT).hour;
+    return Gregorian.info(moment, Time.FORMAT_SHORT);
+  }
+
+  static function localHourAt(location as Position.Location?, timestamp as Number) as Number {
+    return localInfoAt(location, timestamp).hour;
   }
 
   private function heightAt(sun as SunModel, time as Number) as Float {

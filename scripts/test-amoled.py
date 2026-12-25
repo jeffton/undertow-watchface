@@ -88,27 +88,31 @@ def has_amber(image, box):
 
 
 def check_forecast(day, following, cold, day_aod, following_aod, cold_aod):
-    graph = (43, 211, 349, 277)
+    graph = (43, 211, 349, 275)
     assert not cold.crop(graph).getbbox(), "Forecast visible with no weather"
     assert not cold_aod.crop(graph).getbbox(), "AOD forecast visible with no weather"
+    for border_pt in ((195, 211), (45, 240), (345, 240), (195, 273)):
+        assert day.getpixel(border_pt) == (0, 0, 0), f"Unexpected forecast frame pixel at {border_pt}: {day.getpixel(border_pt)}"
+        assert day_aod.getpixel(border_pt) == (0, 0, 0), f"Unexpected AOD forecast frame pixel at {border_pt}: {day_aod.getpixel(border_pt)}"
     track = cold.getpixel(ring_point(75))
     assert track != (0, 0, 0), "Empty track pixel must be non-black"
-    panel_bg = following.getpixel((324, 267))
-    plot_rgb = day.crop((51, 215, 339, 271))
+    panel_bg = (0, 0, 0)
+    assert following.getpixel((324, 265)) == panel_bg, "Forecast background must be pure OLED black"
+    plot_rgb = day.crop((51, 213, 339, 269))
     for y in (10, 24, 38):
         for x in range(plot_rgb.width):
             rgb = plot_rgb.getpixel((x, y))
-            assert rgb != panel_bg and rgb != (0, 0, 0), f"Gap in overcast band at ({x}, {y}): {rgb}"
+            assert rgb != panel_bg, f"Gap in overcast band at ({x}, {y}): {rgb}"
         for x in range(120, 200):
             r, g, b = plot_rgb.getpixel((x, y))
             assert max(r, g, b) >= 50 and max(r, g, b) - min(r, g, b) <= 25, f"Expected cloud pixel at ({x}, {y}): {(r, g, b)}"
-    for center_y in (225, 239, 253):
+    for center_y in (223, 237, 251):
         assert has_grey_contour(day_aod, (120, center_y - 8, 200, center_y + 8)), f"Grey cloud contour missing in AOD night span at y={center_y}"
         assert has_grey_contour(day_aod, (265, center_y - 8, 335, center_y + 8)), f"Grey cloud contour missing in AOD late 24h span at y={center_y}"
     missing_mid_x = 222
     prev_mid_x = 210
     next_mid_x = 234
-    for center_y in (225, 239, 253):
+    for center_y in (223, 237, 251):
         assert following.getpixel((missing_mid_x, center_y)) == track, f"Missing track absent at y={center_y}"
         assert following.getpixel((missing_mid_x, center_y - 5)) == panel_bg, f"Missing hour leaked cloud fill at y={center_y}"
         assert following.getpixel((prev_mid_x, center_y - 5)) != panel_bg, f"Previous valid hour missing cloud at y={center_y}"
@@ -211,13 +215,22 @@ def check_modes(day, following, cold):
             for label, box in regions.items():
                 assert image.crop(box).getbbox(), (folder, name, label)
 
+    for border_pt in ((195, 102), (125, 117), (265, 117)):
+        assert frame(day).getpixel(border_pt) == (0, 0, 0), f"Unexpected date border pixel at {border_pt}"
+        assert frame(day, "watch-screen-aod.png").getpixel(border_pt) == (0, 0, 0), f"Unexpected AOD date border pixel at {border_pt}"
+
     battery_box = (32, 146, 58, 190)
     for folder in (day, following, cold):
-        batt_bbox = frame(folder).crop(battery_box).getbbox()
+        active = frame(folder)
+        batt_bbox = active.crop(battery_box).getbbox()
         assert batt_bbox is not None, (folder, "missing watch battery")
         batt_w = batt_bbox[2] - batt_bbox[0]
         batt_h = batt_bbox[3] - batt_bbox[1]
         assert batt_h > batt_w, f"Expected vertical watch battery, got {batt_w}x{batt_h}"
+        outline_px = active.getpixel((37, 154))
+        assert min(outline_px) >= 180, f"Expected bright visible battery outline, got {outline_px}"
+        fill_px = active.getpixel((45, 174))
+        assert fill_px[2] > fill_px[0] + 40, f"Expected distinct sea-blue watch battery fill, got {fill_px}"
         assert not frame(folder, "watch-screen-aod.png").crop(battery_box).getbbox(), (folder, "watch battery visible in AOD")
 
     low_stress = frame(day).crop(regions["stress"])

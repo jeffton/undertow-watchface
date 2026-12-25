@@ -16,10 +16,8 @@ class IconSlot {
 }
 
 class Icons {
-  var h0 as IconSlot = new IconSlot();
-  var h1 as IconSlot = new IconSlot();
-  var m0 as IconSlot = new IconSlot();
-  var m1 as IconSlot = new IconSlot();
+  private var hourDigits as Array<BitmapResource?> = new Array<BitmapResource?>[10];
+  private var minDigits as Array<BitmapResource?> = new Array<BitmapResource?>[10];
   var stress as IconSlot = new IconSlot();
   var sun as IconSlot = new IconSlot();
   var weather as IconSlot = new IconSlot();
@@ -27,7 +25,8 @@ class Icons {
   var bolt as IconSlot = new IconSlot();
   var alarm as IconSlot = new IconSlot();
   var barometer as IconSlot = new IconSlot();
-  var notif as IconSlot = new IconSlot();
+  var notifActive as IconSlot = new IconSlot();
+  var notifAod as IconSlot = new IconSlot();
   var shoe as IconSlot = new IconSlot();
   var recovery as IconSlot = new IconSlot();
   var star as IconSlot = new IconSlot();
@@ -46,19 +45,31 @@ class Icons {
     Rez.Drawables.DigitM9
   ];
 
-  function hourDigit(slot as IconSlot, digit as Number) as BitmapResource {
-    return slot.get(HOUR_IDS[digit % 10]);
+  function hourDigit(digit as Number) as BitmapResource {
+    var index = digit % 10;
+    var bitmap = hourDigits[index];
+    if (bitmap == null) {
+      bitmap = WatchUi.loadResource(HOUR_IDS[index]) as BitmapResource;
+      hourDigits[index] = bitmap;
+    }
+    return bitmap as BitmapResource;
   }
 
-  function minDigit(slot as IconSlot, digit as Number) as BitmapResource {
-    return slot.get(MIN_IDS[digit % 10]);
+  function minDigit(digit as Number) as BitmapResource {
+    var index = digit % 10;
+    var bitmap = minDigits[index];
+    if (bitmap == null) {
+      bitmap = WatchUi.loadResource(MIN_IDS[index]) as BitmapResource;
+      minDigits[index] = bitmap;
+    }
+    return bitmap as BitmapResource;
   }
 
   function notifBitmap(connected as Boolean, dim as Boolean) as BitmapResource {
     if (dim) {
-      return notif.get(connected ? Rez.Drawables.NotifAod : Rez.Drawables.NotifAodOffline);
+      return notifAod.get(connected ? Rez.Drawables.NotifAod : Rez.Drawables.NotifAodOffline);
     }
-    return notif.get(connected ? Rez.Drawables.NotifBubble : Rez.Drawables.NotifOffline);
+    return notifActive.get(connected ? Rez.Drawables.NotifBubble : Rez.Drawables.NotifOffline);
   }
 
   function stressBitmap(value as Numeric?) as BitmapResource {

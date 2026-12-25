@@ -293,9 +293,9 @@ def main():
     ]
     (FONTS_OUT / "tide-sleep.fnt").write_text("\n".join(lines) + "\n", encoding="ascii")
 
-    build_bmfont(args.font, "comic-med", 21, 700, MED_CHARS, extra_tracking=0)
+    build_bmfont(args.font, "comic-large", 26, 700, MED_CHARS, extra_tracking=0)
+    build_bmfont(args.font, "comic-med", 23, 700, SMALL_CHARS, extra_tracking=0)
     build_bmfont(args.font, "comic-small", 18, 700, SMALL_CHARS, extra_tracking=0)
-    build_bmfont(args.font, "comic-mini", 15, 700, SMALL_CHARS, extra_tracking=0)
     make_mask()
 
 

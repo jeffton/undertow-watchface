@@ -182,30 +182,24 @@ module Tide {
     var angle = Math.toRadians(degrees < -170 ? -170 : degrees > 170 ? 170 : degrees);
     var dx = Math.sin(angle);
     var dy = -Math.cos(angle);
-    ink(dc, 0xB8BFC7, 1);
-    dc.fillPolygon([
-      [x + 1 + 10.5 * dx, y + 1.5 + 10.5 * dy],
-      [x + 1 - 5.5 * dx + 3.2 * dy, y + 1.5 - 5.5 * dy - 3.2 * dx],
-      [x + 1 - 6.5 * dx, y + 1.5 - 6.5 * dy],
-      [x + 1 - 5.5 * dx - 3.2 * dy, y + 1.5 - 5.5 * dy + 3.2 * dx]
-    ]);
     ink(dc, INK, 1);
     dc.fillPolygon([
-      [x + 11.0 * dx, y + 11.0 * dy],
-      [x - 6.0 * dx + 3.4 * dy, y - 6.0 * dy - 3.4 * dx],
-      [x - 7.2 * dx, y - 7.2 * dy],
-      [x - 6.0 * dx - 3.4 * dy, y - 6.0 * dy + 3.4 * dx]
+      [x + 11.8 * dx, y + 11.8 * dy],
+      [x + 3.6 * dy, y - 3.6 * dx],
+      [x - 7.4 * dx, y - 7.4 * dy],
+      [x - 3.6 * dy, y + 3.6 * dx]
     ]);
     ink(dc, CRIMSON, 1);
     dc.fillPolygon([
-      [x + 9.8 * dx, y + 9.8 * dy],
-      [x + 3.0 * dx + 1.5 * dy, y + 3.0 * dy - 1.5 * dx],
-      [x + 3.0 * dx - 1.5 * dy, y + 3.0 * dy + 1.5 * dx]
+      [x + 11.0 * dx, y + 11.0 * dy],
+      [x + 2.6 * dy, y - 2.6 * dx],
+      [x + 1.0 * dx, y + 1.0 * dy],
+      [x - 2.6 * dy, y + 2.6 * dx]
     ]);
     ink(dc, INK, 1);
-    dc.fillCircle(x, y, 2.5);
+    dc.fillCircle(x, y, 2.8);
     ink(dc, PAPER, 1);
-    dc.fillCircle(x, y, 1);
+    dc.fillCircle(x, y, 1.1);
   }
 
   function pressureOutline(dc as Dc, x as Number, y as Number, value as Float) as Void {
@@ -215,11 +209,11 @@ module Tide {
     var dy = -Math.cos(angle);
     ink(dc, SILVER, 1);
     dc.drawCircle(x, y, 15);
-    dc.drawLine(x, y - 15, x, y - 12);
+    dc.drawLine(x, y - 15, x, y - 11);
     ink(dc, PAPER, 2);
-    dc.drawLine(x - 6.0 * dx, y - 6.0 * dy, x + 3.0 * dx, y + 3.0 * dy);
+    dc.drawLine(x - 6.5 * dx, y - 6.5 * dy, x + 2.0 * dx, y + 2.0 * dy);
     ink(dc, CRIMSON, 2);
-    dc.drawLine(x + 2.0 * dx, y + 2.0 * dy, x + 10.5 * dx, y + 10.5 * dy);
+    dc.drawLine(x + 1.5 * dx, y + 1.5 * dy, x + 11.0 * dx, y + 11.0 * dy);
   }
 
   function bearing(dc as Dc, x as Number, y as Number, direction as Numeric, fill as Number) as Void {

@@ -255,18 +255,11 @@ def alarm_svg():
 
 def barometer_svg():
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-  <circle cx="21.2" cy="21.4" r="16.8" fill="#2A3038" stroke="{INK}" stroke-width="1.6"/>
-  <circle cx="19.0" cy="19.0" r="16.8" fill="#8C96A2"/>
-  <path d="M7.1 7.1 A16.8 16.8 0 0 0 30.9 30.9 A16.8 16.8 0 0 1 7.1 7.1 Z" fill="#58616C"/>
-  <path d="M7.3 30.4 A16.8 16.8 0 0 1 30.4 7.3 L28.0 9.7 A13.4 13.4 0 0 0 9.7 28.0 Z" fill="#D5DCE4"/>
-  <circle cx="19.0" cy="19.0" r="16.8" fill="none" stroke="{INK}" stroke-width="2.0"/>
-  <circle cx="19.0" cy="19.0" r="12.8" fill="#F2EFE7" stroke="{INK}" stroke-width="1.7"/>
-  <path d="M8.8 26.2 A12.8 12.8 0 0 0 29.2 11.8 A12.8 12.8 0 0 1 8.8 26.2 Z" fill="#D2D6DC"/>
-  <path d="M10.2 14.0 A9.8 9.8 0 0 1 16.8 8.9" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="square"/>
-  <rect x="18.0" y="6.8" width="2.0" height="3.8" fill="{INK}"/>
-  <rect x="18.2" y="28.4" width="1.6" height="2.6" fill="#6F7780"/>
-  <rect x="7.0" y="18.2" width="2.6" height="1.6" fill="#6F7780"/>
-  <rect x="28.4" y="18.2" width="2.6" height="1.6" fill="#6F7780"/>
+  <circle cx="20.8" cy="21.0" r="16.6" fill="#2A3038"/>
+  <circle cx="19.0" cy="19.0" r="16.6" fill="#8C97A4" stroke="{INK}" stroke-width="2.0"/>
+  <circle cx="19.0" cy="19.0" r="13.2" fill="#F2EFE7" stroke="{INK}" stroke-width="1.6"/>
+  <path d="M9.6 28.2 A13.2 13.2 0 0 0 28.4 9.8 A13.2 13.2 0 0 1 9.6 28.2 Z" fill="#D4DAE2"/>
+  <rect x="17.8" y="5.8" width="2.4" height="4.4" fill="{INK}"/>
 </svg>"""
 
 
