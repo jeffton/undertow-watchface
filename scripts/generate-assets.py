@@ -36,19 +36,32 @@ HEART_PATH = (
     "C43.0 19.6 32 26.5 32 26.5 Z"
 )
 
-BOLT_LEFT = "M11.1 5.1 L4.2 7.9 L10.3 12.8 L6.2 14.4 L17.6 23.4 L11.9 16.2 L16.0 14.6 Z"
-BOLT_RIGHT = "M52.9 5.1 L59.8 7.9 L53.7 12.8 L57.8 14.4 L46.4 23.4 L52.1 16.2 L48.0 14.6 Z"
+BOLT_LEFT = "M10.5 5.0 L4.3 7.3 L10.6 13.1 L6.7 14.5 L18.1 24.8 L11.5 16.1 L15.5 14.7 Z"
+BOLT_RIGHT = "M53.5 5.0 L59.7 7.3 L53.4 13.1 L57.3 14.5 L45.9 24.8 L52.5 16.1 L48.5 14.7 Z"
 
 
 def sparks_svg(fill, hi):
     return f"""
   <g stroke="{INK}" stroke-width="1.3" stroke-linejoin="round">
-    <path d="M16.4 4.2 L18.2 6.2 L15.8 8.0 L14.0 6.0 Z" fill="{hi}"/>
-    <path d="M5.2 14.4 L7.0 16.6 L4.6 18.0 L2.8 15.8 Z" fill="{hi}"/>
-    <path d="M9.0 21.8 L10.8 23.8 L8.4 25.4 L6.6 23.4 Z" fill="{fill}"/>
-    <path d="M47.6 4.2 L45.8 6.2 L48.2 8.0 L50.0 6.0 Z" fill="{hi}"/>
-    <path d="M58.8 14.4 L57.0 16.6 L59.4 18.0 L61.2 15.8 Z" fill="{hi}"/>
-    <path d="M55.0 21.8 L53.2 23.8 L55.6 25.4 L57.4 23.4 Z" fill="{fill}"/>
+    <path d="M16.8 4.0 L18.6 6.0 L16.2 7.8 L14.4 5.8 Z" fill="{hi}"/>
+    <path d="M4.8 14.8 L6.6 17.0 L4.2 18.4 L2.4 16.2 Z" fill="{hi}"/>
+    <path d="M9.4 22.8 L11.2 24.8 L8.8 26.4 L7.0 24.4 Z" fill="{fill}"/>
+    <path d="M47.2 4.0 L45.4 6.0 L47.8 7.8 L49.6 5.8 Z" fill="{hi}"/>
+    <path d="M59.2 14.8 L57.4 17.0 L59.8 18.4 L61.6 16.2 Z" fill="{hi}"/>
+    <path d="M54.6 22.8 L52.8 24.8 L55.2 26.4 L57.0 24.4 Z" fill="{fill}"/>
+  </g>
+"""
+
+
+def bolts_svg(fill):
+    return f"""
+  <g stroke="{INK}" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <path d="{BOLT_LEFT}"/>
+    <path d="{BOLT_RIGHT}"/>
+  </g>
+  <g stroke="none">
+    <path d="{BOLT_LEFT}" fill="{fill}"/>
+    <path d="{BOLT_RIGHT}" fill="{fill}"/>
   </g>
 """
 
@@ -78,42 +91,31 @@ def stress_svg(kind):
         return cel_heart_svg("#8A939E", "#5A626B", "#B7BFC9")
 
     if kind == "rest":
+        in_l = "M16.2 4.6 C14.4 7.4 14.0 10.5 14.7 13.7 C16.0 18.9 19.5 22.6 23.5 26.1"
+        in_r = "M47.8 4.6 C49.6 7.4 50.0 10.5 49.3 13.7 C48.0 18.9 44.5 22.6 40.5 26.1"
+        out_l = "M10.3 6.9 C9.6 9.7 9.6 12.0 10.3 14.8 C11.0 18.1 12.5 20.8 14.6 23.5"
+        out_r = "M53.7 6.9 C54.4 9.7 54.4 12.0 53.7 14.8 C53.0 18.1 51.5 20.8 49.4 23.5"
         ripples = f"""
-  <g fill="none" stroke-linecap="square">
-    <path d="M14.8 6.8 A14.5 14.5 0 0 0 14.8 23.2" stroke="{INK}" stroke-width="4.4"/>
-    <path d="M14.8 6.8 A14.5 14.5 0 0 0 14.8 23.2" stroke="#6AC7E0" stroke-width="2.2"/>
-    <path d="M49.2 6.8 A14.5 14.5 0 0 1 49.2 23.2" stroke="{INK}" stroke-width="4.4"/>
-    <path d="M49.2 6.8 A14.5 14.5 0 0 1 49.2 23.2" stroke="#6AC7E0" stroke-width="2.2"/>
-    <path d="M9.6 9.5 A19 19 0 0 0 9.6 20.5" stroke="{INK}" stroke-width="3.6"/>
-    <path d="M9.6 9.5 A19 19 0 0 0 9.6 20.5" stroke="#3D85A1" stroke-width="1.8"/>
-    <path d="M54.4 9.5 A19 19 0 0 1 54.4 20.5" stroke="{INK}" stroke-width="3.6"/>
-    <path d="M54.4 9.5 A19 19 0 0 1 54.4 20.5" stroke="#3D85A1" stroke-width="1.8"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="{in_l}" stroke="{INK}" stroke-width="4.2"/>
+    <path d="{in_l}" stroke="#6AC7E0" stroke-width="2.2"/>
+    <path d="{in_r}" stroke="{INK}" stroke-width="4.2"/>
+    <path d="{in_r}" stroke="#6AC7E0" stroke-width="2.2"/>
+    <path d="{out_l}" stroke="{INK}" stroke-width="3.6"/>
+    <path d="{out_l}" stroke="#3D85A1" stroke-width="1.8"/>
+    <path d="{out_r}" stroke="{INK}" stroke-width="3.6"/>
+    <path d="{out_r}" stroke="#3D85A1" stroke-width="1.8"/>
   </g>"""
         return cel_heart_svg("#4CA4C4", "#2B6A85", "#9EE6F7", extra_back=ripples)
 
     if kind == "low":
-        bolts = f"""
-  <g stroke="{INK}" stroke-width="1.6" stroke-linejoin="miter">
-    <path d="{BOLT_LEFT}" fill="#F2BA38"/>
-    <path d="{BOLT_RIGHT}" fill="#F2BA38"/>
-  </g>"""
-        return cel_heart_svg("#F0AE35", "#C27518", "#FFE68A", extra_back=bolts)
+        return cel_heart_svg("#F0AE35", "#C27518", "#FFE68A", extra_back=bolts_svg("#F2BA38"))
 
     if kind == "medium":
-        bolts = f"""
-  {sparks_svg("#F2B83B", "#FFF099")}
-  <g stroke="{INK}" stroke-width="1.6" stroke-linejoin="miter">
-    <path d="{BOLT_LEFT}" fill="#F28530"/>
-    <path d="{BOLT_RIGHT}" fill="#F28530"/>
-  </g>"""
+        bolts = f'{sparks_svg("#F2B83B", "#FFF099")}{bolts_svg("#F28530")}'
         return cel_heart_svg("#EB6834", "#B33916", "#FFB57A", extra_back=bolts)
 
-    bolts = f"""
-  {sparks_svg("#F2BE42", "#FFF4A8")}
-  <g stroke="{INK}" stroke-width="1.6" stroke-linejoin="miter">
-    <path d="{BOLT_LEFT}" fill="#F05632"/>
-    <path d="{BOLT_RIGHT}" fill="#F05632"/>
-  </g>"""
+    bolts = f'{sparks_svg("#F2BE42", "#FFF4A8")}{bolts_svg("#F05632")}'
     crack = f"""
   <path d="M31.0 7.4 L36.0 7.4 L32.6 13.8 L36.8 13.8 L29.4 24.6 L31.6 16.4 L27.6 16.4 Z" fill="{INK}"/>
   <path d="M31.7 8.4 L34.4 8.4 L31.9 13.8 L35.0 13.8 L30.7 21.4 L32.0 15.8 L29.2 15.8 Z" fill="#FFE680"/>"""

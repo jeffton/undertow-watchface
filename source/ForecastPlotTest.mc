@@ -71,8 +71,10 @@ function testLocalHourMarkersAcrossDstTransitions(logger as Test.Logger) as Bool
 function testIconsAndForecastMemoryHeadroom(logger as Test.Logger) as Boolean {
     var icons = new Icons();
     for (var d = 0; d < 10; d++) {
-        icons.hourDigit(d);
-        icons.minDigit(d);
+        icons.hourDigit(d, false);
+        icons.minDigit(d, false);
+        icons.hourDigit(d, true);
+        icons.minDigit(d, true);
     }
     icons.notifBitmap(true, false);
     icons.notifBitmap(true, true);

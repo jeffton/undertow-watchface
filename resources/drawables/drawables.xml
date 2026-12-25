@@ -21,6 +21,26 @@
   <bitmap id="DigitM7" filename="digit-m-7.png" automaticPalette="false" dithering="none" compress="true" />
   <bitmap id="DigitM8" filename="digit-m-8.png" automaticPalette="false" dithering="none" compress="true" />
   <bitmap id="DigitM9" filename="digit-m-9.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitAodH0" filename="digit-aod-h-0.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitAodH1" filename="digit-aod-h-1.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitAodH2" filename="digit-aod-h-2.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitAodH3" filename="digit-aod-h-3.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitAodH4" filename="digit-aod-h-4.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitAodH5" filename="digit-aod-h-5.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitAodH6" filename="digit-aod-h-6.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitAodH7" filename="digit-aod-h-7.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitAodH8" filename="digit-aod-h-8.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitAodH9" filename="digit-aod-h-9.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitAodM0" filename="digit-aod-m-0.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitAodM1" filename="digit-aod-m-1.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitAodM2" filename="digit-aod-m-2.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitAodM3" filename="digit-aod-m-3.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitAodM4" filename="digit-aod-m-4.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitAodM5" filename="digit-aod-m-5.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitAodM6" filename="digit-aod-m-6.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitAodM7" filename="digit-aod-m-7.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitAodM8" filename="digit-aod-m-8.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="DigitAodM9" filename="digit-aod-m-9.png" automaticPalette="false" dithering="none" compress="true" />
   <bitmap id="StressNull" filename="stress-null.png" automaticPalette="false" dithering="none" compress="true" />
   <bitmap id="StressRest" filename="stress-rest.png" automaticPalette="false" dithering="none" compress="true" />
   <bitmap id="StressLow" filename="stress-low.png" automaticPalette="false" dithering="none" compress="true" />

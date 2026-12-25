@@ -1,5 +1,4 @@
 <fonts>
-  <font id="TideSleep" filename="tide-sleep.fnt" antialias="true"/>
   <font id="ComicLarge" filename="comic-large.fnt" antialias="true"/>
   <font id="ComicMed" filename="comic-med.fnt" antialias="true"/>
   <font id="ComicSmall" filename="comic-small.fnt" antialias="true"/>

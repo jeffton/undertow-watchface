@@ -1,4 +1,4 @@
-"""Generate cel-shaded 3D Space Grotesk clock digits, slim filled AOD font, custom UI bmfonts, and sleep mask."""
+"""Generate cel-shaded 3D Space Grotesk active & slim AOD clock digits, custom UI bmfonts, and sleep mask."""
 
 from argparse import ArgumentParser
 from pathlib import Path
@@ -112,7 +112,7 @@ def build_cel_digit(mask, oversample, palette):
     return img.resize((w // oversample, h // oversample), Image.Resampling.LANCZOS)
 
 
-def build_aod_digit(font, char, cell_w, cell_h, oversample, scale, x_scale):
+def render_slim_mask(font, char, cell_w, cell_h, oversample, scale, x_scale):
     canvas_w = cell_w * oversample
     canvas_h = cell_h * oversample
     tmp = Image.new("L", (canvas_h * 2, canvas_h * 2), 0)
@@ -121,7 +121,7 @@ def build_aod_digit(font, char, cell_w, cell_h, oversample, scale, x_scale):
     glyph = tmp.crop((left, top, right, bottom))
     gw = max(1, round(glyph.width * scale * x_scale))
     gh = max(1, round(glyph.height * scale))
-    max_gw = (cell_w - 8) * oversample
+    max_gw = (cell_w - 10) * oversample
     if gw > max_gw:
         gw = max_gw
     glyph = glyph.resize((gw, gh), Image.Resampling.LANCZOS)
@@ -129,7 +129,53 @@ def build_aod_digit(font, char, cell_w, cell_h, oversample, scale, x_scale):
     dx = (canvas_w - gw - 4 * oversample) // 2
     dy = (canvas_h - gh - 4 * oversample) // 2
     canvas.paste(glyph, (max(oversample * 2, dx), max(oversample * 2, dy)))
-    return canvas.resize((cell_w, cell_h), Image.Resampling.LANCZOS)
+    return np.array(canvas) > 120
+
+
+def build_aod_cel_digit(mask, oversample, palette):
+    h, w = mask.shape
+    rgba = np.zeros((h, w, 4), dtype=np.uint8)
+
+    ext_dx = int(round(3.5 * oversample))
+    ext_dy = int(round(4.2 * oversample))
+    steps = max(ext_dx, ext_dy)
+
+    ext_all = np.zeros_like(mask)
+    for s in range(1, steps + 1):
+        sx = int(round(ext_dx * s / steps))
+        sy = int(round(ext_dy * s / steps))
+        ext_all |= shift_mask(mask, sx, sy)
+
+    face_ink = binary_dilation(mask, structure=make_disk(1.5 * oversample))
+    ext_only = ext_all & ~face_ink
+    right_lit = ext_only & shift_mask(mask, ext_dx, 0)
+    rgba[ext_only] = (*palette["ext_dark"], 255)
+    rgba[right_lit] = (*palette["ext_light"], 255)
+
+    yy, xx = np.mgrid[0:h, 0:w]
+    ys, xs = np.where(mask)
+    cy = 0.5 * (ys.min() + ys.max())
+    cx = 0.5 * (xs.min() + xs.max())
+    diag = (yy - cy) + 0.42 * (xx - cx)
+
+    face_top = mask & (diag < 0.08 * (ys.max() - ys.min()))
+    face_bot = mask & ~face_top
+    rgba[face_top] = (*palette["face_light"], 255)
+    rgba[face_bot] = (*palette["face_shadow"], 255)
+
+    rim_shift = shift_mask(mask, int(round(2.0 * oversample)), int(round(2.0 * oversample)))
+    top_rim = mask & ~rim_shift & (diag < 0.02 * (ys.max() - ys.min()))
+    rgba[top_rim] = (*palette["specular"], 255)
+
+    bot_shift = shift_mask(mask, -int(round(1.4 * oversample)), -int(round(1.4 * oversample)))
+    bot_edge = face_bot & ~bot_shift
+    rgba[bot_edge] = (*palette["face_deep"], 255)
+
+    img = Image.fromarray(rgba, mode="RGBA")
+    out = img.resize((w // oversample, h // oversample), Image.Resampling.LANCZOS)
+    arr = np.array(out)
+    arr[arr[..., 3] <= 24] = 0
+    return Image.fromarray(arr, mode="RGBA")
 
 
 def build_bmfont(path, name, px_size, weight, chars, extra_tracking=0):
@@ -246,7 +292,7 @@ def main():
     oversample = 4
     cell_w, cell_h = 44, 72
     font = load_font(args.font, cell_h * oversample, 700)
-    aod_font = load_font(args.font, cell_h * oversample, 450)
+    aod_font = load_font(args.font, cell_h * oversample, 500)
 
     ref = Image.new("L", (cell_h * oversample * 2, cell_h * oversample * 2), 0)
     ImageDraw.Draw(ref).text((cell_h * oversample // 2, cell_h * oversample // 2), "0", font=font, fill=255)
@@ -277,38 +323,38 @@ def main():
         "specular": (240, 245, 250),
     }
 
+    aod_hour_palette = {
+        "ext_light": (130, 142, 156),
+        "ext_dark": (82, 92, 104),
+        "face_light": (250, 247, 238),
+        "face_shadow": (214, 220, 228),
+        "face_deep": (184, 193, 204),
+        "specular": (255, 255, 255),
+    }
+    aod_min_palette = {
+        "ext_light": (96, 108, 122),
+        "ext_dark": (62, 70, 82),
+        "face_light": (208, 215, 223),
+        "face_shadow": (166, 175, 186),
+        "face_deep": (136, 146, 158),
+        "specular": (240, 245, 250),
+    }
+
     FONTS_OUT.mkdir(parents=True, exist_ok=True)
     DRAWABLES_OUT.mkdir(parents=True, exist_ok=True)
 
-    sleep_atlas = Image.new("L", (5 * cell_w, 2 * cell_h), 0)
-    records = []
-
-    for index, char in enumerate(digits):
+    for char in digits:
         mask = render_glyph_mask(font, char, cell_w, cell_h, oversample, scale, pad_x=10)
         h_img = build_cel_digit(mask, oversample, hour_palette)
         m_img = build_cel_digit(mask, oversample, min_palette)
         h_img.save(DRAWABLES_OUT / f"digit-h-{char}.png", optimize=True)
         m_img.save(DRAWABLES_OUT / f"digit-m-{char}.png", optimize=True)
 
-        aod_glyph = build_aod_digit(aod_font, char, cell_w, cell_h, oversample, aod_scale, 0.80)
-        x, y = index % 5 * cell_w, index // 5 * cell_h
-        sleep_atlas.paste(aod_glyph, (x, y))
-        records.append(
-            f"char id={ord(char)} x={x} y={y} width={cell_w} height={cell_h} "
-            f"xoffset=0 yoffset=0 xadvance={cell_w} page=0 chnl=15"
-        )
-
-    sleep_atlas.save(FONTS_OUT / "tide-sleep.png")
-    lines = [
-        f'info face="tide-sleep" size={cell_h} bold=0 italic=0 charset="" unicode=1 '
-        "stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=0,0 outline=0",
-        f"common lineHeight={cell_h} base={cell_h} scaleW={sleep_atlas.width} scaleH={sleep_atlas.height} "
-        "pages=1 packed=0 alphaChnl=1 redChnl=0 greenChnl=0 blueChnl=0",
-        'page id=0 file="tide-sleep.png"',
-        f"chars count={len(records)}",
-        *records,
-    ]
-    (FONTS_OUT / "tide-sleep.fnt").write_text("\n".join(lines) + "\n", encoding="ascii")
+        aod_mask = render_slim_mask(aod_font, char, cell_w, cell_h, oversample, aod_scale, 0.75)
+        ah_img = build_aod_cel_digit(aod_mask, oversample, aod_hour_palette)
+        am_img = build_aod_cel_digit(aod_mask, oversample, aod_min_palette)
+        ah_img.save(DRAWABLES_OUT / f"digit-aod-h-{char}.png", optimize=True)
+        am_img.save(DRAWABLES_OUT / f"digit-aod-m-{char}.png", optimize=True)
 
     build_bmfont(args.font, "comic-large", 26, 700, MED_CHARS, extra_tracking=0)
     build_bmfont(args.font, "comic-med", 23, 700, SMALL_CHARS, extra_tracking=0)

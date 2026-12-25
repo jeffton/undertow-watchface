@@ -251,10 +251,15 @@ def check_modes(day, following, cold):
         fill_px = active.getpixel((45, 174))
         assert fill_px[2] > fill_px[0] + 40, f"Expected distinct sea-blue watch battery fill, got {fill_px}"
         assert not frame(folder, "watch-screen-aod.png").crop(battery_box).getbbox(), (folder, "watch battery visible in AOD")
+        steps_shell = active.getpixel((84, 72))
         bb_shell = active.getpixel((241, 72))
         bb_nub = active.getpixel((307, 81))
+        assert min(steps_shell) >= 180, f"Expected bright visible steps outline, got {steps_shell}"
         assert min(bb_shell) >= 180, f"Expected bright visible Body Battery outline, got {bb_shell}"
         assert min(bb_nub) >= 180, f"Expected bright visible Body Battery terminal, got {bb_nub}"
+        aod = frame(folder, "watch-screen-aod.png")
+        assert aod.crop((84, 74, 149, 76)).getbbox(), (folder, "missing AOD steps top frame")
+        assert aod.crop((241, 74, 306, 76)).getbbox(), (folder, "missing AOD Body Battery top frame")
 
     low_stress = frame(day).crop(regions["stress"])
     high_stress = frame(following).crop(regions["stress"])

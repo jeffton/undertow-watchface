@@ -18,6 +18,8 @@ class IconSlot {
 class Icons {
   private var hourDigits as Array<BitmapResource?> = new Array<BitmapResource?>[10];
   private var minDigits as Array<BitmapResource?> = new Array<BitmapResource?>[10];
+  private var aodHourDigits as Array<BitmapResource?> = new Array<BitmapResource?>[10];
+  private var aodMinDigits as Array<BitmapResource?> = new Array<BitmapResource?>[10];
   var stress as IconSlot = new IconSlot();
   var sun as IconSlot = new IconSlot();
   var weather as IconSlot = new IconSlot();
@@ -45,22 +47,40 @@ class Icons {
     Rez.Drawables.DigitM9
   ];
 
-  function hourDigit(digit as Number) as BitmapResource {
+  private const AOD_HOUR_IDS as Array<ResourceId> = [
+    Rez.Drawables.DigitAodH0, Rez.Drawables.DigitAodH1, Rez.Drawables.DigitAodH2,
+    Rez.Drawables.DigitAodH3, Rez.Drawables.DigitAodH4, Rez.Drawables.DigitAodH5,
+    Rez.Drawables.DigitAodH6, Rez.Drawables.DigitAodH7, Rez.Drawables.DigitAodH8,
+    Rez.Drawables.DigitAodH9
+  ];
+
+  private const AOD_MIN_IDS as Array<ResourceId> = [
+    Rez.Drawables.DigitAodM0, Rez.Drawables.DigitAodM1, Rez.Drawables.DigitAodM2,
+    Rez.Drawables.DigitAodM3, Rez.Drawables.DigitAodM4, Rez.Drawables.DigitAodM5,
+    Rez.Drawables.DigitAodM6, Rez.Drawables.DigitAodM7, Rez.Drawables.DigitAodM8,
+    Rez.Drawables.DigitAodM9
+  ];
+
+  function hourDigit(digit as Number, dim as Boolean) as BitmapResource {
     var index = digit % 10;
-    var bitmap = hourDigits[index];
+    var cache = dim ? aodHourDigits : hourDigits;
+    var ids = dim ? AOD_HOUR_IDS : HOUR_IDS;
+    var bitmap = cache[index];
     if (bitmap == null) {
-      bitmap = WatchUi.loadResource(HOUR_IDS[index]) as BitmapResource;
-      hourDigits[index] = bitmap;
+      bitmap = WatchUi.loadResource(ids[index]) as BitmapResource;
+      cache[index] = bitmap;
     }
     return bitmap as BitmapResource;
   }
 
-  function minDigit(digit as Number) as BitmapResource {
+  function minDigit(digit as Number, dim as Boolean) as BitmapResource {
     var index = digit % 10;
-    var bitmap = minDigits[index];
+    var cache = dim ? aodMinDigits : minDigits;
+    var ids = dim ? AOD_MIN_IDS : MIN_IDS;
+    var bitmap = cache[index];
     if (bitmap == null) {
-      bitmap = WatchUi.loadResource(MIN_IDS[index]) as BitmapResource;
-      minDigits[index] = bitmap;
+      bitmap = WatchUi.loadResource(ids[index]) as BitmapResource;
+      cache[index] = bitmap;
     }
     return bitmap as BitmapResource;
   }
