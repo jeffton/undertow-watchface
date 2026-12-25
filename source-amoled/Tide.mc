@@ -9,9 +9,9 @@ module Tide {
   const PEARL as Number = 0xDCE1E6;
   const SILVER as Number = 0xABB3BC;
   const MUTED as Number = 0x767E87;
-  const RIM as Number = 0x525B66;
-  const PANEL as Number = 0x161A20;
-  const DROP as Number = 0x2A313A;
+  const RIM as Number = 0x5B6572;
+  const PANEL as Number = 0x161B22;
+  const DROP as Number = 0x2E3640;
   const TRACK as Number = 0x1D2228;
   const SEA as Number = 0x4EA6C7;
   const SEA_HI as Number = 0x8EDAF0;
@@ -102,26 +102,79 @@ module Tide {
     return SEA_HI;
   }
 
-  function drawCelPanel(
+  function chamferPoints(x as Number, y as Number, w as Number, h as Number, cut as Number) as Array<[Numeric, Numeric]> {
+    var r = x + w;
+    var b = y + h;
+    return [
+      [x + cut, y],
+      [r - cut, y],
+      [r, y + cut],
+      [r, b - cut],
+      [r - cut, b],
+      [x + cut, b],
+      [x, b - cut],
+      [x, y + cut]
+    ];
+  }
+
+  function strokePolygon(dc as Dc, pts as Array<[Numeric, Numeric]>) as Void {
+    var count = pts.size();
+    for (var i = 0; i < count; i++) {
+      var a = pts[i];
+      var b = pts[(i + 1) % count];
+      dc.drawLine(a[0], a[1], b[0], b[1]);
+    }
+  }
+
+  function drawComicBox(
     dc as Dc,
     x as Number,
     y as Number,
     w as Number,
     h as Number,
-    radius as Number,
+    cut as Number,
     fill as Number,
     rimColor as Number,
     dropX as Number,
     dropY as Number
   ) as Void {
+    if (cut <= 0) {
+      ink(dc, DROP, 1);
+      dc.fillRectangle(x + dropX, y + dropY, w, h);
+      ink(dc, rimColor, 1);
+      dc.fillRectangle(x - 1, y - 1, w + 2, h + 2);
+      ink(dc, fill, 1);
+      dc.fillRectangle(x, y, w, h);
+      ink(dc, INK, 2);
+      dc.drawRectangle(x, y, w, h);
+      return;
+    }
     ink(dc, DROP, 1);
-    dc.fillRoundedRectangle(x + dropX, y + dropY, w, h, radius);
+    dc.fillPolygon(chamferPoints(x + dropX, y + dropY, w, h, cut));
     ink(dc, rimColor, 1);
-    dc.fillRoundedRectangle(x - 1, y - 1, w + 2, h + 2, radius + 1);
+    dc.fillPolygon(chamferPoints(x - 1, y - 1, w + 2, h + 2, cut));
     ink(dc, fill, 1);
-    dc.fillRoundedRectangle(x, y, w, h, radius);
+    dc.fillPolygon(chamferPoints(x, y, w, h, cut));
     ink(dc, INK, 2);
-    dc.drawRoundedRectangle(x, y, w, h, radius);
+    strokePolygon(dc, chamferPoints(x, y, w, h, cut));
+  }
+
+  function drawComicOutline(
+    dc as Dc,
+    x as Number,
+    y as Number,
+    w as Number,
+    h as Number,
+    cut as Number,
+    color as Number,
+    width as Number
+  ) as Void {
+    ink(dc, color, width);
+    if (cut <= 0) {
+      dc.drawRectangle(x, y, w, h);
+      return;
+    }
+    strokePolygon(dc, chamferPoints(x, y, w, h, cut));
   }
 
   function pressureNeedle(dc as Dc, x as Number, y as Number, value as Float) as Void {
@@ -131,28 +184,42 @@ module Tide {
     var dy = -Math.cos(angle);
     ink(dc, 0xB8BFC7, 1);
     dc.fillPolygon([
-      [x + 1 + 13 * dx, y + 2 + 13 * dy],
-      [x + 1 - 7 * dx + 3.8 * dy, y + 2 - 7 * dy - 3.8 * dx],
-      [x + 1 - 8 * dx, y + 2 - 8 * dy],
-      [x + 1 - 7 * dx - 3.8 * dy, y + 2 - 7 * dy + 3.8 * dx]
+      [x + 1 + 10.5 * dx, y + 1.5 + 10.5 * dy],
+      [x + 1 - 5.5 * dx + 3.2 * dy, y + 1.5 - 5.5 * dy - 3.2 * dx],
+      [x + 1 - 6.5 * dx, y + 1.5 - 6.5 * dy],
+      [x + 1 - 5.5 * dx - 3.2 * dy, y + 1.5 - 5.5 * dy + 3.2 * dx]
     ]);
     ink(dc, INK, 1);
     dc.fillPolygon([
-      [x + 13.5 * dx, y + 13.5 * dy],
-      [x - 7.5 * dx + 4.0 * dy, y - 7.5 * dy - 4.0 * dx],
-      [x - 9.0 * dx, y - 9.0 * dy],
-      [x - 7.5 * dx - 4.0 * dy, y - 7.5 * dy + 4.0 * dx]
+      [x + 11.0 * dx, y + 11.0 * dy],
+      [x - 6.0 * dx + 3.4 * dy, y - 6.0 * dy - 3.4 * dx],
+      [x - 7.2 * dx, y - 7.2 * dy],
+      [x - 6.0 * dx - 3.4 * dy, y - 6.0 * dy + 3.4 * dx]
     ]);
     ink(dc, CRIMSON, 1);
     dc.fillPolygon([
-      [x + 12.2 * dx, y + 12.2 * dy],
-      [x + 4.0 * dx + 1.8 * dy, y + 4.0 * dy - 1.8 * dx],
-      [x + 4.0 * dx - 1.8 * dy, y + 4.0 * dy + 1.8 * dx]
+      [x + 9.8 * dx, y + 9.8 * dy],
+      [x + 3.0 * dx + 1.5 * dy, y + 3.0 * dy - 1.5 * dx],
+      [x + 3.0 * dx - 1.5 * dy, y + 3.0 * dy + 1.5 * dx]
     ]);
     ink(dc, INK, 1);
-    dc.fillCircle(x, y, 3);
+    dc.fillCircle(x, y, 2.5);
     ink(dc, PAPER, 1);
     dc.fillCircle(x, y, 1);
+  }
+
+  function pressureOutline(dc as Dc, x as Number, y as Number, value as Float) as Void {
+    var degrees = 3 * (value - 1013.25);
+    var angle = Math.toRadians(degrees < -170 ? -170 : degrees > 170 ? 170 : degrees);
+    var dx = Math.sin(angle);
+    var dy = -Math.cos(angle);
+    ink(dc, SILVER, 1);
+    dc.drawCircle(x, y, 15);
+    dc.drawLine(x, y - 15, x, y - 12);
+    ink(dc, PAPER, 2);
+    dc.drawLine(x - 6.0 * dx, y - 6.0 * dy, x + 3.0 * dx, y + 3.0 * dy);
+    ink(dc, CRIMSON, 2);
+    dc.drawLine(x + 2.0 * dx, y + 2.0 * dy, x + 10.5 * dx, y + 10.5 * dy);
   }
 
   function bearing(dc as Dc, x as Number, y as Number, direction as Numeric, fill as Number) as Void {

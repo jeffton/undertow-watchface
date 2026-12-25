@@ -13,15 +13,14 @@ Garmin watch face for Instinct 2 and Instinct 3 AMOLED 45 mm with weather, ocean
 
 The whole 390×390 dial is designed in a unified cel-shaded comic / *ligne claire* style with crisp ink outlines, 3D extrusion shadows and consistent top-left highlights on a restrained Nordic palette: neutral paper white and greys for structure, warm gold for sun and milestones, sea blue for water and energy, and muted sage green for activity.
 
-A subtle minute-tick bezel ring frames the dial. The date sits in a cel-shaded crown plaque above a split upper deck: next sunrise/sunset, UV badge (dark slate when low, climbing through gold, amber, crimson and plum) and daily step bar on the left; inked cel-shaded stress heart (blue ripples for rest, gold bolts for low, orange bolts + sparks for medium, crimson fractured heart for high, slate when missing), live pulse and four sea-blue Body Battery capsules on the right.
+A full 360° weekly active-minutes ring wraps the outer edge of the dial in muted sage green (deep sage for earlier days, luminous sage for today) divided into seven weekday sectors, paired with a colour-shifting 3D pace pointer on the inner edge (cool grey behind pace, warm gold on or ahead of pace) or golden crown stars (switching to a star with `4×`+ counter from four goals upward) and tapered speed streaks at 12 o'clock when a workout is logged today.
 
-Chunky 3D-extruded cel-shaded digits anchor the centre with the seconds and golden alarm bell tucked directly beside the minutes, flanked by the watch battery and a 3D rimmed barometer (red-tipped needle pointing straight up at 1013.25 hPa, 3° clockwise per hPa) on the left and an inked comic speech bubble on the right (dash for Do Not Disturb, amber outline when disconnected).
+Inside the ring, the dial is organised into three clear groups:
+- **Body (top):** inked cel-shaded stress heart (blue ripples for rest, gold bolts for low, orange bolts + sparks for medium, crimson fractured heart for high, slate when missing) beside live pulse, daily step bar and four sea-blue Body Battery segments, and a segmented 24-hour recovery bar.
+- **Time & Status (centre):** chamfered date plaque directly above chunky 3D-extruded Space Grotesk clock digits with seconds and golden alarm bell tucked beside the minutes, flanked by the watch battery on the left and an inked comic speech bubble on the right (dash for Do Not Disturb, amber outline when disconnected).
+- **Weather & Ocean (bottom):** framed 12-hour forecast panel with three cel-shaded grey cloud strata, a warm stepped golden sunset glow beneath the ink-outlined solar curve, outlined blue rain pillars and whole-hour markers (dark lines mark missing cloud data; clear skies leave the band empty; cached in graphics memory), followed by the weather, wind and sea row (breaking wave or snow-capped peaks inland) and a centred lower instrument strip combining the 3D barometer (red-tipped needle straight up at 1013.25 hPa, 3° clockwise per hPa), next sunrise/sunset and dynamic UV badge.
 
-A framed 12-hour forecast panel spans the middle with three cel-shaded grey cloud strata, a warm stepped golden sunset glow beneath the ink-outlined solar curve, outlined blue rain pillars and whole-hour markers. Dark lines mark missing cloud data; clear skies leave the band empty. The plot is cached in graphics memory until the minute, weather or display mode changes.
-
-Below the forecast sits the inked weather and sea row (breaking wave or snow-capped peaks inland), followed by the cel-shaded weekly intensity bar (deep sage for previous days, luminous sage for today), colour-shifting 3D weekday pace pointer (grey behind, gold on pace) or golden stars, comic speed streaks for a workout today and a segmented 24-hour recovery bar.
-
-Always-On transforms the face into a coloured line-drawing counterpart — hollow outline clock digits, outlined speech bubble and badges, and crisp grey cloud-layer contours alongside the solar curve and rain bars — behind a checkerboard mask that shifts by one pixel each minute so consecutive frames share no lit pixels.
+Always-On transforms the face into a coloured line-drawing counterpart — hollow outline clock digits, outlined ring, speech bubble, barometer and badges, and crisp grey cloud-layer contours alongside the solar curve and rain bars — behind a checkerboard mask that shifts by one pixel each minute so consecutive frames share no lit pixels.
 
 ### Instinct 2
 
@@ -69,7 +68,7 @@ This watch face relies on [Wake Service](https://github.com/jeffton/wake-service
 
 `monkey.jungle` selects `source-instinct2/` for the monochrome 176×176 watch and `source-amoled/` for `instinct3amoled45mm`. The models and Wake background service are shared. Copy the signed `Undertow.prg` for your model to `GARMIN/APPS` on the watch. Keep a configured binary private: it contains your Wake key.
 
-The AMOLED clock uses anti-aliased bitmap fonts derived from [Adwaita Sans](https://gitlab.gnome.org/GNOME/adwaita-fonts) (Inter) under the [SIL Open Font License](resources-amoled/fonts/OFL-AdwaitaSans.txt). Regenerate fonts with `python3 scripts/generate-tide.py` and icons with `python3 scripts/generate-assets.py`.
+The AMOLED display uses anti-aliased bitmap fonts and 3D cel-shaded clock digits derived from [Space Grotesk](https://github.com/floriankarsten/space-grotesk) under the [SIL Open Font License](resources-amoled/fonts/OFL-SpaceGrotesk.txt). Regenerate fonts with `python3 scripts/generate-tide.py /path/to/SpaceGrotesk.ttf` and icons with `python3 scripts/generate-assets.py`.
 
 ## AI usage
 - Most of this watchface is hand-coded (made it before the recent AI explosion)

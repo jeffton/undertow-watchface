@@ -3,9 +3,9 @@ import Toybox.Lang;
 import Toybox.Math;
 
 class ForecastPlot {
-  private const HORIZON as Number = 53;
+  private const HORIZON as Number = 49;
   private const LEFT as Number = 4;
-  private const HOUR as Number = 27;
+  private const HOUR as Number = 24;
   private const SPAN as Number = 12 * HOUR;
   private const HOUR_SECONDS as Number = CloudForecast.SECONDS_PER_HOUR;
   private const STEP as Number = 6;
@@ -15,7 +15,7 @@ class ForecastPlot {
   private var sleeping as Boolean = false;
 
   function initialize() {
-    image = Graphics.createBufferedBitmap({:width => SPAN + 8, :height => 61}).get() as BufferedBitmap;
+    image = Graphics.createBufferedBitmap({:width => SPAN + 8, :height => 56}).get() as BufferedBitmap;
   }
 
   function draw(dc as Dc, weather as WeatherModel, now as Number, dim as Boolean) as Void {
@@ -29,12 +29,11 @@ class ForecastPlot {
       forecast = weather;
     }
     if (!dim) {
-      Tide.drawCelPanel(dc, 24, 203, 342, 68, 12, 0x0C1016, Tide.RIM, 3, 3);
+      Tide.drawComicBox(dc, 44, 212, 302, 62, 5, 0x0C1016, Tide.RIM, 3, 3);
     } else {
-      Tide.ink(dc, 0x2C333B, 1);
-      dc.drawRoundedRectangle(24, 203, 342, 68, 12);
+      Tide.drawComicOutline(dc, 44, 212, 302, 62, 5, 0x353D47, 1);
     }
-    dc.drawBitmap(29, 206, image);
+    dc.drawBitmap(47, 215, image);
   }
 
   private function render(dc as Dc, weather as WeatherModel, now as Number) as Void {
@@ -60,10 +59,10 @@ class ForecastPlot {
       var x = LEFT + j * HOUR - offset;
       if (x >= LEFT && x <= LEFT + SPAN) {
         Tide.ink(dc, Tide.MUTED, 1);
-        dc.fillCircle(x, HORIZON + 4, 1);
+        dc.fillRectangle(x, HORIZON + 2, 1, 3);
         var probability = cloud == null ? null : cloud.probabilityAt(hour + j * HOUR_SECONDS);
         if (probability != null && probability > 0) {
-          drawRainBar(dc, x, Utils.scaleValue(probability, 100, 45));
+          drawRainBar(dc, x, Utils.scaleValue(probability, 100, 42));
         }
       }
     }
@@ -79,17 +78,15 @@ class ForecastPlot {
       dc.fillRectangle(x - 1, top, 2, rain);
       return;
     }
-    var width = 7;
-    dc.setClip(x - 5, top - 1, 10, rain + 1);
+    var width = 6;
     Tide.ink(dc, Tide.INK, 1);
-    dc.fillRoundedRectangle(x - width / 2 - 1, top - 1, width + 2, rain + 4, 4);
+    dc.fillRectangle(x - width / 2 - 1, top - 1, width + 2, rain + 1);
     Tide.ink(dc, Tide.RAIN, 1);
-    dc.fillRoundedRectangle(x - width / 2, top, width, rain + 3, 3);
-    if (rain >= 4) {
+    dc.fillRectangle(x - width / 2, top, width, rain);
+    if (rain >= 3) {
       Tide.ink(dc, Tide.RAIN_HI, 1);
-      dc.fillRoundedRectangle(x - width / 2 + 1, top + 1, 2, rain, 1);
+      dc.fillRectangle(x - width / 2, top, 2, rain);
     }
-    dc.clearClip();
   }
 
   private function drawSunGlow(dc as Dc, sun as SunModel, now as Number) as Void {
@@ -137,7 +134,7 @@ class ForecastPlot {
     var bodies = [0x828B96, 0x5E6670, 0x404750];
     var rims = [0xC6CFD9, 0x98A2AD, 0x717A85];
     var outlines = [0xB4BDC7, 0x89929D, 0x626B75];
-    var centers = [11.0, 26.0, 41.0];
+    var centers = [10.0, 24.0, 38.0];
     var count = SPAN / STEP + 1;
     var shift = 16;
     for (var layer = 0; layer < 3; layer++) {
@@ -195,7 +192,7 @@ class ForecastPlot {
     if (prevCover < 0.0) {
       prevCover = 0.0;
     }
-    var prevHalf = 0.8 + (prevCover / 100.0) * 6.0;
+    var prevHalf = 0.7 + (prevCover / 100.0) * 5.6;
     if (startIndex == endIndex) {
       dc.drawLine(prevX, center - prevHalf, prevX, center + prevHalf);
       return;
@@ -207,7 +204,7 @@ class ForecastPlot {
       if (cover < 0.0) {
         cover = 0.0;
       }
-      var half = 0.8 + (cover / 100.0) * 6.0;
+      var half = 0.7 + (cover / 100.0) * 5.6;
       dc.drawLine(prevX, center - prevHalf, x, center - half);
       dc.drawLine(prevX, center + prevHalf, x, center + half);
       prevX = x;
@@ -233,7 +230,7 @@ class ForecastPlot {
       if (cover < 0.0) {
         cover = 0.0;
       }
-      var half = 0.8 + (cover / 100.0) * 6.0;
+      var half = 0.7 + (cover / 100.0) * 5.6;
       var height = Math.round(half * 2.0).toNumber();
       var width = startIndex == SPAN / STEP ? 1 : STEP / 2;
       Tide.ink(dc, body, 1);
@@ -258,7 +255,7 @@ class ForecastPlot {
         if (cover < 0.0) {
           cover = 0.0;
         }
-        var half = 0.8 + (cover / 100.0) * 6.0;
+        var half = 0.7 + (cover / 100.0) * 5.6;
         var topY = center - half;
         var botY = center + half;
         var rimH = half > 2.2 ? 2.0 : half;
@@ -340,6 +337,6 @@ class ForecastPlot {
 
   private function heightAt(sun as SunModel, time as Number) as Float {
     var elevation = sun.height(time);
-    return HORIZON - 45.0 * (elevation > 1.0 ? 1.0 : elevation);
+    return HORIZON - 42.0 * (elevation > 1.0 ? 1.0 : elevation);
   }
 }

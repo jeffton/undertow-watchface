@@ -1,4 +1,4 @@
-"""Generate cel-shaded 3D inked comic clock digits, hollow AOD outline font, and sleep mask."""
+"""Generate cel-shaded 3D Space Grotesk clock digits, hollow AOD font, custom UI bmfonts, and sleep mask."""
 
 from argparse import ArgumentParser
 from pathlib import Path
@@ -11,7 +11,9 @@ from scipy.ndimage import binary_dilation, binary_erosion
 ROOT = Path(__file__).resolve().parents[1]
 FONTS_OUT = ROOT / "resources-amoled/fonts"
 DRAWABLES_OUT = ROOT / "resources-amoled/drawables"
-DEFAULT_FONT = Path("/usr/share/fonts/Adwaita/AdwaitaSans-Regular.ttf")
+
+MED_CHARS = " 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅÄÖÜÉ-.:/°"
+SMALL_CHARS = " 0123456789-.:°m×"
 
 
 def make_disk(radius):
@@ -32,7 +34,16 @@ def shift_mask(mask, dx, dy):
     return out
 
 
-def render_glyph_mask(font, char, cell_w, cell_h, oversample, scale, pad_x, pad_y):
+def load_font(path, size, weight):
+    font = ImageFont.truetype(str(path), size)
+    try:
+        font.set_variation_by_axes([weight])
+    except Exception:
+        pass
+    return font
+
+
+def render_glyph_mask(font, char, cell_w, cell_h, oversample, scale, pad_x):
     canvas_w = cell_w * oversample
     canvas_h = cell_h * oversample
     tmp = Image.new("L", (canvas_h * 2, canvas_h * 2), 0)
@@ -61,39 +72,23 @@ def build_cel_digit(mask, oversample, palette):
     steps = max(ext_dx, ext_dy)
 
     ext_all = np.zeros_like(mask)
-    ext_side = np.zeros_like(mask)
-    ext_bottom = np.zeros_like(mask)
-    prev = mask.copy()
     for s in range(1, steps + 1):
         sx = int(round(ext_dx * s / steps))
         sy = int(round(ext_dy * s / steps))
-        cur = shift_mask(mask, sx, sy)
-        ext_all |= cur
-        # Approximate facet orientation using normal of trailing edge
-        added = cur & ~prev
-        right_edge = added & shift_mask(prev, 1, 0) & ~shift_mask(prev, 0, 1)
-        ext_side |= right_edge
-        ext_bottom |= added & ~right_edge
-        prev = cur
+        ext_all |= shift_mask(mask, sx, sy)
 
     outer_ink = binary_dilation(mask | ext_all, structure=make_disk(2.2 * oversample))
     face_ink = binary_dilation(mask, structure=make_disk(1.8 * oversample))
 
-    # Paint layers back to front
-    # 1. Outer ink silhouette
     rgba[outer_ink] = (*palette["ink"], 255)
 
-    # 2. Extrusion facets (underside dark, right wall slightly lighter)
     ext_only = ext_all & ~face_ink
-    # Give right-facing extrusion walls a cel highlight, underside darker
     right_lit = ext_only & shift_mask(mask, ext_dx, 0)
     rgba[ext_only] = (*palette["ext_dark"], 255)
     rgba[right_lit] = (*palette["ext_light"], 255)
 
-    # 3. Inner ink border separating front face from extrusion
     rgba[face_ink] = (*palette["ink"], 255)
 
-    # 4. Front face with hard diagonal cel-shading split + crisp top-left specular rim
     yy, xx = np.mgrid[0:h, 0:w]
     ys, xs = np.where(mask)
     cy = 0.5 * (ys.min() + ys.max())
@@ -105,12 +100,10 @@ def build_cel_digit(mask, oversample, palette):
     rgba[face_top] = (*palette["face_light"], 255)
     rgba[face_bot] = (*palette["face_shadow"], 255)
 
-    # Hard cel specular strip along top-left inner rim
     rim_shift = shift_mask(mask, int(round(2.4 * oversample)), int(round(2.4 * oversample)))
     top_rim = mask & ~rim_shift & (diag < 0.02 * (ys.max() - ys.min()))
     rgba[top_rim] = (*palette["specular"], 255)
 
-    # Subtle bottom-right inner shade edge for chunky comic punch
     bot_shift = shift_mask(mask, -int(round(1.6 * oversample)), -int(round(1.6 * oversample)))
     bot_edge = face_bot & ~bot_shift
     rgba[bot_edge] = (*palette["face_deep"], 255)
@@ -128,6 +121,104 @@ def build_aod_outline(mask, oversample):
     return img.resize((w // oversample, h // oversample), Image.Resampling.LANCZOS)
 
 
+def build_bmfont(path, name, px_size, weight, chars, extra_tracking=0):
+    oversample = 4
+    font = load_font(path, px_size * oversample, weight)
+    ascent, descent = font.getmetrics()
+    # Measure cap-height ('H') and diacritic top ('Å') so caps sit optically centered in lineHeight
+    probe = Image.new("L", (px_size * oversample * 3, px_size * oversample * 3), 0)
+    origin_y = px_size * oversample
+    ImageDraw.Draw(probe).text((px_size * oversample, origin_y), "H", font=font, fill=255)
+    _, h_top, _, h_bot = probe.getbbox()
+
+    probe_a = Image.new("L", (px_size * oversample * 3, px_size * oversample * 3), 0)
+    ImageDraw.Draw(probe_a).text((px_size * oversample, origin_y), "Å", font=font, fill=255)
+    _, a_top, _, _ = probe_a.getbbox()
+
+    cap_h = h_bot - h_top
+    diacritic_above = max(0, h_top - a_top)
+    # Keep symmetrical top/bottom padding around cap height so VCENTER aligns capitals & digits dead-center
+    pad_top = max(diacritic_above + oversample, int(round(cap_h * 0.24)))
+    pad_bot = pad_top
+    total_h_os = cap_h + pad_top + pad_bot
+    line_h = int(round(total_h_os / oversample))
+    draw_y = pad_top - (h_top - origin_y)
+    base_px = int(round((pad_top + cap_h) / oversample))
+
+    rendered = []
+    for ch in chars:
+        adv_os = font.getlength(ch)
+        adv_px = max(1, int(round(adv_os / oversample))) + extra_tracking
+        if ch == " ":
+            rendered.append((ch, None, 0, 0, adv_px))
+            continue
+        cw_os = max(int(round(adv_os)) + px_size * oversample * 2, px_size * oversample * 3)
+        ox = px_size * oversample
+        tmp = Image.new("L", (cw_os, total_h_os + px_size * oversample), 0)
+        ImageDraw.Draw(tmp).text((ox, draw_y), ch, font=font, fill=255)
+        bbox = tmp.getbbox()
+        if bbox is None:
+            rendered.append((ch, None, 0, 0, adv_px))
+            continue
+        l, t, r, b = bbox
+        # Snap crop box to oversample grid with 1px safety border
+        gl = max(0, (l // oversample) * oversample)
+        gt = max(0, (t // oversample) * oversample)
+        gr = min(tmp.width, ((r + oversample - 1) // oversample) * oversample)
+        gb = min(tmp.height, ((b + oversample - 1) // oversample) * oversample)
+        crop = tmp.crop((gl, gt, gr, gb))
+        gw = max(1, crop.width // oversample)
+        gh = max(1, crop.height // oversample)
+        glyph = crop.resize((gw, gh), Image.Resampling.LANCZOS)
+        xoff = (gl - ox) // oversample
+        yoff = gt // oversample
+        rendered.append((ch, glyph, xoff, yoff, adv_px))
+
+    # Pack into compact atlas rows (max width 256)
+    max_atlas_w = 256
+    pad = 1
+    cx, cy, row_h = pad, pad, 0
+    placements = []
+    atlas_w = 0
+    for ch, glyph, xoff, yoff, adv_px in rendered:
+        if glyph is None:
+            placements.append((ch, None, 0, 0, 0, 0, xoff, yoff, adv_px))
+            continue
+        gw, gh = glyph.size
+        if cx + gw + pad > max_atlas_w:
+            cx = pad
+            cy += row_h + pad
+            row_h = 0
+        placements.append((ch, glyph, cx, cy, gw, gh, xoff, yoff, adv_px))
+        cx += gw + pad
+        atlas_w = max(atlas_w, cx)
+        row_h = max(row_h, gh)
+
+    atlas_h = cy + row_h + pad
+    atlas = Image.new("L", (max(1, atlas_w), max(1, atlas_h)), 0)
+    records = []
+    for ch, glyph, x, y, gw, gh, xoff, yoff, adv_px in placements:
+        if glyph is not None:
+            atlas.paste(glyph, (x, y))
+        records.append(
+            f"char id={ord(ch)} x={x} y={y} width={gw} height={gh} "
+            f"xoffset={xoff} yoffset={yoff} xadvance={adv_px} page=0 chnl=15"
+        )
+
+    atlas.save(FONTS_OUT / f"{name}.png", optimize=True)
+    lines = [
+        f'info face="{name}" size={line_h} bold=1 italic=0 charset="" unicode=1 '
+        "stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1 outline=0",
+        f"common lineHeight={line_h} base={base_px} scaleW={atlas.width} scaleH={atlas.height} "
+        "pages=1 packed=0 alphaChnl=1 redChnl=0 greenChnl=0 blueChnl=0",
+        f'page id=0 file="{name}.png"',
+        f"chars count={len(records)}",
+        *records,
+    ]
+    (FONTS_OUT / f"{name}.fnt").write_text("\n".join(lines) + "\n", encoding="ascii")
+    print(f"Built {name}: lineHeight={line_h}, atlas={atlas.width}x{atlas.height}, chars={len(records)}")
+
+
 def make_mask():
     mask = Image.new("RGBA", (391, 30))
     for y in range(mask.height):
@@ -138,13 +229,12 @@ def make_mask():
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("font", nargs="?", type=Path, default=DEFAULT_FONT)
+    parser.add_argument("font", type=Path, help="Path to SpaceGrotesk.ttf")
     args = parser.parse_args()
 
     oversample = 4
-    cell_w, cell_h = 46, 76
-    font = ImageFont.truetype(str(args.font), cell_h * oversample)
-    font.set_variation_by_axes([32, 850])
+    cell_w, cell_h = 44, 72
+    font = load_font(args.font, cell_h * oversample, 700)
 
     ref = Image.new("L", (cell_h * oversample * 2, cell_h * oversample * 2), 0)
     ImageDraw.Draw(ref).text((cell_h * oversample // 2, cell_h * oversample // 2), "0", font=font, fill=255)
@@ -153,7 +243,7 @@ def main():
 
     hour_palette = {
         "ink": (8, 10, 14),
-        "ext_light": (106, 117, 130),
+        "ext_light": (108, 119, 132),
         "ext_dark": (66, 74, 84),
         "face_light": (250, 247, 238),
         "face_shadow": (222, 227, 234),
@@ -177,7 +267,7 @@ def main():
     records = []
 
     for index, char in enumerate(digits):
-        mask = render_glyph_mask(font, char, cell_w, cell_h, oversample, scale, pad_x=10, pad_y=12)
+        mask = render_glyph_mask(font, char, cell_w, cell_h, oversample, scale, pad_x=10)
         h_img = build_cel_digit(mask, oversample, hour_palette)
         m_img = build_cel_digit(mask, oversample, min_palette)
         h_img.save(DRAWABLES_OUT / f"digit-h-{char}.png", optimize=True)
@@ -202,6 +292,10 @@ def main():
         *records,
     ]
     (FONTS_OUT / "tide-sleep.fnt").write_text("\n".join(lines) + "\n", encoding="ascii")
+
+    build_bmfont(args.font, "comic-med", 21, 700, MED_CHARS, extra_tracking=0)
+    build_bmfont(args.font, "comic-small", 18, 700, SMALL_CHARS, extra_tracking=0)
+    build_bmfont(args.font, "comic-mini", 15, 700, SMALL_CHARS, extra_tracking=0)
     make_mask()
 
 

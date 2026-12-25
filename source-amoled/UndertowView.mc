@@ -11,6 +11,9 @@ class UndertowView extends WatchUi.WatchFace {
   private var icons as Icons = new Icons();
   private var graph as ForecastPlot = new ForecastPlot();
   private var sleepFont as FontResource = WatchUi.loadResource(Rez.Fonts.TideSleep) as FontResource;
+  private var medFont as FontResource = WatchUi.loadResource(Rez.Fonts.ComicMed) as FontResource;
+  private var smallFont as FontResource = WatchUi.loadResource(Rez.Fonts.ComicSmall) as FontResource;
+  private var miniFont as FontResource = WatchUi.loadResource(Rez.Fonts.ComicMini) as FontResource;
   private var mask as BitmapResource = WatchUi.loadResource(Rez.Drawables.SleepMask) as BitmapResource;
   private var sleeping as Boolean = false;
 
@@ -50,95 +53,40 @@ class UndertowView extends WatchUi.WatchFace {
     dc.setAntiAlias(true);
     dc.setColor(Tide.WHITE, Graphics.COLOR_BLACK);
     dc.clear();
-    if (!dim) {
-      drawDialFrame(dc);
-    }
-    drawCrown(dc, now, dim);
-    drawVitals(dc, dim);
-    drawClock(dc, dim);
-    drawNotifications(dc, dim);
-    graph.draw(dc, models.weatherModel, now, dim);
-    drawWeather(dc);
-    Training.draw(dc, models, icons, dim);
+
+    Training.drawRing(dc, models, icons, miniFont, dim);
+    drawBodyZone(dc, dim);
+    drawTimeZone(dc, dim);
+    drawWeatherZone(dc, now, dim);
+
     if (dim) {
       var phase = models.secondModel.clockTime.min % 2;
       for (var y = 0; y < dc.getHeight(); y += mask.getHeight()) {
         dc.drawBitmap(-phase, y, mask);
       }
-    } else {
-      drawLeftFlank(dc);
     }
   }
 
-  private function drawDialFrame(dc as Dc) as Void {
-    Tide.ink(dc, 0x262C33, 2);
-    dc.drawCircle(195, 195, 189);
-    for (var i = 1; i < 12; i++) {
-      var angle = Math.toRadians(i * 30);
-      var dx = Math.sin(angle);
-      var dy = -Math.cos(angle);
-      var major = (i % 3 == 0);
-      var inner = major ? 180.0 : 183.5;
-      Tide.ink(dc, major ? 0x5E6874 : 0x38404A, major ? 3 : 2);
-      dc.drawLine(195 + inner * dx, 195 + inner * dy, 195 + 188.5 * dx, 195 + 188.5 * dy);
-    }
-  }
+  private function drawBodyZone(dc as Dc, dim as Boolean) as Void {
+    var minute = models.minuteModel;
+    var pulseText = models.secondModel.heartRate.toString();
+    var pulseW = dc.getTextWidthInPixels(pulseText, medFont);
+    var totalW = 64 + 6 + pulseW;
+    var heartX = 195 - totalW / 2;
+    dc.drawBitmap(heartX, 40, icons.stressBitmap(minute.stress));
+    Tide.ink(dc, Tide.PAPER, 1);
+    dc.drawText(heartX + 70, 55, medFont, pulseText, LEFT);
 
-  private function drawCrown(dc as Dc, now as Number, dim as Boolean) as Void {
-    var date = models.dayModel.date;
-    var plaqueW = dc.getTextWidthInPixels(date, Graphics.FONT_TINY) + 26;
-    if (plaqueW < 96) {
-      plaqueW = 96;
-    } else if (plaqueW > 136) {
-      plaqueW = 136;
-    }
-    var plaqueX = 195 - plaqueW / 2;
-    if (dim) {
-      Tide.ink(dc, Tide.RIM, 1);
-      dc.drawRoundedRectangle(plaqueX, 19, plaqueW, 27, 11);
-    } else {
-      Tide.drawCelPanel(dc, plaqueX, 19, plaqueW, 27, 11, Tide.PANEL, Tide.RIM, 2, 2);
-    }
-    Tide.ink(dc, Tide.PAPER, 2);
-    dc.drawText(195, 32, Graphics.FONT_TINY, date, MIDDLE);
-
+    drawSteps(dc, minute.steps, dim);
     if (!dim) {
-      Tide.ink(dc, 0x2D343D, 2);
-      dc.drawLine(196, 58, 196, 100);
+      Tide.ink(dc, 0x313942, 2);
+      dc.drawLine(195, 73, 195, 85);
     }
+    drawBodyBattery(dc, minute.bodyBattery, dim);
 
-    var event = models.sunTimes.next(now)[0];
-    var uvX = 148;
-    if (event != null) {
-      var sunIcon = icons.sun.get(models.sunTimes.isSunrise(event) == true ? Rez.Drawables.SunRise : Rez.Drawables.SunSet);
-      dc.drawBitmap(62, 62, sunIcon);
-      Tide.ink(dc, Tide.SUN, 2);
-      var time = Utils.formatTimeMoment(event);
-      dc.drawText(88, 73, Graphics.FONT_TINY, time, LEFT);
-      uvX = 88 + dc.getTextWidthInPixels(time, Graphics.FONT_TINY) + 4;
+    if (!dim && minute.recoveryTime > 0) {
+      Training.drawRecovery(dc, minute.recoveryTime);
     }
-    var uv = models.weatherModel.uvIndex;
-    if (uv != null) {
-      var uvW = 32;
-      if (dim) {
-        Tide.ink(dc, Tide.uvDimColor(uv), 2);
-        dc.drawRoundedRectangle(uvX, 60, uvW, 25, 8);
-      } else {
-        Tide.ink(dc, Tide.DROP, 1);
-        dc.fillRoundedRectangle(uvX + 2, 62, uvW, 25, 8);
-        Tide.ink(dc, Tide.uvColor(uv), 1);
-        dc.fillRoundedRectangle(uvX, 60, uvW, 25, 8);
-        dc.setClip(uvX + 2, 61, uvW - 4, 5);
-        Tide.ink(dc, Tide.uvHighlight(uv), 1);
-        dc.fillRoundedRectangle(uvX + 1, 61, uvW - 2, 23, 7);
-        dc.clearClip();
-        Tide.ink(dc, Tide.INK, 2);
-        dc.drawRoundedRectangle(uvX, 60, uvW, 25, 8);
-        Tide.ink(dc, Tide.uvTextColor(uv), 1);
-      }
-      dc.drawText(uvX + uvW / 2, 73, Graphics.FONT_TINY, uv.toString(), MIDDLE);
-    }
-    drawSteps(dc, models.minuteModel.steps, dim);
   }
 
   private function drawSteps(dc as Dc, steps as DailyWeekly, dim as Boolean) as Void {
@@ -147,66 +95,56 @@ class UndertowView extends WatchUi.WatchFace {
     }
     var completed = steps.daily / steps.goal;
     var remainder = steps.daily % steps.goal;
-    var width = 94;
-    var left = 64;
-    var top = dim ? 94 : 92;
+    var width = 88;
+    var left = 74;
+    var top = dim ? 77 : 75;
     var height = dim ? 5 : 9;
-    var radius = height / 2;
     var fill = completed > 0 && remainder == 0 ? width : Utils.scaleValue(remainder, steps.goal, width);
     if (!dim) {
-      Tide.drawCelPanel(dc, left, top, width, height, radius, Tide.TRACK, Tide.RIM, 2, 2);
+      Tide.drawComicBox(dc, left, top, width, height, 0, Tide.TRACK, Tide.RIM, 2, 2);
     } else {
-      Tide.ink(dc, Tide.RIM, 1);
-      dc.drawRoundedRectangle(left, top, width, height, radius);
+      Tide.drawComicOutline(dc, left, top, width, height, 0, Tide.RIM, 1);
     }
-    if (fill > 2) {
-      var pad = dim ? 1 : 2;
-      var inH = height - pad * 2;
-      var inR = inH / 2;
-      dc.setClip(left + pad, top + pad, fill - pad, inH);
-      Tide.ink(dc, Tide.SAGE, 1);
-      dc.fillRoundedRectangle(left + pad, top + pad, width - pad * 2, inH, inR);
-      if (!dim) {
-        dc.setClip(left + pad, top + pad, fill - pad, 2);
-        Tide.ink(dc, Tide.SAGE_HI, 1);
-        dc.fillRoundedRectangle(left + pad, top + pad, width - pad * 2, inH, inR);
+    var pad = dim ? 1 : 2;
+    if (fill > pad) {
+      var barW = fill - pad;
+      if (barW > width - pad * 2) {
+        barW = width - pad * 2;
       }
-      dc.clearClip();
+      if (barW > 0) {
+        Tide.ink(dc, Tide.SAGE, 1);
+        dc.fillRectangle(left + pad, top + pad, barW, height - pad * 2);
+        if (!dim) {
+          Tide.ink(dc, Tide.SAGE_HI, 1);
+          dc.fillRectangle(left + pad, top + pad, barW, 2);
+        }
+      }
     }
     Tide.ink(dc, Tide.SAGE_HI, 2);
     if (completed == 1) {
-      dc.drawLine(164, 96, 168, 100);
-      dc.drawLine(168, 100, 176, 92);
+      dc.drawLine(168, 79, 172, 83);
+      dc.drawLine(172, 83, 180, 75);
     } else if (completed > 1) {
-      dc.drawText(164, 96, Graphics.FONT_XTINY, completed.toString() + "×", LEFT);
+      dc.drawText(167, 79, miniFont, completed.toString() + "×", LEFT);
     }
-  }
-
-  private function drawVitals(dc as Dc, dim as Boolean) as Void {
-    var minute = models.minuteModel;
-    dc.drawBitmap(203, 58, icons.stressBitmap(minute.stress));
-    Tide.ink(dc, Tide.PAPER, 1);
-    dc.drawText(271, 73, Graphics.FONT_SMALL, models.secondModel.heartRate.toString(), LEFT);
-    drawBodyBattery(dc, minute.bodyBattery, dim);
   }
 
   private function drawBodyBattery(dc as Dc, energy as Number?, dim as Boolean) as Void {
     var color = Tide.energyColor(energy);
     var hi = Tide.energyHighlight(energy);
-    dc.drawBitmap(203, 87, icons.boltBitmap(energy));
-    var left = 221;
-    var segW = 22;
+    dc.drawBitmap(202, 70, icons.boltBitmap(energy));
+    var left = 220;
+    var segW = 21;
     var gap = 4;
-    var top = dim ? 94 : 92;
+    var top = dim ? 77 : 75;
     var height = dim ? 5 : 9;
-    var radius = height / 2;
+    var pad = dim ? 1 : 2;
     for (var i = 0; i < 4; i++) {
       var sx = left + i * (segW + gap);
       if (!dim) {
-        Tide.drawCelPanel(dc, sx, top, segW, height, radius, Tide.TRACK, Tide.RIM, 1, 2);
+        Tide.drawComicBox(dc, sx, top, segW, height, 0, Tide.TRACK, Tide.RIM, 1, 2);
       } else {
-        Tide.ink(dc, Tide.RIM, 1);
-        dc.drawRoundedRectangle(sx, top, segW, height, radius);
+        Tide.drawComicOutline(dc, sx, top, segW, height, 0, Tide.RIM, 1);
       }
       if (energy != null && energy > i * 25) {
         var part = energy - i * 25;
@@ -214,130 +152,156 @@ class UndertowView extends WatchUi.WatchFace {
           part = 25;
         }
         var fill = Utils.scaleValue(part, 25, segW);
-        var pad = dim ? 1 : 2;
-        var inH = height - pad * 2;
-        var inR = inH / 2;
         if (fill > pad) {
-          dc.setClip(sx + pad, top + pad, fill - pad, inH);
-          Tide.ink(dc, color, 1);
-          dc.fillRoundedRectangle(sx + pad, top + pad, segW - pad * 2, inH, inR);
-          if (!dim) {
-            dc.setClip(sx + pad, top + pad, fill - pad, 2);
-            Tide.ink(dc, hi, 1);
-            dc.fillRoundedRectangle(sx + pad, top + pad, segW - pad * 2, inH, inR);
+          var barW = fill - pad;
+          if (barW > segW - pad * 2) {
+            barW = segW - pad * 2;
           }
-          dc.clearClip();
+          if (barW > 0) {
+            Tide.ink(dc, color, 1);
+            dc.fillRectangle(sx + pad, top + pad, barW, height - pad * 2);
+            if (!dim) {
+              Tide.ink(dc, hi, 1);
+              dc.fillRectangle(sx + pad, top + pad, barW, 2);
+            }
+          }
         }
       }
     }
   }
 
-  private function drawLeftFlank(dc as Dc) as Void {
+  private function drawTimeZone(dc as Dc, dim as Boolean) as Void {
+    var date = models.dayModel.date;
+    var plaqueW = dc.getTextWidthInPixels(date, medFont) + 24;
+    if (plaqueW < 96) {
+      plaqueW = 96;
+    } else if (plaqueW > 152) {
+      plaqueW = 152;
+    }
+    var plaqueX = 195 - plaqueW / 2;
+    if (dim) {
+      Tide.drawComicOutline(dc, plaqueX, 101, plaqueW, 26, 4, Tide.RIM, 1);
+    } else {
+      Tide.drawComicBox(dc, plaqueX, 101, plaqueW, 26, 4, Tide.PANEL, Tide.RIM, 2, 2);
+    }
+    Tide.ink(dc, Tide.PAPER, 1);
+    dc.drawText(195, 114, medFont, date, MIDDLE);
+
+    if (!dim) {
+      drawBattery(dc);
+    }
+    drawClock(dc, dim);
+    drawNotifications(dc, dim);
+  }
+
+  private function drawBattery(dc as Dc) as Void {
     var battery = Math.round(System.getSystemStats().battery).toNumber();
     var fillColor = battery <= 15 ? Tide.CRIMSON : battery <= 25 ? Tide.AMBER : Tide.PEARL;
     var hiColor = battery <= 15 ? 0xFF8898 : battery <= 25 ? 0xFFCC78 : Tide.WHITE;
-    Tide.drawCelPanel(dc, 28, 114, 26, 14, 4, Tide.TRACK, Tide.RIM, 2, 2);
+    Tide.drawComicBox(dc, 29, 161, 28, 15, 0, Tide.TRACK, Tide.RIM, 2, 2);
     Tide.ink(dc, Tide.RIM, 1);
-    dc.fillRoundedRectangle(54, 117, 5, 8, 2);
+    dc.fillRectangle(57, 164, 5, 9);
     Tide.ink(dc, Tide.INK, 1);
-    dc.drawRoundedRectangle(54, 117, 5, 8, 2);
-    var charge = Utils.scaleValue(battery, 100, 20);
+    dc.drawRectangle(57, 164, 5, 9);
+    var charge = Utils.scaleValue(battery, 100, 22);
     if (charge > 0) {
       Tide.ink(dc, fillColor, 1);
-      dc.fillRoundedRectangle(31, 117, charge, 8, 2);
+      dc.fillRectangle(32, 164, charge, 9);
       Tide.ink(dc, hiColor, 1);
-      dc.fillRectangle(32, 118, charge > 2 ? charge - 2 : charge, 2);
-    }
-
-    var minute = models.minuteModel;
-    var pressure = models.weatherModel.seaTemperature == null ? minute.seaLevelPressure : minute.pressure;
-    if (pressure != null) {
-      dc.drawBitmap(18, 138, icons.barometer.get(Rez.Drawables.BarometerDial));
-      Tide.pressureNeedle(dc, 41, 161, pressure);
+      dc.fillRectangle(32, 164, charge, 2);
     }
   }
 
   private function drawClock(dc as Dc, dim as Boolean) as Void {
     var time = models.secondModel.clockTime;
     var twoDigitHour = time.hour >= 10;
-    var step = 41;
-    var topY = 117;
-    var colonX = twoDigitHour ? 168 : 158;
+    var digitW = 44;
+    var step = 39;
+    var topY = 132;
+    var colonX = twoDigitHour ? 164 : 146;
     var minStart = colonX + 6;
-    var secCenter = minStart + step + 46 + 11;
+    var secLeft = minStart + step + digitW + 3;
+    var secText = models.secondModel.seconds;
+    var secW = dc.getTextWidthInPixels(secText, medFont);
+    var secCenter = secLeft + secW / 2;
 
     if (dim) {
-      var cy = topY + 38;
+      var cy = topY + 36;
       Tide.ink(dc, Tide.PAPER, 1);
       if (twoDigitHour) {
-        dc.drawText(colonX - 6 - step - 23, cy, sleepFont, (time.hour / 10).toString(), MIDDLE);
+        dc.drawText(colonX - 6 - step - digitW / 2, cy, sleepFont, (time.hour / 10).toString(), MIDDLE);
       }
-      dc.drawText(colonX - 6 - 23, cy, sleepFont, (time.hour % 10).toString(), MIDDLE);
+      dc.drawText(colonX - 6 - digitW / 2, cy, sleepFont, (time.hour % 10).toString(), MIDDLE);
       Tide.ink(dc, Tide.SILVER, 1);
-      dc.drawText(minStart + 23, cy, sleepFont, (time.min / 10).toString(), MIDDLE);
-      dc.drawText(minStart + step + 23, cy, sleepFont, (time.min % 10).toString(), MIDDLE);
+      dc.drawText(minStart + digitW / 2, cy, sleepFont, (time.min / 10).toString(), MIDDLE);
+      dc.drawText(minStart + step + digitW / 2, cy, sleepFont, (time.min % 10).toString(), MIDDLE);
       Tide.ink(dc, Tide.SILVER, 1);
-      dc.drawCircle(colonX, cy - 15, 4);
-      dc.drawCircle(colonX, cy + 15, 4);
+      dc.drawRectangle(colonX - 3, cy - 17, 7, 7);
+      dc.drawRectangle(colonX - 3, cy + 10, 7, 7);
     } else {
       if (twoDigitHour) {
-        dc.drawBitmap(colonX - 6 - step - 46, topY, icons.hourDigit(icons.h0, time.hour / 10));
+        dc.drawBitmap(colonX - 6 - step - digitW, topY, icons.hourDigit(icons.h0, time.hour / 10));
       }
-      dc.drawBitmap(colonX - 6 - 46, topY, icons.hourDigit(icons.h1, time.hour % 10));
+      dc.drawBitmap(colonX - 6 - digitW, topY, icons.hourDigit(icons.h1, time.hour % 10));
       dc.drawBitmap(minStart, topY, icons.minDigit(icons.m0, time.min / 10));
       dc.drawBitmap(minStart + step, topY, icons.minDigit(icons.m1, time.min % 10));
-      drawCelColon(dc, colonX, topY + 36);
+      drawCelColon(dc, colonX, topY + 34);
     }
 
     if (models.dayModel.alarm) {
-      dc.drawBitmap(secCenter - 10, 136, icons.alarm.get(Rez.Drawables.Alarm));
+      dc.drawBitmap(secCenter - 10, topY + 21, icons.alarm.get(Rez.Drawables.Alarm));
     }
     if (!dim) {
-      var secText = models.secondModel.seconds;
       Tide.ink(dc, Tide.DROP, 1);
-      dc.drawText(secCenter + 2, 179, Graphics.FONT_SMALL, secText, MIDDLE);
+      dc.drawText(secLeft + 2, topY + 56, medFont, secText, LEFT);
       Tide.ink(dc, Tide.PAPER, 1);
-      dc.drawText(secCenter, 177, Graphics.FONT_SMALL, secText, MIDDLE);
+      dc.drawText(secLeft, topY + 54, medFont, secText, LEFT);
     }
   }
 
   private function drawCelColon(dc as Dc, x as Number, y as Number) as Void {
     for (var i = -1; i <= 1; i += 2) {
-      var dy = y + i * 15;
+      var dy = y + i * 14;
       Tide.ink(dc, Tide.DROP, 1);
-      dc.fillCircle(x + 2, dy + 2, 5);
+      dc.fillRectangle(x - 2, dy - 2, 9, 9);
       Tide.ink(dc, Tide.INK, 1);
-      dc.fillCircle(x, dy, 5);
+      dc.fillRectangle(x - 4, dy - 4, 9, 9);
       Tide.ink(dc, Tide.PEARL, 1);
-      dc.fillCircle(x, dy, 3);
+      dc.fillRectangle(x - 3, dy - 3, 7, 7);
       Tide.ink(dc, Tide.WHITE, 1);
-      dc.fillCircle(x - 1, dy - 1, 1);
+      dc.fillRectangle(x - 3, dy - 3, 7, 2);
     }
   }
 
   private function drawNotifications(dc as Dc, dim as Boolean) as Void {
     var second = models.secondModel;
-    dc.drawBitmap(314, 141, icons.notifBitmap(second.isPhoneConnected, dim));
+    dc.drawBitmap(298, 145, icons.notifBitmap(second.isPhoneConnected, dim));
     var textColor = dim || !second.isPhoneConnected
       ? (second.isPhoneConnected ? Tide.PAPER : Tide.AMBER)
       : Tide.INK;
     Tide.ink(dc, textColor, 1);
-    dc.drawText(342, 159, Graphics.FONT_SMALL,
+    dc.drawText(327, 163, medFont,
       second.doNotDisturb ? "-" : second.notificationCount.toString(), MIDDLE);
   }
 
-  private function drawWeather(dc as Dc) as Void {
+  private function drawWeatherZone(dc as Dc, now as Number, dim as Boolean) as Void {
     var weather = models.weatherModel;
+    graph.draw(dc, weather, now, dim);
+    drawWeatherRow(dc, weather);
+    drawWeatherInstruments(dc, weather, now, dim);
+  }
+
+  private function drawWeatherRow(dc as Dc, weather as WeatherModel) as Void {
     var sea = weather.seaTemperature;
     var water = sea == null ? models.minuteModel.altitude : sea;
     var text = weather.temperature + weather.windSpeed + water + (sea == null ? "" : weather.waveHeight);
     var weatherIcon = icons.weatherBitmap(weather.condition);
     var icon = weatherIcon != null;
     var iconsCount = (icon ? 2 : 1) + (weather.windDirection == null ? 0 : 1) + (sea != null && weather.waveDirection != null ? 1 : 0);
-    var gaps = (sea == null ? 24 : 30) + iconsCount * 26;
-    var font = Graphics.FONT_TINY;
-    if (dc.getTextWidthInPixels(text, font) + gaps > 296) {
-      font = Graphics.FONT_XTINY;
+    var gaps = (sea == null ? 20 : 26) + iconsCount * 26;
+    var font = smallFont;
+    if (dc.getTextWidthInPixels(text, font) + gaps > 276) {
+      font = miniFont;
     }
     var x = (390 - dc.getTextWidthInPixels(text, font) - gaps) / 2;
     var y = 292;
@@ -345,31 +309,98 @@ class UndertowView extends WatchUi.WatchFace {
       dc.drawBitmap(x - 3, y - 12, weatherIcon);
       x += 28;
     }
-    Tide.ink(dc, Tide.PAPER, 2);
+    Tide.ink(dc, Tide.PAPER, 1);
     dc.drawText(x, y, font, weather.temperature, LEFT);
-    x += dc.getTextWidthInPixels(weather.temperature, font) + 6;
+    x += dc.getTextWidthInPixels(weather.temperature, font) + 5;
     var wind = weather.windDirection;
     if (wind != null) {
       Tide.bearing(dc, x + 9, y, wind, Tide.PEARL);
       x += 24;
     }
-    Tide.ink(dc, Tide.SILVER, 2);
+    Tide.ink(dc, Tide.SILVER, 1);
     dc.drawText(x, y, font, weather.windSpeed, LEFT);
-    x += dc.getTextWidthInPixels(weather.windSpeed, font) + 16;
+    x += dc.getTextWidthInPixels(weather.windSpeed, font) + 14;
     var seaIcon = icons.sea.get(sea == null ? Rez.Drawables.Mountains : Rez.Drawables.SeaWave);
     dc.drawBitmap(x - 3, y - 12, seaIcon);
     x += 28;
-    Tide.ink(dc, sea == null ? Tide.SILVER : Tide.SEA_HI, 2);
+    Tide.ink(dc, sea == null ? Tide.SILVER : Tide.SEA_HI, 1);
     dc.drawText(x, y, font, water, LEFT);
     if (sea != null) {
-      x += dc.getTextWidthInPixels(water, font) + 6;
+      x += dc.getTextWidthInPixels(water, font) + 5;
       var wave = weather.waveDirection;
       if (wave != null) {
         Tide.bearing(dc, x + 9, y, wave, Tide.SEA);
         x += 24;
       }
-      Tide.ink(dc, Tide.SEA_HI, 2);
+      Tide.ink(dc, Tide.SEA_HI, 1);
       dc.drawText(x, y, font, weather.waveHeight, LEFT);
+    }
+  }
+
+  private function drawWeatherInstruments(dc as Dc, weather as WeatherModel, now as Number, dim as Boolean) as Void {
+    var minute = models.minuteModel;
+    var pressure = weather.seaTemperature == null ? minute.seaLevelPressure : minute.pressure;
+    var event = models.sunTimes.next(now)[0];
+    var uv = weather.uvIndex;
+
+    var hasBaro = pressure != null;
+    var hasSun = event != null;
+    var hasUv = uv != null;
+    var sunTime = hasSun ? Utils.formatTimeMoment(event) : "";
+    var sunW = hasSun ? 24 + 5 + dc.getTextWidthInPixels(sunTime, smallFont) : 0;
+    var baroW = hasBaro ? 38 : 0;
+    var uvW = hasUv ? 32 : 0;
+
+    var totalW = baroW + sunW + uvW;
+    if (hasBaro && (hasSun || hasUv)) {
+      totalW += 12;
+    }
+    if (hasSun && hasUv) {
+      totalW += 10;
+    }
+    if (totalW == 0) {
+      return;
+    }
+
+    var x = 195 - totalW / 2;
+    var cy = 328;
+
+    if (hasBaro) {
+      if (!dim) {
+        dc.drawBitmap(x, cy - 19, icons.barometer.get(Rez.Drawables.BarometerDial));
+        Tide.pressureNeedle(dc, x + 18, cy - 1, pressure as Float);
+      } else {
+        Tide.pressureOutline(dc, x + 18, cy - 1, pressure as Float);
+      }
+      x += baroW + 12;
+    }
+
+    if (hasSun) {
+      var sunIcon = icons.sun.get(models.sunTimes.isSunrise(event) == true ? Rez.Drawables.SunRise : Rez.Drawables.SunSet);
+      dc.drawBitmap(x, cy - 10, sunIcon);
+      Tide.ink(dc, Tide.SUN, 1);
+      dc.drawText(x + 29, cy, smallFont, sunTime, LEFT);
+      x += sunW + 10;
+    }
+
+    if (hasUv) {
+      var uvVal = uv as Number;
+      var uvH = 24;
+      var uvY = cy - uvH / 2;
+      if (dim) {
+        Tide.drawComicOutline(dc, x, uvY, uvW, uvH, 3, Tide.uvDimColor(uvVal), 2);
+      } else {
+        Tide.ink(dc, Tide.DROP, 1);
+        dc.fillPolygon(Tide.chamferPoints(x + 2, uvY + 2, uvW, uvH, 3));
+        Tide.ink(dc, Tide.uvColor(uvVal), 1);
+        dc.fillPolygon(Tide.chamferPoints(x, uvY, uvW, uvH, 3));
+        Tide.ink(dc, Tide.uvHighlight(uvVal), 1);
+        dc.fillRectangle(x + 3, uvY + 1, uvW - 6, 3);
+        Tide.ink(dc, Tide.INK, 2);
+        Tide.strokePolygon(dc, Tide.chamferPoints(x, uvY, uvW, uvH, 3));
+        Tide.ink(dc, Tide.uvTextColor(uvVal), 1);
+      }
+      dc.drawText(x + uvW / 2, cy, smallFont, uvVal.toString(), MIDDLE);
     }
   }
 }

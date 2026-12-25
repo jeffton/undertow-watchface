@@ -30,7 +30,6 @@ class Icons {
   var notif as IconSlot = new IconSlot();
   var wingLeft as IconSlot = new IconSlot();
   var wingRight as IconSlot = new IconSlot();
-  var pace as IconSlot = new IconSlot();
   var star as IconSlot = new IconSlot();
 
   private const HOUR_IDS as Array<ResourceId> = [
