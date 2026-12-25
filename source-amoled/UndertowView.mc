@@ -84,11 +84,11 @@ class UndertowView extends WatchUi.WatchFace {
     }
     var uv = models.weatherModel.uvIndex;
     if (uv != null) {
-      var badgeColor = Tide.uvColor(uv);
-      Tide.ink(dc, badgeColor, 2);
       if (dim) {
+        Tide.ink(dc, Tide.uvDimColor(uv), 2);
         dc.drawRoundedRectangle(uvX, 60, 34, 26, 8);
       } else {
+        Tide.ink(dc, Tide.uvColor(uv), 2);
         dc.fillRoundedRectangle(uvX, 60, 34, 26, 8);
         Tide.ink(dc, Tide.uvTextColor(uv), 1);
       }
@@ -109,10 +109,10 @@ class UndertowView extends WatchUi.WatchFace {
     var radius = height / 2;
     var fill = completed > 0 && remainder == 0 ? width : Utils.scaleValue(remainder, steps.goal, width);
     if (!dim) {
-      Tide.ink(dc, Tide.STEPS_TRACK, 1);
+      Tide.ink(dc, Tide.TRACK, 1);
       dc.fillRoundedRectangle(64, top, width, height, radius);
     }
-    Tide.ink(dc, Tide.EMERALD, 2);
+    Tide.ink(dc, Tide.SAGE, 2);
     if (fill > 0) {
       dc.setClip(64, top, fill, height);
       dc.fillRoundedRectangle(64, top, width, height, radius);
@@ -146,7 +146,7 @@ class UndertowView extends WatchUi.WatchFace {
     for (var i = 0; i < 4; i++) {
       var sx = left + i * (segW + gap);
       if (!dim) {
-        Tide.ink(dc, Tide.ENERGY_TRACK, 1);
+        Tide.ink(dc, Tide.TRACK, 1);
         dc.fillRoundedRectangle(sx, top, segW, height, radius);
       }
       if (energy != null && energy > i * 25) {
@@ -167,63 +167,67 @@ class UndertowView extends WatchUi.WatchFace {
 
   private function drawLeftFlank(dc as Dc) as Void {
     var battery = Math.round(System.getSystemStats().battery).toNumber();
-    var fillColor = battery <= 15 ? Tide.CORAL : battery <= 25 ? Tide.AMBER : Tide.EMERALD;
-    Tide.ink(dc, Tide.SLATE, 2);
-    dc.drawRoundedRectangle(35, 121, 24, 12, 4);
-    dc.fillRoundedRectangle(59, 124, 3, 6, 1);
+    var fillColor = battery <= 15 ? Tide.CRIMSON : battery <= 25 ? Tide.AMBER : Tide.PEARL;
+    Tide.ink(dc, Tide.MUTED, 2);
+    dc.drawRoundedRectangle(30, 120, 24, 12, 4);
+    dc.fillRoundedRectangle(54, 123, 3, 6, 1);
     var charge = Utils.scaleValue(battery, 100, 18);
     if (charge > 0) {
       Tide.ink(dc, fillColor, 1);
-      dc.fillRoundedRectangle(38, 124, charge, 6, 2);
+      dc.fillRoundedRectangle(33, 123, charge, 6, 2);
     }
 
     var minute = models.minuteModel;
     var pressure = models.weatherModel.seaTemperature == null ? minute.seaLevelPressure : minute.pressure;
     if (pressure != null) {
-      dc.drawBitmap(25, 147, icons.barometer.get(Rez.Drawables.BarometerDial));
-      Tide.pressureNeedle(dc, 47, 169, pressure);
+      dc.drawBitmap(20, 143, icons.barometer.get(Rez.Drawables.BarometerDial));
+      Tide.pressureNeedle(dc, 42, 165, pressure);
     }
   }
 
   private function drawClock(dc as Dc, dim as Boolean) as Void {
     var time = models.secondModel.clockTime;
     var font = dim ? sleepFont : clockFont;
-    var x = time.hour < 10 ? 168 : 191;
+    var hourText = time.hour.toString();
+    var minText = time.min.format("%02d");
+    var x = time.hour < 10 ? 155 : 178;
     var y = 155;
     Tide.ink(dc, Tide.WHITE, 1);
-    dc.drawText(x - 9, y, font, time.hour.toString(), RIGHT);
-    Tide.ink(dc, Tide.AQUA, 1);
-    dc.drawText(x + 9, y, font, time.min.format("%02d"), LEFT);
+    dc.drawText(x - 7, y, font, hourText, RIGHT);
     Tide.ink(dc, Tide.SILVER, 1);
-    dc.fillCircle(x, y - 16, dim ? 3 : 4);
-    dc.fillCircle(x, y + 16, dim ? 3 : 4);
+    dc.drawText(x + 7, y, font, minText, LEFT);
+    Tide.ink(dc, Tide.MUTED, 1);
+    dc.fillCircle(x, y - 15, dim ? 3 : 4);
+    dc.fillCircle(x, y + 15, dim ? 3 : 4);
+    var secLeft = x + 7 + dc.getTextWidthInPixels(minText, font) + 4;
+    var secCenter = secLeft + 14;
     if (models.dayModel.alarm) {
-      dc.drawBitmap(330, 109, icons.alarm.get(Rez.Drawables.Alarm));
+      dc.drawBitmap(secCenter - 9, 142, icons.alarm.get(Rez.Drawables.Alarm));
     }
     if (!dim) {
       Tide.ink(dc, Tide.SILVER, 1);
-      dc.drawText(339, 144, Graphics.FONT_SMALL, models.secondModel.seconds, MIDDLE);
+      dc.drawText(secCenter, 182, Graphics.FONT_SMALL, models.secondModel.seconds, MIDDLE);
     }
   }
 
   private function drawNotifications(dc as Dc, dim as Boolean) as Void {
     var second = models.secondModel;
-    var color = second.isPhoneConnected ? (dim ? 0x5AA3FF : Tide.COBALT) : Tide.AMBER;
+    var color = second.isPhoneConnected ? (dim ? Tide.SILVER : Tide.PEARL) : Tide.AMBER;
     Tide.ink(dc, color, 2);
     if (dim || !second.isPhoneConnected) {
-      dc.drawRoundedRectangle(314, 164, 50, 34, 12);
+      dc.drawRoundedRectangle(322, 148, 48, 34, 12);
       Tide.ink(dc, Graphics.COLOR_BLACK, 4);
-      dc.drawLine(348, 198, 356, 198);
+      dc.drawLine(354, 182, 362, 182);
       Tide.ink(dc, color, 2);
-      dc.drawLine(347, 198, 362, 205);
-      dc.drawLine(362, 205, 357, 194);
+      dc.drawLine(353, 182, 368, 189);
+      dc.drawLine(368, 189, 363, 178);
       Tide.ink(dc, second.isPhoneConnected ? Tide.WHITE : Tide.AMBER, 1);
     } else {
-      dc.fillRoundedRectangle(314, 164, 50, 34, 12);
-      dc.fillPolygon([[344, 195], [362, 205], [356, 187]]);
-      Tide.ink(dc, Tide.WHITE, 1);
+      dc.fillRoundedRectangle(322, 148, 48, 34, 12);
+      dc.fillPolygon([[350, 179], [368, 189], [362, 171]]);
+      Tide.ink(dc, Graphics.COLOR_BLACK, 1);
     }
-    dc.drawText(339, 181, Graphics.FONT_SMALL,
+    dc.drawText(346, 165, Graphics.FONT_SMALL,
       second.doNotDisturb ? "-" : second.notificationCount.toString(), MIDDLE);
   }
 
@@ -261,17 +265,17 @@ class UndertowView extends WatchUi.WatchFace {
     var seaIcon = icons.sea.get(sea == null ? Rez.Drawables.Mountains : Rez.Drawables.SeaWave);
     dc.drawBitmap(x - 2, y - 11, seaIcon);
     x += 27;
-    Tide.ink(dc, Tide.OCEAN, 2);
+    Tide.ink(dc, sea == null ? Tide.SILVER : Tide.SEA, 2);
     dc.drawText(x, y, font, water, LEFT);
     if (sea != null) {
       x += dc.getTextWidthInPixels(water, font) + 6;
       var wave = weather.waveDirection;
       if (wave != null) {
-        Tide.ink(dc, Tide.TEAL, 1);
+        Tide.ink(dc, Tide.SEA_SOFT, 1);
         Tide.bearing(dc, x + 9, y, wave);
         x += 24;
       }
-      Tide.ink(dc, Tide.OCEAN, 2);
+      Tide.ink(dc, Tide.SEA, 2);
       dc.drawText(x, y, font, weather.waveHeight, LEFT);
     }
   }

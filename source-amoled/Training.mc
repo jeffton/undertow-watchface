@@ -11,18 +11,24 @@ module Training {
     var minute = models.minuteModel;
     var active = minute.activeMinutes;
     if (active.goal > 0) {
-      drawMinutes(dc, active, models.dayModel.weekday, dim);
+      drawMinutes(dc, active, models.dayModel.weekday, icons, dim);
     }
     if (models.dayModel.hasWorkoutToday) {
-      dc.drawBitmap(LEFT - 29, TOP, icons.wingLeft.get(Rez.Drawables.WingLeft));
-      dc.drawBitmap(LEFT + WIDTH + 5, TOP, icons.wingRight.get(Rez.Drawables.WingRight));
+      dc.drawBitmap(LEFT - 34, TOP - 1, icons.wingLeft.get(Rez.Drawables.WingLeft));
+      dc.drawBitmap(LEFT + WIDTH + 4, TOP - 1, icons.wingRight.get(Rez.Drawables.WingRight));
     }
     if (!dim && minute.recoveryTime > 0) {
       drawRecovery(dc, minute.recoveryTime);
     }
   }
 
-  function drawMinutes(dc as Dc, minutes as DailyWeekly, weekday as Number, dim as Boolean) as Void {
+  function drawMinutes(
+    dc as Dc,
+    minutes as DailyWeekly,
+    weekday as Number,
+    icons as Icons,
+    dim as Boolean
+  ) as Void {
     var goal = minutes.goal;
     var completed = minutes.weekly / goal;
     var progress = minutes.weekly % goal;
@@ -42,27 +48,33 @@ module Training {
     }
     if (filled > 0) {
       dc.setClip(LEFT, top, filled, height);
-      Tide.ink(dc, Tide.EMERALD, 1);
+      Tide.ink(dc, Tide.SAGE, 1);
       dc.fillRoundedRectangle(LEFT, top, WIDTH, height, radius);
+      if (!dim && filled > previous) {
+        dc.setClip(LEFT + previous, top, filled - previous, 3);
+        Tide.ink(dc, Tide.SAGE_GLOW, 1);
+        dc.fillRoundedRectangle(LEFT, top, WIDTH, height, radius);
+      }
       if (previous > 0) {
         dc.setClip(LEFT, top, previous, height);
-        Tide.ink(dc, Tide.INDIGO, 1);
+        Tide.ink(dc, Tide.SAGE_DEEP, 1);
         dc.fillRoundedRectangle(LEFT, top, WIDTH, height, radius);
       }
       dc.clearClip();
+      if (!dim && previous > 2 && filled - previous > 2) {
+        Tide.ink(dc, Graphics.COLOR_BLACK, 1);
+        dc.fillRectangle(LEFT + previous, top, 1, height);
+      }
     }
 
-    Tide.ink(dc, Tide.SUN, 1);
     if (completed == 0) {
       var marker = LEFT + Utils.scaleValue(weekday, 7, WIDTH);
-      dc.fillPolygon([[marker - 7, TOP - 12], [marker + 7, TOP - 12], [marker, TOP - 3]]);
-      if (progress * 7 < weekday * goal) {
-        Tide.ink(dc, Graphics.COLOR_BLACK, 1);
-        dc.fillPolygon([[marker - 3, TOP - 10], [marker + 3, TOP - 10], [marker, TOP - 6]]);
-      }
+      var ahead = progress * 7 >= weekday * goal;
+      dc.drawBitmap(marker - 7, TOP - 12, icons.pace.get(ahead ? Rez.Drawables.PaceAhead : Rez.Drawables.PaceBehind));
     } else {
-      for (var j = 0; j < completed && j * 14 + 10 <= WIDTH; j++) {
-        Tide.star(dc, LEFT + 5 + j * 14, TOP - 8);
+      var starIcon = icons.star.get(Rez.Drawables.StarGoal);
+      for (var j = 0; j < completed && j * 15 + 14 <= WIDTH; j++) {
+        dc.drawBitmap(LEFT + j * 15, TOP - 15, starIcon);
       }
     }
   }
@@ -73,11 +85,11 @@ module Training {
     var filled = Utils.scaleValue(hours, days * 24, WIDTH);
     var top = 356;
     var height = 6;
-    Tide.ink(dc, Tide.RECOVERY_TRACK, 1);
+    Tide.ink(dc, Tide.TRACK, 1);
     dc.fillRoundedRectangle(LEFT, top, WIDTH, height, 3);
     if (filled > 0) {
       dc.setClip(right - filled, top, filled, height);
-      Tide.ink(dc, Tide.LAVENDER, 1);
+      Tide.ink(dc, 0x8A939E, 1);
       dc.fillRoundedRectangle(LEFT, top, WIDTH, height, 3);
       dc.clearClip();
     }

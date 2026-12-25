@@ -68,6 +68,6 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("font", nargs="?", type=Path, default=DEFAULT_FONT)
     args = parser.parse_args()
-    render(args.font, "tide-clock", 700, 52, 80)
-    render(args.font, "tide-sleep", 240, 52, 80)
+    render(args.font, "tide-clock", 700, 45, 76)
+    render(args.font, "tide-sleep", 240, 45, 76)
     make_mask()

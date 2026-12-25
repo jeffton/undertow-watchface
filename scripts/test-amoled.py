@@ -69,12 +69,13 @@ def check_training(before, after, cold):
     minutes_track = cold.crop(minutes_inner)
     assert steps_track.getbbox() and len(steps_track.getcolors()) == 1, "Empty steps track must be a solid colour"
     assert minutes_track.getbbox() and len(minutes_track.getcolors()) == 1, "Empty minutes track must be a solid colour"
-    assert len(before.crop(minutes_inner).getcolors()) == 3, "Expected previous days, today and the empty track"
+    colors = {rgb for _, rgb in before.crop(minutes_inner).getcolors()}
+    assert len(colors - {(0, 0, 0)}) == 3, "Expected previous days, today and the empty track"
     difference = ImageChops.difference(before.crop((117, 335, 273, 349)), after.crop((117, 335, 273, 349)))
     assert not difference.getbbox(), "Goal rollover lost today's share"
-    stars = after.crop((117, 321, 273, 334))
-    assert stars.crop((0, 0, 11, 13)).getbbox() and stars.crop((14, 0, 25, 13)).getbbox()
-    assert not stars.crop((26, 0, 156, 13)).getbbox(), "Unexpected marker after two goals"
+    stars = after.crop((117, 320, 273, 334))
+    assert stars.crop((0, 0, 14, 14)).getbbox() and stars.crop((15, 0, 29, 14)).getbbox()
+    assert not stars.crop((30, 0, 156, 14)).getbbox(), "Unexpected marker after two goals"
     recovery = after.crop((120, 358, 270, 359)).convert("L")
     assert len(recovery.tobytes().split(b"\x00" * 4)) == 4, "Expected four recovery days"
 
@@ -92,7 +93,7 @@ def check_modes(day, following, cold):
         "time": (80, 110, 310, 202),
         "stress": (200, 56, 270, 90),
         "pulse": (268, 56, 332, 90),
-        "notifications": (310, 160, 368, 208),
+        "notifications": (318, 144, 374, 194),
     }
     for folder in (day, following, cold):
         for name in ("watch-screen.png", "watch-screen-aod.png"):

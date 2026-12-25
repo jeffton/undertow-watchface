@@ -18,6 +18,9 @@
   <bitmap id="Alarm" filename="alarm.png" automaticPalette="false" dithering="none" compress="true" />
   <bitmap id="WingLeft" filename="wing-left.png" automaticPalette="false" dithering="none" compress="true" />
   <bitmap id="WingRight" filename="wing-right.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="PaceBehind" filename="pace-behind.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="PaceAhead" filename="pace-ahead.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="StarGoal" filename="star-goal.png" automaticPalette="false" dithering="none" compress="true" />
   <bitmap id="BarometerDial" filename="barometer-dial.png" automaticPalette="false" dithering="none" compress="true" />
   <bitmap id="BoltCyan" filename="bolt-cyan.png" automaticPalette="false" dithering="none" compress="true" />
   <bitmap id="BoltAmber" filename="bolt-amber.png" automaticPalette="false" dithering="none" compress="true" />

@@ -48,12 +48,12 @@ class ForecastPlot {
     if (sun != null) {
       drawSun(dc, sun, now);
     }
-    Tide.ink(dc, sleeping ? Tide.TRACK : 0x26445E, 1);
+    Tide.ink(dc, sleeping ? Tide.TRACK : 0x32373D, 1);
     dc.drawLine(LEFT, HORIZON, LEFT + SPAN, HORIZON);
     for (var j = 0; j <= 12; j++) {
       var x = LEFT + j * HOUR - offset;
       if (x >= LEFT && x <= LEFT + SPAN) {
-        Tide.ink(dc, Tide.SLATE, 1);
+        Tide.ink(dc, Tide.MUTED, 1);
         dc.fillCircle(x, HORIZON + 4, 1);
         var probability = cloud == null ? null : cloud.probabilityAt(hour + j * HOUR_SECONDS);
         if (probability != null && probability > 0) {
@@ -70,15 +70,15 @@ class ForecastPlot {
     var width = sleeping ? 2 : 6;
     var top = HORIZON - rain;
     if (sleeping) {
-      Tide.ink(dc, 0x2FA8FF, 1);
+      Tide.ink(dc, Tide.RAIN, 1);
       dc.fillRectangle(x - 1, top, 2, rain);
       return;
     }
     dc.setClip(x - 4, top, 8, rain);
-    Tide.ink(dc, 0x2299F5, 1);
+    Tide.ink(dc, Tide.RAIN, 1);
     dc.fillRoundedRectangle(x - width / 2, top, width, rain + 3, 3);
     if (rain >= 6) {
-      Tide.ink(dc, 0x80DAFF, 1);
+      Tide.ink(dc, 0x8CD0F0, 1);
       dc.fillRoundedRectangle(x - width / 2, top, width, 4, 2);
     }
     dc.clearClip();
@@ -107,7 +107,7 @@ class ForecastPlot {
     if (!lit) {
       return;
     }
-    var bands = [0x6B3C0A, 0x573008, 0x452506, 0x331B05, 0x221203, 0x140A02];
+    var bands = [0x54310A, 0x452808, 0x361F06, 0x281705, 0x1B1003, 0x100902];
     var top = Math.floor(minY).toNumber();
     var total = HORIZON - top;
     if (total <= 0) {
@@ -126,7 +126,7 @@ class ForecastPlot {
   }
 
   private function drawSmoothClouds(dc as Dc, cloud as CloudForecast, now as Number) as Void {
-    var colors = [0x7B8EB0, 0x4B6791, 0x294A6B];
+    var colors = [0x787D84, 0x565B61, 0x3A3E44];
     var centers = [11.0, 26.0, 41.0];
     var count = SPAN / STEP + 1;
     var shift = 16;
@@ -245,11 +245,11 @@ class ForecastPlot {
   private function drawSun(dc as Dc, sun as SunModel, now as Number) as Void {
     dc.setClip(LEFT, 0, SPAN + 1, HORIZON);
     if (!sleeping) {
-      strokeSun(dc, sun, now, 0x804A0D, 6);
+      strokeSun(dc, sun, now, 0x6E420E, 6);
     }
     strokeSun(dc, sun, now, Tide.SUN, sleeping ? 2 : 3);
     if (!sleeping) {
-      strokeSun(dc, sun, now, 0xFFE68A, 1);
+      strokeSun(dc, sun, now, 0xFCE4A6, 1);
     }
     dc.clearClip();
   }

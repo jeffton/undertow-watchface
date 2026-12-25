@@ -25,6 +25,8 @@ class Icons {
   var barometer as IconSlot = new IconSlot();
   var wingLeft as IconSlot = new IconSlot();
   var wingRight as IconSlot = new IconSlot();
+  var pace as IconSlot = new IconSlot();
+  var star as IconSlot = new IconSlot();
 
   function stressBitmap(value as Numeric?) as BitmapResource {
     if (value == null) {
