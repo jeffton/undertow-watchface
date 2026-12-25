@@ -22,7 +22,8 @@ def next_minute(code):
         .replace("self.minuteModel.recoveryTime = 17;", "self.minuteModel.recoveryTime = 96;")
         .replace("self.minuteModel.stress = 33;", "self.minuteModel.stress = 88;")
         .replace("self.secondModel.heartRate = 67;", "self.secondModel.heartRate = 199;")
-        .replace("new DailyWeekly(24000, 24000, 10000)", "new DailyWeekly(30000, 30000, 10000)")
+        .replace("new DailyWeekly(24000, 24000, 10000)", "new DailyWeekly(30000, 30000, 2500)")
+        .replace("self.minuteModel.bodyBattery = 88;", "self.minuteModel.bodyBattery = 100;")
         .replace("var layers = covers[i];", "var layers = [100, 100, 100];")
         .replace(
             "row[CloudForecast.ROW_INDEX] = (layers[0] << 16) | (layers[1] << 8) | layers[2];",
@@ -128,7 +129,7 @@ def check_forecast(day, following, cold, day_aod, following_aod, cold_aod):
 def check_training(before, after, after_aod, behind, triple, quad, cold):
     track_px = cold.getpixel(ring_point(75))
     assert track_px != (0, 0, 0), "Empty ring track must be non-black"
-    assert cold.getpixel((86, 82)) == track_px, "Empty steps stride cell must match track colour"
+    assert cold.getpixel((90, 82)) == track_px, "Empty steps stride cell must match track colour"
 
     prev_pt = ring_point(75, 187)
     weekday_seam = ring_point(360.0 / 7.0, 187)
@@ -165,7 +166,7 @@ def check_training(before, after, after_aod, behind, triple, quad, cold):
     assert triple.getpixel(prev_pt) == prev_px and triple.getpixel(today_pt) == today_px, "3x rollover lost ring share"
     assert quad.getpixel(prev_pt) == prev_px and quad.getpixel(today_pt) == today_px, "4x rollover lost ring share"
 
-    cx, cy = 111, 56
+    cx, cy = 269, 52
     dial_box = (cx - 13, cy - 13, cx + 14, cy + 14)
     assert not cold.crop(dial_box).getbbox(), "0h recovery must hide the dial"
     for deg in (45, 135, 225):
@@ -204,6 +205,14 @@ def check_circular_bounds(image):
                 assert math.hypot(x - 194.5, y - 194.5) <= 194.5, (x, y)
 
 
+def check_body_spacing(image, recovery_visible):
+    for gap in ((152, 74, 171, 97), (221, 74, 239, 97), (235, 44, 251, 61), (285, 44, 295, 61)):
+        assert not image.crop(gap).getbbox(), f"Body instrument encroaches on a gap at {gap}"
+
+    dial = image.crop((253, 37, 284, 67))
+    assert bool(dial.getbbox()) == recovery_visible, "Recovery must be on the right, and hidden at 0h"
+
+
 def check_modes(day, following, cold):
     regions = {
         "date": (120, 102, 270, 130),
@@ -216,6 +225,7 @@ def check_modes(day, following, cold):
         for name in ("watch-screen.png", "watch-screen-aod.png"):
             image = frame(folder, name)
             check_circular_bounds(image)
+            check_body_spacing(image, folder != cold)
             for label, box in regions.items():
                 assert image.crop(box).getbbox(), (folder, name, label)
             for label in ("stress", "pulse"):

@@ -8,6 +8,9 @@ import Toybox.WatchUi;
 class UndertowView extends WatchUi.WatchFace {
   private const MIDDLE as Number = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
   private const LEFT as Number = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
+  private const BODY_CENTER_X as Number = 195;
+  private const BODY_BAR_WIDTH as Number = 65;
+  private const STEP_BAR_X as Number = 84;
   private var models as IModelsRepository;
   private var icons as Icons = new Icons();
   private var graph as ForecastPlot = new ForecastPlot();
@@ -83,19 +86,19 @@ class UndertowView extends WatchUi.WatchFace {
   private function drawBodyZone(dc as Dc, dim as Boolean) as Void {
     var minute = models.minuteModel;
     var heart = icons.stressBitmap(minute.stress);
-    dc.drawBitmap(195 - heart.getWidth() / 2, 32, heart);
+    dc.drawBitmap(BODY_CENTER_X - heart.getWidth() / 2, 32, heart);
     Tide.ink(dc, Tide.PAPER, 1);
-    dc.drawText(195, 83, largeFont, models.secondModel.heartRate.toString(), MIDDLE);
+    dc.drawText(BODY_CENTER_X, 83, largeFont, models.secondModel.heartRate.toString(), MIDDLE);
 
-    drawSteps(dc, 56, minute.steps, dim);
-    drawBodyBattery(dc, 225, minute.bodyBattery, dim);
+    drawSteps(dc, STEP_BAR_X, minute.steps, dim);
+    drawBodyBattery(dc, 2 * BODY_CENTER_X - STEP_BAR_X - BODY_BAR_WIDTH, minute.bodyBattery, dim);
     if (minute.recoveryTime > 0) {
-      Training.drawRecoveryDial(dc, 111, 56, minute.recoveryTime, icons, dim);
+      Training.drawRecoveryDial(dc, 269, 52, minute.recoveryTime, icons, dim);
     }
   }
 
   private function drawSteps(dc as Dc, left as Number, steps as DailyWeekly, dim as Boolean) as Void {
-    dc.drawBitmap(left, 74, icons.shoe.get(Rez.Drawables.StepsShoe));
+    dc.drawBitmap(left - 26, 74, icons.shoe.get(Rez.Drawables.StepsShoe));
     if (steps.goal <= 0) {
       return;
     }
@@ -106,16 +109,15 @@ class UndertowView extends WatchUi.WatchFace {
       ratio = 1.0;
     }
 
-    var startX = left + 25;
     var top = dim ? 77 : 75;
     var h = dim ? 10 : 14;
-    var segW = 8;
     var gap = 3;
     var skew = 3;
+    var segW = (BODY_BAR_WIDTH - 4 * gap - skew) / 5;
     var progressCells = ratio * 5.0;
 
     for (var i = 0; i < 5; i++) {
-      var bx = startX + i * (segW + gap);
+      var bx = left + i * (segW + gap);
       var poly = [
         [bx + skew, top],
         [bx + skew + segW, top],
@@ -181,24 +183,22 @@ class UndertowView extends WatchUi.WatchFace {
       }
     }
 
-    var badgeX = startX + 5 * segW + 4 * gap + skew + 3;
+    var badgeX = left + BODY_BAR_WIDTH / 2;
     Tide.ink(dc, Tide.CORAL_HI, 2);
     if (completed == 1) {
-      dc.drawLine(badgeX, 82, badgeX + 4, 86);
-      dc.drawLine(badgeX + 4, 86, badgeX + 11, 78);
+      dc.drawLine(badgeX - 6, 56, badgeX - 2, 60);
+      dc.drawLine(badgeX - 2, 60, badgeX + 6, 52);
     } else if (completed > 1) {
-      dc.drawText(badgeX, 82, smallFont, completed.toString() + "×", LEFT);
+      dc.drawText(badgeX, 56, smallFont, completed.toString() + "×", MIDDLE);
     }
   }
 
-  private function drawBodyBattery(dc as Dc, left as Number, energy as Number?, dim as Boolean) as Void {
+  private function drawBodyBattery(dc as Dc, boxX as Number, energy as Number?, dim as Boolean) as Void {
     var color = Tide.energyColor(energy);
     var hi = Tide.energyHighlight(energy);
-    dc.drawBitmap(left, 73, icons.boltBitmap(energy));
-
-    var boxX = left + 16;
     var boxY = dim ? 75 : 73;
-    var boxW = 76;
+    var boxW = BODY_BAR_WIDTH;
+    dc.drawBitmap(boxX + boxW + 8, 73, icons.boltBitmap(energy));
     var boxH = dim ? 14 : 18;
     var nubY = boxY + (boxH - 8) / 2;
 
@@ -219,8 +219,8 @@ class UndertowView extends WatchUi.WatchFace {
     }
 
     var innerX = boxX + 3;
-    var segW = 16;
     var gap = 2;
+    var segW = (boxW - 6 - 3 * gap) / 4;
     var cellY = boxY + 3;
     var cellH = boxH - 6;
 
