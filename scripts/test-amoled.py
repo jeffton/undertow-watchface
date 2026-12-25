@@ -43,41 +43,58 @@ def frame(folder, name="watch-screen.png"):
         return image.convert("RGB")
 
 
-def check_forecast(day, following, cold):
+def has_grey_contour(image, box):
+    for _, (r, g, b) in image.crop(box).getcolors(maxcolors=4096):
+        if max(r, g, b) >= 80 and max(r, g, b) - min(r, g, b) <= 30:
+            return True
+    return False
+
+
+def check_forecast(day, following, cold, day_aod, following_aod, cold_aod):
     graph = (33, 210, 357, 259)
     assert not cold.crop(graph).getbbox(), "Forecast visible with no weather"
+    assert not cold_aod.crop(graph).getbbox(), "AOD forecast visible with no weather"
     plot = day.crop(graph).convert("L")
     for y in (7, 22, 37):
         assert min(plot.crop((0, y, plot.width, y + 1)).tobytes()) > 0, f"Gap in overcast band at y={y}"
+    for center_y in (217, 232, 247):
+        assert has_grey_contour(day_aod, (275, center_y - 8, 345, center_y + 8)), f"Grey cloud contour missing in AOD at y={center_y}"
 
-    track = cold.getpixel((130, 340))
+    track = cold.getpixel((130, 341))
     assert track != (0, 0, 0), "Empty track pixel must be non-black"
+    panel_bg = following.getpixel((345, 256))
     missing_mid_x = 257
     prev_mid_x = 230
     next_mid_x = 284
     for center_y in (217, 232, 247):
         assert following.getpixel((missing_mid_x, center_y)) == track, f"Missing track absent at y={center_y}"
-        assert following.getpixel((missing_mid_x, center_y - 5)) == (0, 0, 0), f"Missing hour leaked cloud fill at y={center_y}"
-        assert following.getpixel((prev_mid_x, center_y - 5)) != (0, 0, 0), f"Previous valid hour missing cloud at y={center_y}"
-        assert following.getpixel((next_mid_x, center_y - 5)) != (0, 0, 0), f"Next valid hour missing cloud at y={center_y}"
+        assert following.getpixel((missing_mid_x, center_y - 5)) == panel_bg, f"Missing hour leaked cloud fill at y={center_y}"
+        assert following.getpixel((prev_mid_x, center_y - 5)) != panel_bg, f"Previous valid hour missing cloud at y={center_y}"
+        assert following.getpixel((next_mid_x, center_y - 5)) != panel_bg, f"Next valid hour missing cloud at y={center_y}"
+        assert not has_grey_contour(following_aod, (missing_mid_x - 4, center_y - 8, missing_mid_x + 4, center_y - 4)), f"Missing hour leaked AOD cloud contour at y={center_y}"
+        assert has_grey_contour(following_aod, (prev_mid_x - 4, center_y - 8, prev_mid_x + 4, center_y - 4)), f"Previous valid hour missing AOD cloud contour at y={center_y}"
+        assert has_grey_contour(following_aod, (next_mid_x - 4, center_y - 8, next_mid_x + 4, center_y - 4)), f"Next valid hour missing AOD cloud contour at y={center_y}"
 
 
 def check_training(before, after, cold):
-    steps_inner = (70, 97, 154, 100)
-    minutes_inner = (126, 338, 264, 346)
+    steps_inner = (70, 95, 152, 98)
+    minutes_inner = (128, 340, 262, 346)
     steps_track = cold.crop(steps_inner)
     minutes_track = cold.crop(minutes_inner)
     assert steps_track.getbbox() and len(steps_track.getcolors()) == 1, "Empty steps track must be a solid colour"
     assert minutes_track.getbbox() and len(minutes_track.getcolors()) == 1, "Empty minutes track must be a solid colour"
-    colors = {rgb for _, rgb in before.crop(minutes_inner).getcolors()}
-    assert len(colors - {(0, 0, 0)}) == 3, "Expected previous days, today and the empty track"
-    difference = ImageChops.difference(before.crop((117, 335, 273, 349)), after.crop((117, 335, 273, 349)))
+    prev_px = before.getpixel((135, 342))
+    today_px = before.getpixel((180, 342))
+    empty_px = before.getpixel((250, 342))
+    assert empty_px == minutes_track.getpixel((0, 0)), "Unfilled portion must match empty track"
+    assert len({prev_px, today_px, empty_px}) == 3, "Expected distinct previous days, today and empty track colours"
+    difference = ImageChops.difference(before.crop((119, 334, 271, 349)), after.crop((119, 334, 271, 349)))
     assert not difference.getbbox(), "Goal rollover lost today's share"
-    stars = after.crop((117, 320, 273, 334))
-    assert stars.crop((0, 0, 14, 14)).getbbox() and stars.crop((15, 0, 29, 14)).getbbox()
-    assert not stars.crop((30, 0, 156, 14)).getbbox(), "Unexpected marker after two goals"
-    recovery = after.crop((120, 358, 270, 359)).convert("L")
-    assert len(recovery.tobytes().split(b"\x00" * 4)) == 4, "Expected four recovery days"
+    stars = after.crop((119, 318, 271, 332))
+    assert stars.crop((0, 0, 16, 14)).getbbox() and stars.crop((16, 0, 32, 14)).getbbox()
+    assert not stars.crop((33, 0, 152, 14)).getbbox(), "Unexpected marker after two goals"
+    recovery = after.crop((122, 359, 268, 360)).convert("L")
+    assert len(recovery.tobytes().split(b"\x08" * 4)) == 4, "Expected four recovery days"
 
 
 def check_circular_bounds(image):
@@ -93,7 +110,7 @@ def check_modes(day, following, cold):
         "time": (80, 110, 310, 202),
         "stress": (200, 56, 270, 90),
         "pulse": (268, 56, 332, 90),
-        "notifications": (318, 144, 374, 194),
+        "notifications": (314, 141, 372, 187),
     }
     for folder in (day, following, cold):
         for name in ("watch-screen.png", "watch-screen-aod.png"):
@@ -118,6 +135,6 @@ if __name__ == "__main__":
         capture(day, overcast, DEVICE)
         capture(following, next_minute, DEVICE)
         capture(cold, cold_start, DEVICE)
-        check_forecast(frame(day), frame(following), frame(cold))
+        check_forecast(frame(day), frame(following), frame(cold), frame(day, "watch-screen-aod.png"), frame(following, "watch-screen-aod.png"), frame(cold, "watch-screen-aod.png"))
         check_training(frame(day), frame(following), frame(cold))
         check_modes(day, following, cold)

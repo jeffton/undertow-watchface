@@ -16,6 +16,10 @@ class IconSlot {
 }
 
 class Icons {
+  var h0 as IconSlot = new IconSlot();
+  var h1 as IconSlot = new IconSlot();
+  var m0 as IconSlot = new IconSlot();
+  var m1 as IconSlot = new IconSlot();
   var stress as IconSlot = new IconSlot();
   var sun as IconSlot = new IconSlot();
   var weather as IconSlot = new IconSlot();
@@ -23,10 +27,40 @@ class Icons {
   var bolt as IconSlot = new IconSlot();
   var alarm as IconSlot = new IconSlot();
   var barometer as IconSlot = new IconSlot();
+  var notif as IconSlot = new IconSlot();
   var wingLeft as IconSlot = new IconSlot();
   var wingRight as IconSlot = new IconSlot();
   var pace as IconSlot = new IconSlot();
   var star as IconSlot = new IconSlot();
+
+  private const HOUR_IDS as Array<ResourceId> = [
+    Rez.Drawables.DigitH0, Rez.Drawables.DigitH1, Rez.Drawables.DigitH2,
+    Rez.Drawables.DigitH3, Rez.Drawables.DigitH4, Rez.Drawables.DigitH5,
+    Rez.Drawables.DigitH6, Rez.Drawables.DigitH7, Rez.Drawables.DigitH8,
+    Rez.Drawables.DigitH9
+  ];
+
+  private const MIN_IDS as Array<ResourceId> = [
+    Rez.Drawables.DigitM0, Rez.Drawables.DigitM1, Rez.Drawables.DigitM2,
+    Rez.Drawables.DigitM3, Rez.Drawables.DigitM4, Rez.Drawables.DigitM5,
+    Rez.Drawables.DigitM6, Rez.Drawables.DigitM7, Rez.Drawables.DigitM8,
+    Rez.Drawables.DigitM9
+  ];
+
+  function hourDigit(slot as IconSlot, digit as Number) as BitmapResource {
+    return slot.get(HOUR_IDS[digit % 10]);
+  }
+
+  function minDigit(slot as IconSlot, digit as Number) as BitmapResource {
+    return slot.get(MIN_IDS[digit % 10]);
+  }
+
+  function notifBitmap(connected as Boolean, dim as Boolean) as BitmapResource {
+    if (dim) {
+      return notif.get(connected ? Rez.Drawables.NotifAod : Rez.Drawables.NotifAodOffline);
+    }
+    return notif.get(connected ? Rez.Drawables.NotifBubble : Rez.Drawables.NotifOffline);
+  }
 
   function stressBitmap(value as Numeric?) as BitmapResource {
     if (value == null) {

@@ -1,4 +1,4 @@
-"""Generate smooth, anti-aliased RGBA PNG icons for Instinct 3 AMOLED via rsvg-convert."""
+"""Generate cel-shaded, ink-outlined 3D comic RGBA PNG icons for Instinct 3 AMOLED."""
 
 from pathlib import Path
 import subprocess
@@ -7,14 +7,15 @@ import tempfile
 from PIL import Image
 
 OUT = Path(__file__).resolve().parents[1] / "resources-amoled/drawables"
+INK = "#080A0E"
 
 
 def render_svg(svg, width, height, filename):
     OUT.mkdir(parents=True, exist_ok=True)
-    oversample = 2
+    oversample = 3
     with tempfile.TemporaryDirectory() as work:
         src = Path(work) / "icon.svg"
-        big = Path(work) / "icon-2x.png"
+        big = Path(work) / "icon-3x.png"
         src.write_text(svg, encoding="utf-8")
         subprocess.run(
             ["rsvg-convert", "-w", str(width * oversample), "-h", str(height * oversample), "-o", str(big), str(src)],
@@ -26,383 +27,359 @@ def render_svg(svg, width, height, filename):
 
 
 HEART_PATH = (
-    "M32 26.2 "
-    "C32 26.2 21.2 19.3 19.6 12.6 "
-    "C18.5 8.1 21.8 4.4 26.0 4.4 "
-    "C28.8 4.4 30.9 5.9 32.0 8.0 "
-    "C33.1 5.9 35.2 4.4 38.0 4.4 "
-    "C42.2 4.4 45.5 8.1 44.4 12.6 "
-    "C42.8 19.3 32 26.2 32 26.2 Z"
+    "M32 26.5 "
+    "C32 26.5 21.0 19.6 19.4 12.6 "
+    "C18.3 8.0 21.7 4.2 26.0 4.2 "
+    "C28.8 4.2 30.9 5.8 32.0 8.0 "
+    "C33.1 5.8 35.2 4.2 38.0 4.2 "
+    "C42.3 4.2 45.7 8.0 44.6 12.6 "
+    "C43.0 19.6 32 26.5 32 26.5 Z"
 )
 
-BOLT_LEFT = "M16.2 8.2 L9.2 8.2 L12.4 14.2 L7.8 14.2 L15.6 25.4 L13.4 17.0 L17.6 17.0 Z"
-BOLT_RIGHT = "M47.8 8.2 L54.8 8.2 L51.6 14.2 L56.2 14.2 L48.4 25.4 L50.6 17.0 L46.4 17.0 Z"
+BOLT_LEFT = "M16.4 8.0 L8.8 8.0 L12.2 14.0 L7.4 14.0 L15.6 25.4 L13.4 16.8 L17.6 16.8 Z"
+BOLT_RIGHT = "M47.6 8.0 L55.2 8.0 L51.8 14.0 L56.6 14.0 L48.4 25.4 L50.6 16.8 L46.4 16.8 Z"
 
-SPARKS_SVG = """
-  <g fill="url(#sparkGrad)">
-    <path d="M5.6 7.5 L7.0 9.8 L4.4 10.6 L3.2 8.5 Z" />
-    <path d="M7.0 19.8 L8.5 22.0 L5.8 23.6 L4.5 21.3 Z" />
-    <path d="M19.2 22.0 L20.8 23.6 L18.8 25.6 L17.4 23.8 Z" />
-    <path d="M58.4 7.5 L57.0 9.8 L59.6 10.6 L60.8 8.5 Z" />
-    <path d="M57.0 19.8 L55.5 22.0 L58.2 23.6 L59.5 21.3 Z" />
-    <path d="M44.8 22.0 L43.2 23.6 L45.2 25.6 L46.6 23.8 Z" />
+
+def sparks_svg(fill, hi):
+    return f"""
+  <g stroke="{INK}" stroke-width="1.3" stroke-linejoin="round">
+    <path d="M5.2 6.8 L7.2 9.4 L4.4 10.6 L2.6 8.2 Z" fill="{hi}"/>
+    <path d="M6.8 19.6 L8.6 22.0 L5.8 23.8 L4.0 21.2 Z" fill="{fill}"/>
+    <path d="M19.0 21.8 L20.8 23.6 L18.6 25.8 L16.8 23.8 Z" fill="{hi}"/>
+    <path d="M58.8 6.8 L56.8 9.4 L59.6 10.6 L61.4 8.2 Z" fill="{hi}"/>
+    <path d="M57.2 19.6 L55.4 22.0 L58.2 23.8 L60.0 21.2 Z" fill="{fill}"/>
+    <path d="M45.0 21.8 L43.2 23.6 L45.4 25.8 L47.2 23.8 Z" fill="{hi}"/>
   </g>
 """
 
 
-def stress_svg(kind):
-    if kind == "null":
-        return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 30">
-  <defs>
-    <linearGradient id="hg" x1="25%" y1="10%" x2="75%" y2="95%">
-      <stop offset="0%" stop-color="#949DA6"/>
-      <stop offset="100%" stop-color="#58616B"/>
-    </linearGradient>
-  </defs>
-  <path d="{HEART_PATH}" fill="url(#hg)"/>
-</svg>"""
-
-    if kind == "rest":
-        return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 30">
-  <defs>
-    <linearGradient id="hg" x1="20%" y1="5%" x2="80%" y2="95%">
-      <stop offset="0%" stop-color="#7FD0E4"/>
-      <stop offset="55%" stop-color="#489EB8"/>
-      <stop offset="100%" stop-color="#296C85"/>
-    </linearGradient>
-  </defs>
-  <g fill="none" stroke-linecap="round">
-    <path d="M15.2 6.8 A14.5 14.5 0 0 0 15.2 23.2" stroke="#53A8C2" stroke-width="2.2" opacity="0.85"/>
-    <path d="M48.8 6.8 A14.5 14.5 0 0 1 48.8 23.2" stroke="#53A8C2" stroke-width="2.2" opacity="0.85"/>
-    <path d="M10.4 9.2 A19 19 0 0 0 10.4 20.8" stroke="#316F85" stroke-width="1.8" opacity="0.58"/>
-    <path d="M53.6 9.2 A19 19 0 0 1 53.6 20.8" stroke="#316F85" stroke-width="1.8" opacity="0.58"/>
-  </g>
-  <path d="{HEART_PATH}" fill="url(#hg)"/>
-  <ellipse cx="26.5" cy="9.5" rx="2.8" ry="1.6" transform="rotate(-25 26.5 9.5)" fill="#FFFFFF" opacity="0.25"/>
-</svg>"""
-
-    if kind == "low":
-        return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 30">
-  <defs>
-    <linearGradient id="hg" x1="20%" y1="5%" x2="80%" y2="95%">
-      <stop offset="0%" stop-color="#F5CE6C"/>
-      <stop offset="55%" stop-color="#E69E35"/>
-      <stop offset="100%" stop-color="#C27218"/>
-    </linearGradient>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FCE492"/>
-      <stop offset="100%" stop-color="#E5A232"/>
-    </linearGradient>
-  </defs>
-  <path d="{BOLT_LEFT}" fill="url(#bg)"/>
-  <path d="{BOLT_RIGHT}" fill="url(#bg)"/>
-  <path d="{HEART_PATH}" fill="url(#hg)"/>
-  <ellipse cx="26.5" cy="9.5" rx="2.8" ry="1.6" transform="rotate(-25 26.5 9.5)" fill="#FFFFFF" opacity="0.25"/>
-</svg>"""
-
-    if kind == "medium":
-        return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 30">
-  <defs>
-    <linearGradient id="hg" x1="20%" y1="5%" x2="80%" y2="95%">
-      <stop offset="0%" stop-color="#F28F55"/>
-      <stop offset="55%" stop-color="#E35D2E"/>
-      <stop offset="100%" stop-color="#B33416"/>
-    </linearGradient>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FAD67A"/>
-      <stop offset="100%" stop-color="#E87429"/>
-    </linearGradient>
-    <linearGradient id="sparkGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FCECA8"/>
-      <stop offset="100%" stop-color="#EDB94A"/>
-    </linearGradient>
-  </defs>
-  {SPARKS_SVG}
-  <path d="{BOLT_LEFT}" fill="url(#bg)"/>
-  <path d="{BOLT_RIGHT}" fill="url(#bg)"/>
-  <path d="{HEART_PATH}" fill="url(#hg)"/>
-  <ellipse cx="26.5" cy="9.5" rx="2.8" ry="1.6" transform="rotate(-25 26.5 9.5)" fill="#FFFFFF" opacity="0.22"/>
-</svg>"""
-
+def cel_heart_svg(base_col, shadow_col, rim_col, extra_back="", extra_front=""):
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 30">
   <defs>
-    <linearGradient id="hg" x1="20%" y1="5%" x2="80%" y2="95%">
-      <stop offset="0%" stop-color="#F05972"/>
-      <stop offset="55%" stop-color="#DC2646"/>
-      <stop offset="100%" stop-color="#9E102B"/>
-    </linearGradient>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#F7C768"/>
-      <stop offset="100%" stop-color="#E84B2C"/>
-    </linearGradient>
-    <linearGradient id="sparkGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FCF0B3"/>
-      <stop offset="100%" stop-color="#F0C254"/>
-    </linearGradient>
+    <clipPath id="hc"><path d="{HEART_PATH}"/></clipPath>
   </defs>
-  {SPARKS_SVG}
-  <path d="{BOLT_LEFT}" fill="url(#bg)"/>
-  <path d="{BOLT_RIGHT}" fill="url(#bg)"/>
-  <path d="{HEART_PATH}" fill="url(#hg)"/>
-  <path d="M31.0 7.6 L35.8 7.6 L32.6 13.8 L36.6 13.8 L29.6 24.4 L31.6 16.4 L27.8 16.4 Z" fill="#0B0B0D"/>
-  <path d="M31.6 8.3 L34.6 8.3 L31.9 14.0 L35.2 14.0 L30.6 21.8 L32.1 15.8 L29.0 15.8 Z" fill="#18050A"/>
+  {extra_back}
+  <g transform="translate(1.8 2.0)">
+    <path d="{HEART_PATH}" fill="#1E2329" stroke="{INK}" stroke-width="1.8" stroke-linejoin="round"/>
+  </g>
+  <path d="{HEART_PATH}" fill="{base_col}"/>
+  <g clip-path="url(#hc)">
+    <path d="M46 6 C43 17 34 22 21 24 L47 29 Z" fill="{shadow_col}"/>
+    <path d="M21 12 C21 7.5 24 5.8 27.5 6.0" fill="none" stroke="{rim_col}" stroke-width="2.1" stroke-linecap="round"/>
+    <ellipse cx="25.8" cy="9.4" rx="2.7" ry="1.5" transform="rotate(-24 25.8 9.4)" fill="#FFFFFF" opacity="0.82"/>
+  </g>
+  <path d="{HEART_PATH}" fill="none" stroke="{INK}" stroke-width="2.0" stroke-linejoin="round"/>
+  {extra_front}
 </svg>"""
+
+
+def stress_svg(kind):
+    if kind == "null":
+        return cel_heart_svg("#8A939E", "#5A626B", "#B7BFC9")
+
+    if kind == "rest":
+        ripples = f"""
+  <g fill="none" stroke-linecap="round">
+    <path d="M14.8 6.8 A14.5 14.5 0 0 0 14.8 23.2" stroke="{INK}" stroke-width="4.4"/>
+    <path d="M14.8 6.8 A14.5 14.5 0 0 0 14.8 23.2" stroke="#6AC7E0" stroke-width="2.2"/>
+    <path d="M49.2 6.8 A14.5 14.5 0 0 1 49.2 23.2" stroke="{INK}" stroke-width="4.4"/>
+    <path d="M49.2 6.8 A14.5 14.5 0 0 1 49.2 23.2" stroke="#6AC7E0" stroke-width="2.2"/>
+    <path d="M9.6 9.5 A19 19 0 0 0 9.6 20.5" stroke="{INK}" stroke-width="3.6"/>
+    <path d="M9.6 9.5 A19 19 0 0 0 9.6 20.5" stroke="#3D85A1" stroke-width="1.8"/>
+    <path d="M54.4 9.5 A19 19 0 0 1 54.4 20.5" stroke="{INK}" stroke-width="3.6"/>
+    <path d="M54.4 9.5 A19 19 0 0 1 54.4 20.5" stroke="#3D85A1" stroke-width="1.8"/>
+  </g>"""
+        return cel_heart_svg("#4CA4C4", "#2B6A85", "#9EE6F7", extra_back=ripples)
+
+    if kind == "low":
+        bolts = f"""
+  <g stroke="{INK}" stroke-width="1.8" stroke-linejoin="round">
+    <path d="{BOLT_LEFT}" fill="#F2BA38"/>
+    <path d="{BOLT_RIGHT}" fill="#F2BA38"/>
+  </g>"""
+        return cel_heart_svg("#F0AE35", "#C27518", "#FFE68A", extra_back=bolts)
+
+    if kind == "medium":
+        bolts = f"""
+  {sparks_svg("#F2B83B", "#FFF099")}
+  <g stroke="{INK}" stroke-width="1.8" stroke-linejoin="round">
+    <path d="{BOLT_LEFT}" fill="#F28530"/>
+    <path d="{BOLT_RIGHT}" fill="#F28530"/>
+  </g>"""
+        return cel_heart_svg("#EB6834", "#B33916", "#FFB57A", extra_back=bolts)
+
+    bolts = f"""
+  {sparks_svg("#F2BE42", "#FFF4A8")}
+  <g stroke="{INK}" stroke-width="1.8" stroke-linejoin="round">
+    <path d="{BOLT_LEFT}" fill="#F05632"/>
+    <path d="{BOLT_RIGHT}" fill="#F05632"/>
+  </g>"""
+    crack = f"""
+  <path d="M31.0 7.4 L36.0 7.4 L32.6 13.8 L36.8 13.8 L29.4 24.6 L31.6 16.4 L27.6 16.4 Z" fill="{INK}"/>
+  <path d="M31.7 8.4 L34.4 8.4 L31.9 13.8 L35.0 13.8 L30.7 21.4 L32.0 15.8 L29.2 15.8 Z" fill="#FFE680"/>"""
+    return cel_heart_svg("#E3304F", "#9E122C", "#FF8FA3", extra_back=bolts, extra_front=crack)
 
 
 def sun_event_svg(sunrise):
     chevron = (
-        '<path d="M7.2 6.2 L11.0 2.0 L14.8 6.2" fill="none" stroke="#F5D378" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+        f'<path d="M7.2 6.8 L12.0 2.0 L16.8 6.8" fill="none" stroke="{INK}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>'
+        '<path d="M7.2 6.8 L12.0 2.0 L16.8 6.8" fill="none" stroke="#FFE073" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
         if sunrise
-        else '<path d="M7.2 2.4 L11.0 6.6 L14.8 2.4" fill="none" stroke="#E59835" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+        else f'<path d="M7.2 2.4 L12.0 7.2 L16.8 2.4" fill="none" stroke="{INK}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>'
+        '<path d="M7.2 2.4 L12.0 7.2 L16.8 2.4" fill="none" stroke="#ED972E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
     )
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 18">
-  <defs>
-    <linearGradient id="sg" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#F7DC88"/>
-      <stop offset="100%" stop-color="#E59A2E"/>
-    </linearGradient>
-  </defs>
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 20">
   {chevron}
-  <path d="M4.6 14.4 A6.4 6.4 0 0 1 17.4 14.4 Z" fill="url(#sg)"/>
-  <rect x="1.4" y="15.0" width="19.2" height="2.0" rx="1.0" fill="#E3A43B"/>
+  <path d="M5.2 15.2 A6.8 6.8 0 0 1 18.8 15.2 Z" fill="#F2AE30" stroke="{INK}" stroke-width="1.9" stroke-linejoin="round"/>
+  <path d="M7.4 13.8 A4.8 4.8 0 0 1 13.6 9.8" fill="none" stroke="#FFF0A6" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="1.6" y="15.0" width="20.8" height="3.2" rx="1.6" fill="#EBA42E" stroke="{INK}" stroke-width="1.6"/>
 </svg>"""
 
 
 def wave_svg():
-    return """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 22">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 24">
   <defs>
-    <linearGradient id="wg" x1="15%" y1="10%" x2="85%" y2="95%">
-      <stop offset="0%" stop-color="#65C0D9"/>
-      <stop offset="55%" stop-color="#3389AD"/>
-      <stop offset="100%" stop-color="#1C5675"/>
-    </linearGradient>
-    <linearGradient id="foam" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#EDF8FC"/>
-      <stop offset="100%" stop-color="#9BD9E8"/>
-    </linearGradient>
+    <clipPath id="wc"><path d="M2.2 17.4 C5.0 15.2 6.6 9.2 10.2 5.4 C13.0 2.6 17.0 2.2 19.6 4.4 C21.2 5.8 21.4 8.0 19.8 9.2 C18.6 7.8 16.6 7.4 15.0 8.6 C13.4 9.8 13.2 12.6 14.8 14.4 C16.4 16.2 19.6 17.0 25.8 17.0 L25.8 20.6 C25.8 21.2 25.3 21.6 24.7 21.6 L3.2 21.6 C2.6 21.6 2.2 21.2 2.2 20.6 Z"/></clipPath>
   </defs>
-  <path d="M1.5 16.5 C4.2 14.5 6.0 9.0 9.4 5.4 C12.0 2.7 15.8 2.2 18.2 4.2 C19.8 5.5 20.0 7.6 18.6 8.8 C17.5 7.4 15.6 7.0 14.1 8.1 C12.4 9.3 12.2 12.0 13.7 13.8 C15.2 15.6 18.2 16.3 24.5 16.3 L24.5 19.6 C24.5 20.1 24.1 20.5 23.6 20.5 L2.4 20.5 C1.9 20.5 1.5 20.1 1.5 19.6 Z" fill="url(#wg)"/>
-  <path d="M9.6 5.6 C12.1 3.1 15.7 2.6 17.9 4.4 C19.2 5.4 19.4 7.0 18.4 8.1 C17.3 6.8 15.4 6.2 13.6 7.0 C12.2 7.6 11.2 8.7 10.6 9.8 C10.4 8.2 10.8 6.7 12.0 5.6 C11.1 5.6 10.2 5.9 9.6 5.6 Z" fill="url(#foam)"/>
+  <g transform="translate(1.2 1.2)">
+    <path d="M2.2 17.4 C5.0 15.2 6.6 9.2 10.2 5.4 C13.0 2.6 17.0 2.2 19.6 4.4 C21.2 5.8 21.4 8.0 19.8 9.2 C18.6 7.8 16.6 7.4 15.0 8.6 C13.4 9.8 13.2 12.6 14.8 14.4 C16.4 16.2 19.6 17.0 25.8 17.0 L25.8 20.6 L2.2 20.6 Z" fill="#172A36"/>
+  </g>
+  <g clip-path="url(#wc)">
+    <rect x="0" y="0" width="28" height="24" fill="#469FC0"/>
+    <path d="M2 18 L26 17.5 L26 22 L2 22 Z" fill="#235F7D"/>
+    <path d="M10.0 5.6 C12.8 3.0 16.8 2.6 19.2 4.6 C20.6 5.8 20.8 7.5 19.6 8.6 C18.4 7.2 16.2 6.6 14.4 7.5 C12.8 8.2 11.8 9.4 11.2 10.6 C11.0 8.8 11.4 7.2 12.8 6.0 Z" fill="#F5F9FC"/>
+  </g>
+  <path d="M2.2 17.4 C5.0 15.2 6.6 9.2 10.2 5.4 C13.0 2.6 17.0 2.2 19.6 4.4 C21.2 5.8 21.4 8.0 19.8 9.2 C18.6 7.8 16.6 7.4 15.0 8.6 C13.4 9.8 13.2 12.6 14.8 14.4 C16.4 16.2 19.6 17.0 25.8 17.0 L25.8 20.6 C25.8 21.2 25.3 21.6 24.7 21.6 L3.2 21.6 C2.6 21.6 2.2 21.2 2.2 20.6 Z" fill="none" stroke="{INK}" stroke-width="1.9" stroke-linejoin="round"/>
 </svg>"""
 
 
 def mountains_svg():
-    return """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 22">
-  <defs>
-    <linearGradient id="m1" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#939CA6"/>
-      <stop offset="100%" stop-color="#4D5660"/>
-    </linearGradient>
-    <linearGradient id="m2" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#727B85"/>
-      <stop offset="100%" stop-color="#363E47"/>
-    </linearGradient>
-  </defs>
-  <path d="M1.2 19.5 L9.8 3.6 Q10.4 2.5 11.0 3.6 L19.6 19.5 Z" fill="url(#m1)"/>
-  <path d="M10.4 3.4 L7.2 9.4 L9.2 8.4 L10.6 9.8 L12.0 8.5 L13.7 9.4 Z" fill="#F0F4F8"/>
-  <path d="M10.5 19.5 L17.3 8.0 Q17.9 7.0 18.5 8.0 L25.0 19.5 Z" fill="url(#m2)"/>
-  <path d="M17.9 7.8 L15.4 12.1 L17.0 11.4 L18.2 12.4 L19.4 11.5 L20.5 12.1 Z" fill="#E3E9EF"/>
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 24">
+  <polygon points="2.2,21.0 11.0,3.8 19.8,21.0" fill="#8C95A0"/>
+  <polygon points="11.0,3.8 19.8,21.0 12.6,21.0" fill="#525A64"/>
+  <polygon points="11.0,3.8 7.6,10.4 9.8,9.4 11.2,10.8 12.6,9.6 14.2,10.4" fill="#F5F7FA"/>
+  <polygon points="2.2,21.0 11.0,3.8 19.8,21.0" fill="none" stroke="{INK}" stroke-width="1.9" stroke-linejoin="round"/>
+  <polygon points="11.4,21.0 18.8,8.4 26.2,21.0" fill="#7C8590"/>
+  <polygon points="18.8,8.4 26.2,21.0 20.2,21.0" fill="#464E58"/>
+  <polygon points="18.8,8.4 16.2,12.9 17.8,12.2 19.0,13.2 20.2,12.4 21.4,12.9" fill="#E8EEF4"/>
+  <polygon points="11.4,21.0 18.8,8.4 26.2,21.0" fill="none" stroke="{INK}" stroke-width="1.9" stroke-linejoin="round"/>
 </svg>"""
 
 
 def rain_svg(heavy=True):
     drops = (
-        '<line x1="8.2" y1="16.5" x2="6.6" y2="21.6" stroke="url(#dg)" stroke-width="2.1" stroke-linecap="round"/>'
-        '<line x1="13.5" y1="16.5" x2="11.9" y2="22.4" stroke="url(#dg)" stroke-width="2.1" stroke-linecap="round"/>'
-        '<line x1="18.8" y1="16.5" x2="17.2" y2="21.6" stroke="url(#dg)" stroke-width="2.1" stroke-linecap="round"/>'
+        f'<line x1="8.6" y1="17.2" x2="6.8" y2="22.0" stroke="{INK}" stroke-width="4.0" stroke-linecap="round"/>'
+        '<line x1="8.6" y1="17.2" x2="6.8" y2="22.0" stroke="#5CBCE8" stroke-width="2.1" stroke-linecap="round"/>'
+        f'<line x1="14.2" y1="17.2" x2="12.4" y2="22.6" stroke="{INK}" stroke-width="4.0" stroke-linecap="round"/>'
+        '<line x1="14.2" y1="17.2" x2="12.4" y2="22.6" stroke="#5CBCE8" stroke-width="2.1" stroke-linecap="round"/>'
+        f'<line x1="19.8" y1="17.2" x2="18.0" y2="22.0" stroke="{INK}" stroke-width="4.0" stroke-linecap="round"/>'
+        '<line x1="19.8" y1="17.2" x2="18.0" y2="22.0" stroke="#5CBCE8" stroke-width="2.1" stroke-linecap="round"/>'
         if heavy
-        else '<line x1="10.4" y1="16.8" x2="9.0" y2="21.2" stroke="url(#dg)" stroke-width="2.0" stroke-linecap="round"/>'
-        '<line x1="16.6" y1="16.8" x2="15.2" y2="21.2" stroke="url(#dg)" stroke-width="2.0" stroke-linecap="round"/>'
+        else f'<line x1="11.0" y1="17.4" x2="9.4" y2="21.8" stroke="{INK}" stroke-width="4.0" stroke-linecap="round"/>'
+        '<line x1="11.0" y1="17.4" x2="9.4" y2="21.8" stroke="#5CBCE8" stroke-width="2.1" stroke-linecap="round"/>'
+        f'<line x1="17.4" y1="17.4" x2="15.8" y2="21.8" stroke="{INK}" stroke-width="4.0" stroke-linecap="round"/>'
+        '<line x1="17.4" y1="17.4" x2="15.8" y2="21.8" stroke="#5CBCE8" stroke-width="2.1" stroke-linecap="round"/>'
     )
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 24">
-  <defs>
-    <linearGradient id="cg" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#F2F5F8"/>
-      <stop offset="100%" stop-color="#A8B1BA"/>
-    </linearGradient>
-    <linearGradient id="dg" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#78C8EB"/>
-      <stop offset="100%" stop-color="#358AC2"/>
-    </linearGradient>
-  </defs>
-  <path d="M7.0 14.8 C4.2 14.8 2.2 12.9 2.2 10.4 C2.2 8.2 3.8 6.4 6.0 6.1 C6.8 3.4 9.3 1.6 12.4 1.6 C15.8 1.6 18.6 4.0 19.1 7.2 C21.6 7.4 23.6 9.3 23.6 11.4 C23.6 13.4 21.8 14.8 19.4 14.8 Z" fill="url(#cg)"/>
+    cloud = "M7.6 15.2 C4.6 15.2 2.4 13.2 2.4 10.6 C2.4 8.3 4.1 6.4 6.4 6.1 C7.3 3.4 9.9 1.6 13.2 1.6 C16.8 1.6 19.8 4.1 20.3 7.4 C22.9 7.6 25.0 9.6 25.0 11.7 C25.0 13.8 23.1 15.2 20.6 15.2 Z"
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 24">
+  <defs><clipPath id="rc"><path d="{cloud}"/></clipPath></defs>
   {drops}
+  <path d="{cloud}" fill="#ECEFF2"/>
+  <g clip-path="url(#rc)">
+    <path d="M2 11.2 C10 12.6 18 11.4 26 9.8 L26 16 L2 16 Z" fill="#AAB3BC"/>
+    <path d="M7.6 6.8 C9.2 4.0 11.6 3.0 14.4 3.2" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+  <path d="{cloud}" fill="none" stroke="{INK}" stroke-width="1.9" stroke-linejoin="round"/>
 </svg>"""
 
 
 def snow_svg():
-    arms = []
+    arms_ink = []
+    arms_fill = []
     for deg in range(0, 360, 60):
-        arms.append(
-            f'<g transform="rotate({deg} 13 12)">'
-            '<line x1="13" y1="12" x2="13" y2="2.6" stroke="url(#sg)" stroke-width="1.9" stroke-linecap="round"/>'
-            '<line x1="13" y1="6.4" x2="10.4" y2="4.2" stroke="#DCE5ED" stroke-width="1.5" stroke-linecap="round"/>'
-            '<line x1="13" y1="6.4" x2="15.6" y2="4.2" stroke="#DCE5ED" stroke-width="1.5" stroke-linecap="round"/>'
+        arms_ink.append(
+            f'<g transform="rotate({deg} 14 12)">'
+            f'<line x1="14" y1="12" x2="14" y2="2.8" stroke="{INK}" stroke-width="3.8" stroke-linecap="round"/>'
+            f'<line x1="14" y1="6.4" x2="11.2" y2="4.2" stroke="{INK}" stroke-width="3.2" stroke-linecap="round"/>'
+            f'<line x1="14" y1="6.4" x2="16.8" y2="4.2" stroke="{INK}" stroke-width="3.2" stroke-linecap="round"/>'
             "</g>"
         )
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 24">
-  <defs>
-    <linearGradient id="sg" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#F7FAFC"/>
-      <stop offset="100%" stop-color="#B0BDC9"/>
-    </linearGradient>
-  </defs>
-  {"".join(arms)}
-  <circle cx="13" cy="12" r="2.2" fill="#F7FAFC"/>
+        arms_fill.append(
+            f'<g transform="rotate({deg} 14 12)">'
+            '<line x1="14" y1="12" x2="14" y2="2.8" stroke="#DCE5EE" stroke-width="1.9" stroke-linecap="round"/>'
+            '<line x1="14" y1="6.4" x2="11.2" y2="4.2" stroke="#F7FAFC" stroke-width="1.5" stroke-linecap="round"/>'
+            '<line x1="14" y1="6.4" x2="16.8" y2="4.2" stroke="#F7FAFC" stroke-width="1.5" stroke-linecap="round"/>'
+            "</g>"
+        )
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 24">
+  {"".join(arms_ink)}
+  {"".join(arms_fill)}
+  <circle cx="14" cy="12" r="2.6" fill="#FFFFFF" stroke="{INK}" stroke-width="1.4"/>
 </svg>"""
 
 
 def fog_svg():
-    return """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 24">
-  <defs>
-    <linearGradient id="f1" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#9CA4AC" stop-opacity="0.6"/>
-      <stop offset="30%" stop-color="#DFE4E9"/>
-      <stop offset="100%" stop-color="#A8B0B8" stop-opacity="0.8"/>
-    </linearGradient>
-    <linearGradient id="f2" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#A8B0B8" stop-opacity="0.8"/>
-      <stop offset="65%" stop-color="#CCD2D8"/>
-      <stop offset="100%" stop-color="#8B939C" stop-opacity="0.55"/>
-    </linearGradient>
-  </defs>
-  <rect x="2.2" y="5.0" width="16.5" height="2.8" rx="1.4" fill="url(#f1)"/>
-  <rect x="7.0" y="10.6" width="16.8" height="2.8" rx="1.4" fill="url(#f2)"/>
-  <rect x="3.2" y="16.2" width="16.0" height="2.8" rx="1.4" fill="url(#f1)"/>
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 24">
+  <rect x="2.4" y="4.2" width="17.8" height="3.8" rx="1.9" fill="#DCE2E8" stroke="{INK}" stroke-width="1.6"/>
+  <rect x="7.6" y="10.0" width="18.0" height="3.8" rx="1.9" fill="#B5BFC9" stroke="{INK}" stroke-width="1.6"/>
+  <rect x="3.6" y="15.8" width="17.2" height="3.8" rx="1.9" fill="#929CA6" stroke="{INK}" stroke-width="1.6"/>
 </svg>"""
 
 
 def thunder_svg():
-    return """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 24">
-  <defs>
-    <linearGradient id="tg" x1="20%" y1="0%" x2="80%" y2="100%">
-      <stop offset="0%" stop-color="#FBE794"/>
-      <stop offset="50%" stop-color="#F0BA3E"/>
-      <stop offset="100%" stop-color="#DE8820"/>
-    </linearGradient>
-  </defs>
-  <path d="M15.6 1.8 L6.2 13.0 L12.0 13.0 L9.8 22.4 L19.8 10.6 L13.8 10.6 Z" fill="url(#tg)"/>
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 24">
+  <g transform="translate(1.4 1.4)">
+    <path d="M16.6 1.8 L6.8 13.0 L12.8 13.0 L10.4 22.4 L21.0 10.6 L14.8 10.6 Z" fill="#47300D"/>
+  </g>
+  <path d="M16.6 1.8 L6.8 13.0 L12.8 13.0 L10.4 22.4 L21.0 10.6 L14.8 10.6 Z" fill="#F2B435"/>
+  <path d="M16.6 1.8 L6.8 13.0 L12.8 13.0 L14.6 9.8 L15.6 5.2 Z" fill="#FFE88A"/>
+  <path d="M16.6 1.8 L6.8 13.0 L12.8 13.0 L10.4 22.4 L21.0 10.6 L14.8 10.6 Z" fill="none" stroke="{INK}" stroke-width="1.9" stroke-linejoin="round"/>
 </svg>"""
 
 
 def alarm_svg():
-    return """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
   <defs>
-    <linearGradient id="ag" x1="20%" y1="10%" x2="80%" y2="95%">
-      <stop offset="0%" stop-color="#F2D27E"/>
-      <stop offset="60%" stop-color="#D99E3A"/>
-      <stop offset="100%" stop-color="#A6721F"/>
-    </linearGradient>
+    <clipPath id="ac">
+      <path d="M10 4.0 C6.6 4.0 4.6 6.4 4.6 9.6 L4.6 12.2 L2.8 14.2 C2.5 14.6 2.8 15.2 3.4 15.2 L16.6 15.2 C17.2 15.2 17.5 14.6 17.2 14.2 L15.4 12.2 L15.4 9.6 C15.4 6.4 13.4 4.0 10 4.0 Z"/>
+    </clipPath>
   </defs>
-  <circle cx="9" cy="2.6" r="1.4" fill="#D99E3A"/>
-  <path d="M9 3.6 C5.8 3.6 4.0 5.9 4.0 8.8 L4.0 11.4 L2.4 13.2 C2.1 13.6 2.3 14.2 2.9 14.2 L15.1 14.2 C15.7 14.2 15.9 13.6 15.6 13.2 L14.0 11.4 L14.0 8.8 C14.0 5.9 12.2 3.6 9 3.6 Z" fill="url(#ag)"/>
-  <path d="M7.1 15.0 A2.0 2.0 0 0 0 10.9 15.0 Z" fill="#D99E3A"/>
+  <circle cx="10" cy="2.8" r="1.7" fill="#E8A430" stroke="{INK}" stroke-width="1.4"/>
+  <path d="M7.6 15.6 A2.4 2.4 0 0 0 12.4 15.6 Z" fill="#C97F1B" stroke="{INK}" stroke-width="1.4"/>
+  <path d="M10 4.0 C6.6 4.0 4.6 6.4 4.6 9.6 L4.6 12.2 L2.8 14.2 C2.5 14.6 2.8 15.2 3.4 15.2 L16.6 15.2 C17.2 15.2 17.5 14.6 17.2 14.2 L15.4 12.2 L15.4 9.6 C15.4 6.4 13.4 4.0 10 4.0 Z" fill="#F0AE35"/>
+  <g clip-path="url(#ac)">
+    <path d="M12.6 4 L18 4 L18 16 L10.2 16 C12.4 13 13.4 9 12.6 4 Z" fill="#C47C1A"/>
+    <path d="M6.4 11.4 L6.4 9.0 C6.4 6.9 7.6 5.6 9.2 5.4" fill="none" stroke="#FFF0A8" stroke-width="1.7" stroke-linecap="round"/>
+  </g>
+  <path d="M10 4.0 C6.6 4.0 4.6 6.4 4.6 9.6 L4.6 12.2 L2.8 14.2 C2.5 14.6 2.8 15.2 3.4 15.2 L16.6 15.2 C17.2 15.2 17.5 14.6 17.2 14.2 L15.4 12.2 L15.4 9.6 C15.4 6.4 13.4 4.0 10 4.0 Z" fill="none" stroke="{INK}" stroke-width="1.8" stroke-linejoin="round"/>
+</svg>"""
+
+
+def barometer_svg():
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <circle cx="25.2" cy="25.4" r="20.6" fill="#2A3038" stroke="{INK}" stroke-width="1.8"/>
+  <circle cx="23.0" cy="23.0" r="20.4" fill="#8C96A2"/>
+  <path d="M8.6 8.6 A20.4 20.4 0 0 0 37.4 37.4 A20.4 20.4 0 0 1 8.6 8.6 Z" fill="#58616C"/>
+  <path d="M8.8 36.8 A20.4 20.4 0 0 1 36.8 8.8 L34.0 11.6 A16.4 16.4 0 0 0 11.6 34.0 Z" fill="#D5DCE4"/>
+  <circle cx="23.0" cy="23.0" r="20.4" fill="none" stroke="{INK}" stroke-width="2.1"/>
+  <circle cx="23.0" cy="23.0" r="15.8" fill="#F0EEE6" stroke="{INK}" stroke-width="1.8"/>
+  <path d="M10.4 32.0 A15.8 15.8 0 0 0 35.6 14.0 A15.8 15.8 0 0 1 10.4 32.0 Z" fill="#D2D6DC"/>
+  <path d="M12.2 17.0 A12.2 12.2 0 0 1 20.4 10.6" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+  <rect x="22.0" y="8.4" width="2.0" height="4.2" rx="1.0" fill="{INK}"/>
+  <rect x="22.2" y="34.2" width="1.6" height="3.0" rx="0.8" fill="#6F7780"/>
+  <rect x="8.6" y="22.2" width="3.0" height="1.6" rx="0.8" fill="#6F7780"/>
+  <rect x="34.4" y="22.2" width="3.0" height="1.6" rx="0.8" fill="#6F7780"/>
+</svg>"""
+
+
+def notif_bubble_svg(mode):
+    bubble = (
+        "M15.0 3.0 L41.0 3.0 C47.6 3.0 52.4 7.8 52.4 14.2 L52.4 23.0 "
+        "C52.4 29.4 47.6 34.2 41.0 34.2 L40.6 34.2 L46.2 41.4 L32.2 34.2 "
+        "L15.0 34.2 C8.4 34.2 3.6 29.4 3.6 23.0 L3.6 14.2 C3.6 7.8 8.4 3.0 15.0 3.0 Z"
+    )
+    if mode == "connected":
+        return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 46">
+  <defs><clipPath id="bc"><path d="{bubble}"/></clipPath></defs>
+  <g transform="translate(2.6 2.6)">
+    <path d="{bubble}" fill="#414954" stroke="{INK}" stroke-width="1.8" stroke-linejoin="round"/>
+  </g>
+  <path d="{bubble}" fill="#F6F3EB"/>
+  <g clip-path="url(#bc)">
+    <path d="M53 16 C51 28 42 33 24 33 L4 33 L4 44 L54 44 Z" fill="#D5DBE2"/>
+    <path d="M11 6.4 L39 6.4" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round"/>
+  </g>
+  <path d="{bubble}" fill="none" stroke="{INK}" stroke-width="2.2" stroke-linejoin="round"/>
+</svg>"""
+    if mode == "offline":
+        return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 46">
+  <g transform="translate(2.6 2.6)">
+    <path d="{bubble}" fill="#4A2D10" stroke="{INK}" stroke-width="1.8" stroke-linejoin="round"/>
+  </g>
+  <path d="{bubble}" fill="#17130E" stroke="#E89235" stroke-width="2.6" stroke-linejoin="round"/>
+</svg>"""
+    stroke = "#C8D0D8" if mode == "aod" else "#E89235"
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 46">
+  <path d="{bubble}" fill="none" stroke="{stroke}" stroke-width="2.2" stroke-linejoin="round"/>
 </svg>"""
 
 
 def streak_svg(right=False):
-    transform = ' transform="translate(30 0) scale(-1 1)"' if right else ""
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 16">
-  <defs>
-    <linearGradient id="s1" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#2E6B47" stop-opacity="0.12"/>
-      <stop offset="52%" stop-color="#5EB880" stop-opacity="0.88"/>
-      <stop offset="100%" stop-color="#9BE8B5" stop-opacity="1"/>
-    </linearGradient>
-    <linearGradient id="s2" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#275E3E" stop-opacity="0.10"/>
-      <stop offset="52%" stop-color="#50A872" stop-opacity="0.82"/>
-      <stop offset="100%" stop-color="#84DCA3" stop-opacity="0.96"/>
-    </linearGradient>
-    <linearGradient id="s3" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#215035" stop-opacity="0.10"/>
-      <stop offset="55%" stop-color="#418F60" stop-opacity="0.75"/>
-      <stop offset="100%" stop-color="#6DC78F" stop-opacity="0.90"/>
-    </linearGradient>
-  </defs>
-  <g{transform}>
-    <path d="M1.2 2.4 C8.0 1.4 18.0 1.2 28.4 1.2 C29.1 1.2 29.6 1.7 29.6 2.4 L29.6 3.6 C29.6 4.3 29.1 4.7 28.4 4.7 L6.2 4.3 C3.2 4.2 1.2 3.4 1.2 2.4 Z" fill="url(#s1)"/>
-    <path d="M5.6 7.4 C11.5 6.5 19.6 6.3 28.4 6.3 C29.1 6.3 29.6 6.8 29.6 7.4 L29.6 8.5 C29.6 9.1 29.1 9.6 28.4 9.6 L10.2 9.2 C7.5 9.1 5.6 8.3 5.6 7.4 Z" fill="url(#s2)"/>
-    <path d="M11.4 12.4 C16.0 11.6 22.0 11.4 28.4 11.4 C29.1 11.4 29.6 11.9 29.6 12.5 L29.6 13.4 C29.6 14.0 29.1 14.4 28.4 14.4 L15.2 14.0 C12.9 13.9 11.4 13.2 11.4 12.4 Z" fill="url(#s3)"/>
+    transform = ' transform="translate(34 0) scale(-1 1)"' if right else ""
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 18">
+  <g{transform} stroke="{INK}" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M2.2 3.2 L31.6 1.6 C32.3 1.6 32.8 2.1 32.8 2.8 L32.8 4.8 C32.8 5.5 32.3 5.9 31.6 5.9 L7.4 5.4 C4.2 5.3 2.2 4.3 2.2 3.2 Z" fill="#6AC48E"/>
+    <path d="M7.6 8.4 L31.6 7.3 C32.3 7.3 32.8 7.8 32.8 8.5 L32.8 10.3 C32.8 11.0 32.3 11.4 31.6 11.4 L12.0 10.8 C9.2 10.7 7.6 9.6 7.6 8.4 Z" fill="#4E9E6E"/>
+    <path d="M14.2 13.6 L31.6 12.8 C32.3 12.8 32.8 13.3 32.8 14.0 L32.8 15.6 C32.8 16.2 32.3 16.6 31.6 16.6 L17.6 16.0 C15.4 15.9 14.2 14.8 14.2 13.6 Z" fill="#367550"/>
+  </g>
+  <g{transform} fill="none" stroke-linecap="round">
+    <line x1="10.0" y1="3.1" x2="30.6" y2="2.8" stroke="#BDF2CF" stroke-width="1.1"/>
+    <line x1="15.0" y1="8.6" x2="30.6" y2="8.4" stroke="#9CE3B6" stroke-width="1.0"/>
   </g>
 </svg>"""
 
 
 def pace_marker_svg(ahead):
-    top, bot = ("#FCE38E", "#E3982B") if ahead else ("#9DA6B0", "#6B747E")
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 10">
-  <defs>
-    <linearGradient id="pg" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="{top}"/>
-      <stop offset="100%" stop-color="{bot}"/>
-    </linearGradient>
-  </defs>
-  <path d="M2.2 1.2 L11.8 1.2 Q12.8 1.2 12.2 2.1 L7.6 8.4 Q7.0 9.2 6.4 8.4 L1.8 2.1 Q1.2 1.2 2.2 1.2 Z" fill="url(#pg)"/>
+    light, dark, rim = ("#FAD055", "#CC7F18", "#FFF3B0") if ahead else ("#A8B1BC", "#68717C", "#DCE3EB")
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 14">
+  <g transform="translate(1.2 1.3)">
+    <path d="M2.4 1.8 L15.6 1.8 L9.0 11.2 Z" fill="#282E36"/>
+  </g>
+  <path d="M2.4 1.8 L15.6 1.8 L9.0 11.2 Z" fill="{light}"/>
+  <path d="M9.0 1.8 L15.6 1.8 L9.0 11.2 Z" fill="{dark}"/>
+  <line x1="4.0" y1="3.1" x2="9.0" y2="3.1" stroke="{rim}" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M2.4 1.8 L15.6 1.8 L9.0 11.2 Z" fill="none" stroke="{INK}" stroke-width="1.8" stroke-linejoin="round"/>
 </svg>"""
 
 
 def star_goal_svg():
-    return """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14">
-  <defs>
-    <linearGradient id="stg" x1="20%" y1="5%" x2="80%" y2="95%">
-      <stop offset="0%" stop-color="#FCE596"/>
-      <stop offset="55%" stop-color="#F0B13D"/>
-      <stop offset="100%" stop-color="#D4841E"/>
-    </linearGradient>
-  </defs>
-  <path d="M7.0 1.0 L8.7 4.6 L12.7 5.1 L9.7 7.8 L10.5 11.8 L7.0 9.8 L3.5 11.8 L4.3 7.8 L1.3 5.1 L5.3 4.6 Z" fill="url(#stg)" stroke-linejoin="round"/>
+    pts = "8.0,1.2 10.0,5.2 14.4,5.8 11.2,8.9 12.0,13.4 8.0,11.2 4.0,13.4 4.8,8.9 1.6,5.8 6.0,5.2"
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <g transform="translate(1.0 1.1)">
+    <polygon points="{pts}" fill="#3D290D"/>
+  </g>
+  <polygon points="{pts}" fill="#F5BC3B"/>
+  <polygon points="8.0,1.2 10.0,5.2 14.4,5.8 11.2,8.9 12.0,13.4 8.0,11.2" fill="#D4841A"/>
+  <polygon points="8.0,2.4 6.6,5.6 3.2,6.0 6.2,7.4 8.0,5.4" fill="#FFF1A8"/>
+  <polygon points="{pts}" fill="none" stroke="{INK}" stroke-width="1.6" stroke-linejoin="round"/>
 </svg>"""
 
 
-def barometer_svg():
-    return """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44">
-  <defs>
-    <radialGradient id="dial" cx="35%" cy="30%" r="72%">
-      <stop offset="0%" stop-color="#DCE1E6"/>
-      <stop offset="65%" stop-color="#B0B8C0"/>
-      <stop offset="100%" stop-color="#87909A"/>
-    </radialGradient>
-  </defs>
-  <circle cx="22" cy="22" r="20.2" fill="url(#dial)" stroke="#525A63" stroke-width="1.5"/>
-  <rect x="21.1" y="3.2" width="1.8" height="3.8" rx="0.9" fill="#2A3036" opacity="0.65"/>
-</svg>"""
-
-
-def mini_bolt_svg(top_color, bottom_color):
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 16">
-  <defs>
-    <linearGradient id="mb" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="{top_color}"/>
-      <stop offset="100%" stop-color="{bottom_color}"/>
-    </linearGradient>
-  </defs>
-  <path d="M7.6 1.0 L2.0 8.8 L5.8 8.8 L4.4 15.0 L10.0 7.2 L6.2 7.2 Z" fill="url(#mb)"/>
+def mini_bolt_svg(light, dark):
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 18">
+  <path d="M9.0 1.0 L1.8 9.8 L6.4 9.8 L4.8 17.0 L12.2 7.8 L7.6 7.8 Z" fill="{light}"/>
+  <path d="M7.6 7.8 L12.2 7.8 L4.8 17.0 L6.4 9.8 Z" fill="{dark}"/>
+  <path d="M9.0 1.0 L1.8 9.8 L6.4 9.8 L4.8 17.0 L12.2 7.8 L7.6 7.8 Z" fill="none" stroke="{INK}" stroke-width="1.2" stroke-linejoin="round"/>
 </svg>"""
 
 
 def main():
     for kind in ("null", "rest", "low", "medium", "high"):
         render_svg(stress_svg(kind), 64, 30, f"stress-{kind}.png")
-    render_svg(sun_event_svg(True), 22, 18, "sun-rise.png")
-    render_svg(sun_event_svg(False), 22, 18, "sun-set.png")
-    render_svg(wave_svg(), 26, 22, "sea-wave.png")
-    render_svg(mountains_svg(), 26, 22, "mountains.png")
-    render_svg(rain_svg(True), 26, 24, "weather-rain.png")
-    render_svg(rain_svg(False), 26, 24, "weather-rain-light.png")
-    render_svg(snow_svg(), 26, 24, "weather-snow.png")
-    render_svg(fog_svg(), 26, 24, "weather-fog.png")
-    render_svg(thunder_svg(), 26, 24, "weather-thunder.png")
-    render_svg(alarm_svg(), 18, 18, "alarm.png")
-    render_svg(streak_svg(False), 30, 16, "wing-left.png")
-    render_svg(streak_svg(True), 30, 16, "wing-right.png")
-    render_svg(pace_marker_svg(False), 14, 10, "pace-behind.png")
-    render_svg(pace_marker_svg(True), 14, 10, "pace-ahead.png")
-    render_svg(star_goal_svg(), 14, 14, "star-goal.png")
-    render_svg(barometer_svg(), 44, 44, "barometer-dial.png")
-    render_svg(mini_bolt_svg("#80D0E6", "#3C9BB5"), 12, 16, "bolt-cyan.png")
-    render_svg(mini_bolt_svg("#FAD678", "#E08826"), 12, 16, "bolt-amber.png")
-    render_svg(mini_bolt_svg("#F06E80", "#CF2E46"), 12, 16, "bolt-crimson.png")
-    render_svg(mini_bolt_svg("#9AA3AD", "#68717A"), 12, 16, "bolt-slate.png")
+    render_svg(sun_event_svg(True), 24, 20, "sun-rise.png")
+    render_svg(sun_event_svg(False), 24, 20, "sun-set.png")
+    render_svg(wave_svg(), 28, 24, "sea-wave.png")
+    render_svg(mountains_svg(), 28, 24, "mountains.png")
+    render_svg(rain_svg(True), 28, 24, "weather-rain.png")
+    render_svg(rain_svg(False), 28, 24, "weather-rain-light.png")
+    render_svg(snow_svg(), 28, 24, "weather-snow.png")
+    render_svg(fog_svg(), 28, 24, "weather-fog.png")
+    render_svg(thunder_svg(), 28, 24, "weather-thunder.png")
+    render_svg(alarm_svg(), 20, 20, "alarm.png")
+    render_svg(barometer_svg(), 48, 48, "barometer-dial.png")
+    render_svg(notif_bubble_svg("connected"), 58, 46, "notif-bubble.png")
+    render_svg(notif_bubble_svg("offline"), 58, 46, "notif-offline.png")
+    render_svg(notif_bubble_svg("aod"), 58, 46, "notif-aod.png")
+    render_svg(notif_bubble_svg("aod-offline"), 58, 46, "notif-aod-offline.png")
+    render_svg(streak_svg(False), 34, 18, "wing-left.png")
+    render_svg(streak_svg(True), 34, 18, "wing-right.png")
+    render_svg(pace_marker_svg(False), 18, 14, "pace-behind.png")
+    render_svg(pace_marker_svg(True), 18, 14, "pace-ahead.png")
+    render_svg(star_goal_svg(), 16, 16, "star-goal.png")
+    render_svg(mini_bolt_svg("#9BE8FA", "#4DB4D4"), 14, 18, "bolt-cyan.png")
+    render_svg(mini_bolt_svg("#FAD678", "#D98324"), 14, 18, "bolt-amber.png")
+    render_svg(mini_bolt_svg("#F26D7F", "#C42942"), 14, 18, "bolt-crimson.png")
+    render_svg(mini_bolt_svg("#A2ABB5", "#656E78"), 14, 18, "bolt-slate.png")
 
 
 if __name__ == "__main__":
