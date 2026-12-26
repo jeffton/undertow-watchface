@@ -273,9 +273,9 @@ class ForecastPlot {
   }
 
   private function drawSmoothClouds(dc as Dc, cloud as CloudForecast, now as Number, dim as Boolean) as Void {
-    var bodies = [0x828B96, 0x5E6670, 0x404750];
-    var rims = [0xC6CFD9, 0x98A2AD, 0x717A85];
-    var outlines = [0xB4BDC7, 0x89929D, 0x626B75];
+    var bodies = [0xA2ABB5, 0x858E99, 0x6A737E];
+    var rims = [0xDFE5EC, 0xC2CBD4, 0xA6B0BC];
+    var outlines = [0xCED6DF, 0xB1BAC4, 0x959FAA];
     var centers = [10.0, 24.0, 38.0];
     var count = SPAN / STEP + 1;
     var covers = new Array<Float>[count];

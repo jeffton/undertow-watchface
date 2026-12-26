@@ -165,7 +165,8 @@ class UndertowView extends WatchUi.WatchFace {
   }
 
   private function drawSteps(dc as Dc, boxX as Number, steps as DailyWeekly, dim as Boolean) as Void {
-    dc.drawBitmap(boxX - 26, 74, icons.shoe.get(Rez.Drawables.StepsShoe));
+    var shoe = icons.shoe.get(Rez.Drawables.StepsShoe);
+    dc.drawBitmap(boxX + (BODY_BAR_WIDTH - shoe.getWidth()) / 2, 95, shoe);
     if (steps.goal <= 0) {
       return;
     }
@@ -252,7 +253,8 @@ class UndertowView extends WatchUi.WatchFace {
     var boxW = BODY_BAR_WIDTH;
     var boxH = dim ? 16 : 20;
     var nubY = boxY + (boxH - 8) / 2;
-    dc.drawBitmap(boxX + boxW + 7, 73, icons.boltBitmap(energy));
+    var bolt = icons.boltBitmap(energy);
+    dc.drawBitmap(boxX + (boxW - bolt.getWidth()) / 2, 95, bolt);
 
     drawBarFrame(dc, boxX, boxY, boxW, boxH, dim);
     if (dim) {

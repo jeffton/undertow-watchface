@@ -53,6 +53,7 @@ def cold_start(code):
         .replace("new DailyWeekly(24000, 24000, 10000)", "new DailyWeekly(0, 0, 10000)")
         .replace("new DailyWeekly(50, 150, 300)", "new DailyWeekly(0, 0, 300)")
         .replace("self.dayModel.hasWorkoutToday = true;", "self.dayModel.hasWorkoutToday = false;")
+        .replace("self.dayModel.weekday = 3;", "self.dayModel.weekday = 6;")
         .replace("self.minuteModel.recoveryTime = 17;", "self.minuteModel.recoveryTime = 0;")
         .replace("self.minuteModel.stress = 33;", "self.minuteModel.stress = null;")
         .replace("self.secondModel.heartRate = 67;", 'self.secondModel.heartRate = "--";')
@@ -67,9 +68,9 @@ def frame(folder, name="watch-screen.png"):
         return image.convert("RGB")
 
 
-def has_grey_contour(image, box):
+def has_grey_contour(image, box, min_luma=130):
     for _, (r, g, b) in image.crop(box).getcolors(maxcolors=4096):
-        if max(r, g, b) >= 80 and max(r, g, b) - min(r, g, b) <= 30:
+        if max(r, g, b) >= min_luma and max(r, g, b) - min(r, g, b) <= 30:
             return True
     return False
 
@@ -111,7 +112,7 @@ def check_forecast(day, following, cold, day_aod, following_aod, cold_aod):
             assert rgb != panel_bg, f"Gap in overcast band at ({x}, {y}): {rgb}"
         for x in range(120, 200):
             r, g, b = plot_rgb.getpixel((x, y))
-            assert max(r, g, b) >= 50 and max(r, g, b) - min(r, g, b) <= 25, f"Expected cloud pixel at ({x}, {y}): {(r, g, b)}"
+            assert max(r, g, b) >= 100 and max(r, g, b) - min(r, g, b) <= 25, f"Expected bright cloud pixel at ({x}, {y}): {(r, g, b)}"
     def blue_width(img, cx, y):
         return sum(1 for x in range(cx - 4, cx + 5) if img.getpixel((x, y))[2] > img.getpixel((x, y))[0] + 40)
     light_w = blue_width(day, 61, 258)
@@ -214,9 +215,11 @@ def check_circular_bounds(image):
 
 
 def check_body_spacing(image, recovery_visible):
-    for gap in ((152, 74, 171, 97), (221, 74, 239, 97), (235, 44, 251, 61), (285, 44, 295, 61)):
+    for gap in ((70, 72, 83, 96), (152, 74, 171, 97), (221, 74, 239, 97), (312, 74, 326, 94), (235, 44, 251, 61), (285, 44, 295, 61)):
         assert not image.crop(gap).getbbox(), f"Body instrument encroaches on a gap at {gap}"
 
+    assert image.crop((103, 95, 129, 115)).getbbox(), "Steps sneaker missing beneath steps bar"
+    assert image.crop((265, 95, 281, 116)).getbbox(), "Body Battery bolt missing beneath bar"
     dial = image.crop((253, 37, 284, 67))
     assert bool(dial.getbbox()) == recovery_visible, "Recovery must be on the right, and hidden at 0h"
 
@@ -272,6 +275,10 @@ def check_modes(day, following, cold):
         offline_box = (315, 118, 339, 142)
         bubble_inner = (315, 157, 340, 173)
         if folder == cold:
+            sat_pace_pt = ring_point(6 * 360.0 / 7.0, 175)
+            sat_pace_box = (sat_pace_pt[0] - 6, sat_pace_pt[1] - 6, sat_pace_pt[0] + 6, sat_pace_pt[1] + 6)
+            assert active.crop(sat_pace_box).getbbox(), "Expected Saturday pace pointer on ring"
+            assert aod.crop(sat_pace_box).getbbox(), "Expected Saturday pace pointer in AOD"
             assert has_amber(active, offline_box), "Expected amber phone-offline icon above bubble when disconnected"
             assert has_amber(aod, offline_box), "Expected amber phone-offline icon in AOD when disconnected"
             assert not active.crop(bubble_inner).getbbox(), "Expected empty dashed DND bubble with no interior fill or text"

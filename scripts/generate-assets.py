@@ -397,13 +397,13 @@ def main():
     render_svg(notif_bubble_svg("dnd"), 60, 48, "notif-dnd.png")
     render_svg(phone_offline_svg(), 24, 24, "phone-offline.png")
     render_svg(phone_offline_svg(aod=True), 24, 24, "phone-offline-aod.png")
-    render_svg(shoe_svg(), 22, 16, "steps-shoe.png")
+    render_svg(shoe_svg(), 26, 20, "steps-shoe.png")
     render_svg(recovery_dial_svg(), 32, 32, "recovery-dial.png")
     render_svg(star_goal_svg(), 15, 15, "star-goal.png")
-    render_svg(mini_bolt_svg("#9BE8FA", "#4DB4D4"), 14, 18, "bolt-cyan.png")
-    render_svg(mini_bolt_svg("#FAD678", "#D98324"), 14, 18, "bolt-amber.png")
-    render_svg(mini_bolt_svg("#F26D7F", "#C42942"), 14, 18, "bolt-crimson.png")
-    render_svg(mini_bolt_svg("#A2ABB5", "#656E78"), 14, 18, "bolt-slate.png")
+    render_svg(mini_bolt_svg("#9BE8FA", "#4DB4D4"), 16, 21, "bolt-cyan.png")
+    render_svg(mini_bolt_svg("#FAD678", "#D98324"), 16, 21, "bolt-amber.png")
+    render_svg(mini_bolt_svg("#F26D7F", "#C42942"), 16, 21, "bolt-crimson.png")
+    render_svg(mini_bolt_svg("#A2ABB5", "#656E78"), 16, 21, "bolt-slate.png")
 
 
 if __name__ == "__main__":
