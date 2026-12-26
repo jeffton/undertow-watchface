@@ -218,8 +218,16 @@ def check_body_spacing(image, recovery_visible):
     for gap in ((70, 72, 83, 96), (152, 74, 171, 97), (221, 74, 239, 97), (312, 74, 326, 94), (235, 44, 251, 61), (285, 44, 295, 61)):
         assert not image.crop(gap).getbbox(), f"Body instrument encroaches on a gap at {gap}"
 
-    assert image.crop((103, 95, 129, 115)).getbbox(), "Steps sneaker missing beneath steps bar"
-    assert image.crop((265, 95, 281, 116)).getbbox(), "Body Battery bolt missing beneath bar"
+    shoe_box = (98, 94, 136, 122)
+    bolt_box = (262, 94, 286, 123)
+    shoe_bounds = image.crop(shoe_box).getbbox()
+    bolt_bounds = image.crop(bolt_box).getbbox()
+    assert shoe_bounds is not None, "Steps sneaker missing beneath steps bar"
+    assert bolt_bounds is not None, "Body Battery bolt missing beneath bar"
+    shoe_cx = shoe_box[0] + (shoe_bounds[0] + shoe_bounds[2]) / 2
+    bolt_cx = bolt_box[0] + (bolt_bounds[0] + bolt_bounds[2]) / 2
+    assert abs(shoe_cx - 116.5) <= 2.5, f"Steps sneaker off-center: {shoe_cx}"
+    assert abs(bolt_cx - 273.5) <= 2.5, f"Body Battery bolt off-center: {bolt_cx}"
     dial = image.crop((253, 37, 284, 67))
     assert bool(dial.getbbox()) == recovery_visible, "Recovery must be on the right, and hidden at 0h"
 
@@ -245,7 +253,7 @@ def check_modes(day, following, cold):
                 center = box[0] + (left + right) / 2
                 assert abs(center - 195) <= 4, (folder, name, label, center)
 
-    for border_pt in ((195, 102), (125, 117), (265, 117)):
+    for border_pt in ((195, 102), (142, 117), (248, 117)):
         assert frame(day).getpixel(border_pt) == (0, 0, 0), f"Unexpected date border pixel at {border_pt}"
         assert frame(day, "watch-screen-aod.png").getpixel(border_pt) == (0, 0, 0), f"Unexpected AOD date border pixel at {border_pt}"
 

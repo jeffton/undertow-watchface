@@ -186,7 +186,7 @@ module Training {
     var rMid = RING_R.toFloat();
     var rOut = 192.4;
     var rIn = 181.6;
-    var halfT = 7.4;
+    var halfT = 10.8;
 
     var mid = [CX + rMid * dx, CY + rMid * dy] as [Numeric, Numeric];
     var lead = [mid[0] + halfT * tx, mid[1] + halfT * ty] as [Numeric, Numeric];
@@ -209,10 +209,10 @@ module Training {
     Tide.ink(dc, 0xC97616, 1);
     dc.fillPolygon([mid, inner, tail]);
 
-    var pLead = [mid[0] + 2.8 * tx, mid[1] + 2.8 * ty] as [Numeric, Numeric];
-    var pTail = [mid[0] - 2.8 * tx, mid[1] - 2.8 * ty] as [Numeric, Numeric];
-    var pOut = [CX + (rMid + 2.1) * dx, CY + (rMid + 2.1) * dy] as [Numeric, Numeric];
-    var pIn = [CX + (rMid - 2.1) * dx, CY + (rMid - 2.1) * dy] as [Numeric, Numeric];
+    var pLead = [mid[0] + 4.2 * tx, mid[1] + 4.2 * ty] as [Numeric, Numeric];
+    var pTail = [mid[0] - 4.2 * tx, mid[1] - 4.2 * ty] as [Numeric, Numeric];
+    var pOut = [CX + (rMid + 2.4) * dx, CY + (rMid + 2.4) * dy] as [Numeric, Numeric];
+    var pIn = [CX + (rMid - 2.4) * dx, CY + (rMid - 2.4) * dy] as [Numeric, Numeric];
     Tide.ink(dc, Tide.WHITE, 1);
     dc.fillPolygon([pLead, pOut, pTail, pIn]);
 
