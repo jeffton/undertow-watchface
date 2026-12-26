@@ -288,7 +288,7 @@ def notif_bubble_svg(mode):
 </svg>"""
     if mode == "dnd":
         return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 62 50">
-  <path d="{bubble}" fill="none" stroke="#DCE1E6" stroke-width="2.4" stroke-dasharray="5.2 3.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+  <path d="{bubble}" fill="none" stroke="#8E97A2" stroke-width="2.0" stroke-dasharray="5.2 3.8" stroke-linecap="butt" stroke-linejoin="miter"/>
 </svg>"""
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 62 50">
   <path d="{bubble}" fill="none" stroke="#CFD6DF" stroke-width="2.2" stroke-linejoin="miter"/>

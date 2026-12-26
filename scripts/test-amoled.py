@@ -36,11 +36,17 @@ def behind_no_workout(code):
     return (
         code.replace("new DailyWeekly(50, 150, 300)", "new DailyWeekly(40, 100, 300)")
         .replace("self.minuteModel.hasWorkoutToday = true;", "self.minuteModel.hasWorkoutToday = false;")
+        .replace("self.secondModel.notificationCount = 2;", "self.secondModel.notificationCount = 0;")
+        .replace("self.secondModel.isPhoneConnected = true;", "self.secondModel.isPhoneConnected = false;")
     )
 
 
 def triple_goal(code):
-    return code.replace("new DailyWeekly(50, 150, 300)", "new DailyWeekly(50, 1050, 300)")
+    return (
+        code.replace("new DailyWeekly(50, 150, 300)", "new DailyWeekly(50, 1050, 300)")
+        .replace("self.secondModel.notificationCount = 2;", "self.secondModel.notificationCount = 0;")
+        .replace("self.secondModel.doNotDisturb = false;", "self.secondModel.doNotDisturb = true;")
+    )
 
 
 def quad_goal(code):
@@ -240,7 +246,7 @@ def check_body_spacing(image, recovery_visible):
     assert bool(dial.getbbox()) == recovery_visible, "Recovery must be on the right, and hidden at 0h"
 
 
-def check_modes(day, following, cold):
+def check_modes(day, following, behind, triple, cold):
     regions = {
         "date": (120, 102, 270, 130),
         "time": (75, 131, 315, 207),
@@ -299,10 +305,34 @@ def check_modes(day, following, cold):
             assert has_amber(aod, offline_box), "Expected amber phone-offline icon in AOD when disconnected"
             assert not active.crop(bubble_inner).getbbox(), "Expected empty dashed DND bubble with no interior fill or text"
             assert not aod.crop(bubble_inner).getbbox(), "Expected empty dashed DND bubble in AOD"
+            dnd_lit = [
+                max(rgb)
+                for count, rgb in active.crop((300, 146, 358, 194)).getcolors(maxcolors=4096)
+                if max(rgb) >= 60
+                for _ in range(count)
+            ]
+            assert dnd_lit, "Expected visible DND outline pixels"
+            dnd_avg = sum(dnd_lit) / len(dnd_lit)
+            assert 90 <= dnd_avg <= 165 and max(dnd_lit) <= 205, f"Expected toned-down DND outline, got avg={dnd_avg:.1f}, max={max(dnd_lit)}"
         else:
             assert not active.crop(offline_box).getbbox(), "Unexpected phone-offline icon when connected"
             assert not aod.crop(offline_box).getbbox(), "Unexpected AOD phone-offline icon when connected"
             assert active.crop(bubble_inner).getbbox(), "Expected filled notification bubble when not in DND"
+
+    for name in ("watch-screen.png", "watch-screen-aod.png"):
+        zero_offline = frame(behind, name)
+        assert not zero_offline.crop(regions["notifications"]).getbbox(), (name, "Notification bubble must be hidden at 0 when not in DND")
+        assert has_amber(zero_offline, (315, 118, 339, 142)), (name, "Phone-offline icon must stay visible when bubble is hidden at 0")
+
+        dnd_zero = frame(triple, name)
+        dnd_nonzero = frame(cold, name)
+        assert dnd_zero.crop(regions["notifications"]).getbbox(), (name, "DND bubble must remain visible at 0")
+        assert not dnd_zero.crop((315, 157, 340, 173)).getbbox(), (name, "DND bubble must stay empty at 0")
+        assert not dnd_zero.crop((315, 118, 339, 142)).getbbox(), (name, "Unexpected phone-offline icon when connected in DND")
+        assert not ImageChops.difference(
+            dnd_zero.crop(regions["notifications"]),
+            dnd_nonzero.crop(regions["notifications"]),
+        ).getbbox(), (name, "DND bubble must render identically regardless of notification count")
 
     low_stress = frame(day).crop(regions["stress"])
     high_stress = frame(following).crop(regions["stress"])
@@ -334,4 +364,4 @@ if __name__ == "__main__":
             frame(cold, "watch-screen-aod.png"),
         )
         check_training(frame(day), frame(following), frame(following, "watch-screen-aod.png"), frame(behind), frame(triple), frame(quad), frame(cold))
-        check_modes(day, following, cold)
+        check_modes(day, following, behind, triple, cold)

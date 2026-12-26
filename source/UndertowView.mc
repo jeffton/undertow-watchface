@@ -387,8 +387,10 @@ class UndertowView extends WatchUi.WatchFace {
     if (!second.isPhoneConnected) {
       dc.drawBitmap(315, 118, icons.phoneOfflineBitmap(dim));
     }
-    dc.drawBitmap(298, 146, icons.notifBitmap(second.doNotDisturb, dim));
-    if (!second.doNotDisturb) {
+    if (second.doNotDisturb) {
+      dc.drawBitmap(298, 146, icons.notifBitmap(true, dim));
+    } else if (second.notificationCount > 0) {
+      dc.drawBitmap(298, 146, icons.notifBitmap(false, dim));
       Tide.ink(dc, dim ? Tide.PAPER : Tide.INK, 1);
       dc.drawText(327, 164, medFont, second.notificationCount.toString(), MIDDLE);
     }
