@@ -400,10 +400,10 @@ def main():
     render_svg(shoe_svg(), 34, 26, "steps-shoe.png")
     render_svg(recovery_dial_svg(), 32, 32, "recovery-dial.png")
     render_svg(star_goal_svg(), 15, 15, "star-goal.png")
-    render_svg(mini_bolt_svg("#9BE8FA", "#4DB4D4"), 21, 27, "bolt-cyan.png")
-    render_svg(mini_bolt_svg("#FAD678", "#D98324"), 21, 27, "bolt-amber.png")
-    render_svg(mini_bolt_svg("#F26D7F", "#C42942"), 21, 27, "bolt-crimson.png")
-    render_svg(mini_bolt_svg("#A2ABB5", "#656E78"), 21, 27, "bolt-slate.png")
+    render_svg(mini_bolt_svg("#9BE8FA", "#4DB4D4"), 25, 32, "bolt-cyan.png")
+    render_svg(mini_bolt_svg("#FAD678", "#D98324"), 25, 32, "bolt-amber.png")
+    render_svg(mini_bolt_svg("#F26D7F", "#C42942"), 25, 32, "bolt-crimson.png")
+    render_svg(mini_bolt_svg("#A2ABB5", "#656E78"), 25, 32, "bolt-slate.png")
 
 
 if __name__ == "__main__":

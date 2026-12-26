@@ -82,7 +82,7 @@ def ring_point(cw_deg, radius=187):
 
 def has_gold(image, box):
     for _, (r, g, b) in image.crop(box).getcolors(maxcolors=4096):
-        if r >= 180 and g >= 120 and b <= 90:
+        if r >= 180 and g >= 120 and b <= 90 and g - b >= 50:
             return True
     return False
 
@@ -90,6 +90,13 @@ def has_gold(image, box):
 def has_amber(image, box):
     for _, (r, g, b) in image.crop(box).getcolors(maxcolors=4096):
         if r >= 200 and 110 <= g <= 190 and b <= 70:
+            return True
+    return False
+
+
+def has_crimson(image, box):
+    for _, (r, g, b) in image.crop(box).getcolors(maxcolors=4096):
+        if r >= 180 and g <= 110 and b <= 120:
             return True
     return False
 
@@ -150,6 +157,7 @@ def check_training(before, after, after_aod, behind, triple, quad, cold):
     empty_px = before.getpixel(empty_pt)
     assert empty_px == track_px, "Unfilled ring portion must match empty track"
     assert len({prev_px, today_px, empty_px}) == 3, "Expected distinct previous days, today and empty track colours on ring"
+    assert sum(today_px) - sum(prev_px) >= 180, f"Expected strong contrast between today {today_px} and earlier days {prev_px}"
     assert before.getpixel(weekday_seam) == prev_px, "Expected smooth ring with no weekday notch"
     assert after.getpixel(prev_pt) == prev_px and after.getpixel(today_pt) == today_px, "Goal rollover lost today's share on ring"
 
@@ -183,13 +191,13 @@ def check_training(before, after, after_aod, behind, triple, quad, cold):
         px = int(round(cx - 1 + 10 * math.sin(rad)))
         py = int(round(cy - 1 - 10 * math.cos(rad)))
         r, g, b = before.getpixel((px, py))
-        assert min(r, g, b) >= 150 and max(r, g, b) - min(r, g, b) <= 35, f"Expected pearl 17h recovery arc at {deg}° ({(px, py)}), got {(r, g, b)}"
+        assert r >= 190 and g >= 130 and b <= 100, f"Expected gold 17h recovery arc at {deg}° ({(px, py)}), got {(r, g, b)}"
     for deg in (45, 135, 225, 315):
         rad = math.radians(deg)
         px = int(round(cx - 1 + 10 * math.sin(rad)))
         py = int(round(cy - 1 - 10 * math.cos(rad)))
         r, g, b = after.getpixel((px, py))
-        assert r >= 180 and g >= 100 and b <= 80, f"Expected amber 96h recovery arc in quadrant {deg}° at {(px, py)}, got {(r, g, b)}"
+        assert r >= 180 and g <= 110 and b <= 120, f"Expected crimson 96h recovery arc in quadrant {deg}° at {(px, py)}, got {(r, g, b)}"
     for deg in (0, 90, 180, 270):
         rad = math.radians(deg)
         px = int(round(cx - 1 + 10 * math.sin(rad)))
@@ -199,12 +207,12 @@ def check_training(before, after, after_aod, behind, triple, quad, cold):
         rad = math.radians(deg)
         px = int(round(cx + 11 * math.sin(rad)))
         py = int(round(cy - 11 * math.cos(rad)))
-        assert has_amber(after_aod, (px - 2, py - 2, px + 3, py + 3)), f"Expected amber AOD recovery arc at {deg}°"
+        assert has_crimson(after_aod, (px - 2, py - 2, px + 3, py + 3)), f"Expected crimson AOD recovery arc at {deg}°"
     for deg in (0, 90, 180, 270):
         rad = math.radians(deg)
         px = int(round(cx + 11 * math.sin(rad)))
         py = int(round(cy - 11 * math.cos(rad)))
-        assert not has_amber(after_aod, (px - 1, py - 1, px + 2, py + 2)), f"Expected dark AOD 24h divider at {deg}°"
+        assert not has_crimson(after_aod, (px - 1, py - 1, px + 2, py + 2)), f"Expected dark AOD 24h divider at {deg}°"
 
 
 def check_circular_bounds(image):
@@ -219,7 +227,7 @@ def check_body_spacing(image, recovery_visible):
         assert not image.crop(gap).getbbox(), f"Body instrument encroaches on a gap at {gap}"
 
     shoe_box = (98, 94, 136, 122)
-    bolt_box = (262, 94, 286, 123)
+    bolt_box = (260, 93, 287, 127)
     shoe_bounds = image.crop(shoe_box).getbbox()
     bolt_bounds = image.crop(bolt_box).getbbox()
     assert shoe_bounds is not None, "Steps sneaker missing beneath steps bar"

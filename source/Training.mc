@@ -91,8 +91,8 @@ module Training {
     if (deg > 360) {
       deg = 360;
     }
-    var arcColor = hours > 48 ? Tide.AMBER : Tide.PEARL;
-    var hiColor = hours > 48 ? Tide.SUN_HI : Tide.WHITE;
+    var arcColor = hours > 48 ? Tide.CRIMSON : Tide.SUN;
+    var hiColor = hours > 48 ? 0xFF8898 : Tide.SUN_HI;
 
     if (dim) {
       Tide.ink(dc, Tide.RIM, 1);

@@ -259,7 +259,7 @@ class UndertowView extends WatchUi.WatchFace {
     var boxH = dim ? 16 : 20;
     var nubY = boxY + (boxH - 8) / 2;
     var bolt = icons.boltBitmap(energy);
-    dc.drawBitmap(boxX + (boxW - bolt.getWidth()) / 2, 95, bolt);
+    dc.drawBitmap(boxX + (boxW - bolt.getWidth()) / 2, 94, bolt);
 
     drawBarFrame(dc, boxX, boxY, boxW, boxH, dim);
     if (dim) {
