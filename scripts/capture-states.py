@@ -37,7 +37,7 @@ STATES = {
     "night": {
         "demoHour": "22",
         "dayModel.date": '"MON 31"',
-        "dayModel.alarm": "false",
+        "secondModel.alarm": "false",
         "minuteModel.steps": "new DailyWeekly(0, 0, 10000)",
         "secondModel.notificationCount": "1",
         "secondModel.isPhoneConnected": "false",

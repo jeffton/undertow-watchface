@@ -11,6 +11,7 @@ class SecondModel {
   var notificationCount as Number;
   var isPhoneConnected as Boolean;
   var doNotDisturb as Boolean;
+  var alarm as Boolean;
 
   function initialize(updateTime as UpdateTime) {
     self.clockTime = updateTime.clockTime;
@@ -20,6 +21,7 @@ class SecondModel {
     self.seconds = clockTime.sec.format("%02d");
     self.isPhoneConnected = deviceSettings.phoneConnected;
     self.doNotDisturb = deviceSettings.doNotDisturb;
+    self.alarm = deviceSettings.alarmCount > 0;
     self.notificationCount = deviceSettings.notificationCount;
     if (notificationCount > 99) {
       notificationCount = 99;

@@ -35,7 +35,7 @@ def next_minute(code):
 def behind_no_workout(code):
     return (
         code.replace("new DailyWeekly(50, 150, 300)", "new DailyWeekly(40, 100, 300)")
-        .replace("self.dayModel.hasWorkoutToday = true;", "self.dayModel.hasWorkoutToday = false;")
+        .replace("self.minuteModel.hasWorkoutToday = true;", "self.minuteModel.hasWorkoutToday = false;")
     )
 
 
@@ -52,7 +52,7 @@ def cold_start(code):
         code.replace("self.weatherModel.sun = new SunModel(55.68, 12.57);", "self.weatherModel = new WeatherModel();")
         .replace("new DailyWeekly(24000, 24000, 10000)", "new DailyWeekly(0, 0, 10000)")
         .replace("new DailyWeekly(50, 150, 300)", "new DailyWeekly(0, 0, 300)")
-        .replace("self.dayModel.hasWorkoutToday = true;", "self.dayModel.hasWorkoutToday = false;")
+        .replace("self.minuteModel.hasWorkoutToday = true;", "self.minuteModel.hasWorkoutToday = false;")
         .replace("self.dayModel.weekday = 3;", "self.dayModel.weekday = 6;")
         .replace("self.minuteModel.recoveryTime = 17;", "self.minuteModel.recoveryTime = 0;")
         .replace("self.minuteModel.stress = 33;", "self.minuteModel.stress = null;")

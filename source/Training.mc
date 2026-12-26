@@ -16,7 +16,7 @@ module Training {
     dim as Boolean
   ) as Void {
     var active = models.minuteModel.activeMinutes;
-    var hasWorkout = models.dayModel.hasWorkoutToday;
+    var hasWorkout = models.minuteModel.hasWorkoutToday;
     var completed = 0;
     var filledDeg = 0;
     var prevDeg = 0;

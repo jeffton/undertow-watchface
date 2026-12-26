@@ -25,6 +25,12 @@ class UndertowApp extends Application.AppBase {
     }
   }
 
+  function onStorageChanged() as Void {
+    if (self.view != null) {
+      self.view.onStorageChanged();
+    }
+  }
+
   function getInitialView() as [Views] or [Views, InputDelegates] {
     if (self.view == null) {
       self.view = new UndertowView();

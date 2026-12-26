@@ -24,9 +24,7 @@ class DemoModelsRepository {
         self.lastUpdateTime.clockTime.min = self.demoMinute;
         self.lastUpdateTime.clockTime.sec = self.demoSecond;
         self.dayModel = new DayModel(self.lastUpdateTime);
-        self.dayModel.hasWorkoutToday = true;
         self.dayModel.date = "ONS 14";
-        self.dayModel.alarm = true;
         self.dayModel.weekday = 3;
 
         self.weatherModel = new WeatherModel();
@@ -44,12 +42,14 @@ class DemoModelsRepository {
         self.sunTimes = new SunTimes(new Time.Moment(DEMO_DAY_UTC), self.weatherModel.sun);
 
         self.secondModel = new SecondModel(self.lastUpdateTime);
+        self.secondModel.alarm = true;
         self.secondModel.heartRate = 67;
         self.secondModel.notificationCount = 2;
         self.secondModel.isPhoneConnected = true;
         self.secondModel.doNotDisturb = false;
 
-        self.minuteModel = new MinuteModel();
+        self.minuteModel = new MinuteModel(self.lastUpdateTime.today);
+        self.minuteModel.hasWorkoutToday = true;
         self.minuteModel.bodyBattery = 88;
         self.minuteModel.stress = 33;
         self.minuteModel.recoveryTime = 17;
@@ -97,6 +97,8 @@ class DemoModelsRepository {
     }
 
     function onWeatherUpdated(data as Dictionary) as Void {}
+
+    function onStorageChanged() as Void {}
 
     function updateModels() as Number {
         return forecastTime();

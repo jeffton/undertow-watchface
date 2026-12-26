@@ -21,7 +21,7 @@ class ModelsRepository {
         self.weatherRepository.update();
         self.sunTimes = new SunTimes(updateTime.today, self.weatherModel.sun);
         self.secondModel = new SecondModel(updateTime);
-        self.minuteModel = new MinuteModel();
+        self.minuteModel = new MinuteModel(updateTime.today);
     }
 
     private function forecastTime() as Number {
@@ -33,6 +33,10 @@ class ModelsRepository {
         self.weatherHour = now / CloudForecast.SECONDS_PER_HOUR;
         self.weatherModel = self.weatherRepository.parse(data, now);
         self.sunTimes = new SunTimes(Time.today(), self.weatherModel.sun);
+    }
+
+    function onStorageChanged() as Void {
+        self.minuteModel = new MinuteModel(Time.today());
     }
 
     function updateModels() as Number {
@@ -50,7 +54,7 @@ class ModelsRepository {
         case UpdateTime.TEN_MINUTES:
             self.weatherRepository.update();
         case UpdateTime.MINUTE:
-            self.minuteModel = new MinuteModel();
+            self.minuteModel = new MinuteModel(updateTime.today);
         case UpdateTime.SECOND:
             self.secondModel = new SecondModel(updateTime);
         }

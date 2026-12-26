@@ -29,7 +29,10 @@ class UpdateTime {
       return DAY;
     }
     if (previous.hour != clockTime.hour || previous.min != clockTime.min) {
-      return clockTime.min % 10 == 0 ? TEN_MINUTES : MINUTE;
+      if (previous.hour != clockTime.hour || (previous.min / 10) != (clockTime.min / 10)) {
+        return TEN_MINUTES;
+      }
+      return MINUTE;
     }
     return previous.sec == clockTime.sec ? EQUAL : SECOND;
   }

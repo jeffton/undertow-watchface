@@ -45,6 +45,11 @@ class UndertowView extends WatchUi.WatchFace {
     WatchUi.requestUpdate();
   }
 
+  function onStorageChanged() as Void {
+    models.onStorageChanged();
+    WatchUi.requestUpdate();
+  }
+
   function onEnterSleep() as Void {
     sleeping = true;
     justWoke = false;
@@ -351,7 +356,7 @@ class UndertowView extends WatchUi.WatchFace {
     drawNotifications(dc, dim);
     var secLeft = clockColonX(second.clockTime.hour) + 6 + DIGIT_STEP + DIGIT_WIDTH + 3;
     var secText = second.seconds;
-    if (models.dayModel.alarm) {
+    if (second.alarm) {
       var secCenter = secLeft + dc.getTextWidthInPixels(secText, medFont) / 2;
       dc.drawBitmap(secCenter - 10, CLOCK_TOP + 21, icons.alarm.get(Rez.Drawables.Alarm));
     }

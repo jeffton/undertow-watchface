@@ -9,5 +9,6 @@ typedef IModelsRepository as interface {
     var secondModel as SecondModel;
 
     function onWeatherUpdated(data as Dictionary) as Void;
+    function onStorageChanged() as Void;
     function updateModels() as Number;
 };

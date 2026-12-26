@@ -1,5 +1,5 @@
 import Toybox.Lang;
-import Toybox.System;
+import Toybox.Time;
 import Toybox.Activity;
 import Toybox.ActivityMonitor;
 
@@ -12,8 +12,9 @@ class MinuteModel {
   var altitude as String;
   var pressure as Float?;
   var seaLevelPressure as Float?;
- 
-  function initialize() {
+  var hasWorkoutToday as Boolean;
+
+  function initialize(today as Moment) {
     var activityMonitorInfo = ActivityMonitor.getInfo();
     var activityInfo = Activity.getActivityInfo();
 
@@ -21,6 +22,7 @@ class MinuteModel {
     self.stress = activityMonitorInfo.stressScore;
     self.recoveryTime = getRecoveryTime(activityMonitorInfo);
     self.activeMinutes = getActiveMinutes(activityMonitorInfo);
+    self.hasWorkoutToday = new ActivityCountService().hasWorkoutToday(today);
     self.steps = getSteps(activityMonitorInfo);
     self.altitude = getAltitude(activityInfo);
     self.pressure = getPressure(activityInfo);
