@@ -18,8 +18,8 @@ module Tide {
   const RAIN_HI as Number = 0x8CD9FA;
   const CORAL as Number = 0xFF745E;
   const CORAL_HI as Number = 0xFFC8BA;
-  const COPPER as Number = 0x76331D;
-  const COPPER_HI as Number = 0x9A482B;
+  const COPPER as Number = 0xA45424;
+  const COPPER_HI as Number = 0xCE7840;
   const SUN as Number = 0xEDA62E;
   const SUN_HI as Number = 0xFFE88C;
   const AMBER as Number = 0xE58230;

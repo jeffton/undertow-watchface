@@ -255,6 +255,7 @@ def check_training(before, after, after_aod, behind, triple, quad, cold):
     empty_px = before.getpixel(empty_pt)
     assert empty_px == track_px, "Unfilled ring portion must match empty track"
     assert len({prev_px, today_px, empty_px}) == 3, "Expected distinct previous days, today and empty track colours on ring"
+    assert sum(prev_px) - sum(track_px) >= 160, f"Expected readable contrast between earlier days {prev_px} and empty track {track_px}"
     assert sum(today_px) - sum(prev_px) >= 180, f"Expected strong contrast between today {today_px} and earlier days {prev_px}"
     assert before.getpixel(weekday_seam) == prev_px, "Expected smooth ring with no weekday notch"
     assert after.getpixel(prev_pt) == prev_px and after.getpixel(today_pt) == today_px, "Goal rollover lost today's share on ring"
