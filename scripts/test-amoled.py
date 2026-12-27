@@ -24,6 +24,7 @@ def next_minute(code):
         .replace("self.secondModel.heartRate = 67;", "self.secondModel.heartRate = 199;")
         .replace("new DailyWeekly(24000, 24000, 10000)", "new DailyWeekly(30000, 30000, 2500)")
         .replace("self.minuteModel.bodyBattery = 88;", "self.minuteModel.bodyBattery = 100;")
+        .replace("self.secondModel.battery = 50;", "self.secondModel.battery = 100;")
         .replace("var layers = covers[i];", "var layers = [100, 100, 100];")
         .replace(
             "row[CloudForecast.ROW_INDEX] = (layers[0] << 16) | (layers[1] << 8) | layers[2];",
@@ -44,6 +45,7 @@ def offset_one(code):
     return (
         code.replace("self.demoMinute = 10;", "self.demoMinute = 6;")
         .replace("self.demoSecond = 42;", "self.demoSecond = 0;")
+        .replace("self.secondModel.battery = 50;", "self.secondModel.battery = 1;")
         .replace(
             "row[CloudForecast.WIND_SPEED_INDEX] = windSpeed[i];",
             "row[CloudForecast.WIND_SPEED_INDEX] = i == 23 ? 2.0 : i == 24 ? 16.0 : windSpeed[i];",
@@ -72,6 +74,7 @@ def behind_no_workout(code):
         .replace('self.weatherModel.windSpeed = "8";', 'self.weatherModel.windSpeed = "17";')
         .replace("self.weatherModel.windSpeedValue = 8;", "self.weatherModel.windSpeedValue = 17;")
         .replace("self.weatherModel.uvIndex = 10;", "self.weatherModel.uvIndex = 0;")
+        .replace("self.secondModel.battery = 50;", "self.secondModel.battery = 22;")
     )
 
 
@@ -80,6 +83,7 @@ def triple_goal(code):
         code.replace("new DailyWeekly(50, 150, 300)", "new DailyWeekly(50, 1050, 300)")
         .replace("self.secondModel.notificationCount = 2;", "self.secondModel.notificationCount = 0;")
         .replace("self.secondModel.doNotDisturb = false;", "self.secondModel.doNotDisturb = true;")
+        .replace("self.secondModel.battery = 50;", "self.secondModel.battery = 12;")
     )
 
 
@@ -107,6 +111,7 @@ def cold_start(code):
         .replace("self.minuteModel.bodyBattery = 88;", "self.minuteModel.bodyBattery = null;")
         .replace("self.secondModel.isPhoneConnected = true;", "self.secondModel.isPhoneConnected = false;")
         .replace("self.secondModel.doNotDisturb = false;", "self.secondModel.doNotDisturb = true;")
+        .replace("self.secondModel.battery = 50;", "self.secondModel.battery = 0;")
     )
 
 
@@ -153,6 +158,13 @@ def has_amber(image, box):
 def has_crimson(image, box):
     for _, (r, g, b) in image.crop(box).getcolors(maxcolors=4096):
         if r >= 180 and g <= 110 and b <= 120:
+            return True
+    return False
+
+
+def has_sea(image, box):
+    for _, (r, g, b) in image.crop(box).getcolors(maxcolors=4096):
+        if b >= 150 and b - r >= 40:
             return True
     return False
 
@@ -357,7 +369,7 @@ def check_body_spacing(image, recovery_visible):
     assert bool(dial.getbbox()) == recovery_visible, "Recovery must be on the right, and hidden at 0h"
 
 
-def check_modes(day, following, behind, triple, quad, cold, wide_thu):
+def check_modes(day, following, behind, triple, quad, cold, wide_thu, off1):
     regions = {
         "date": (120, 106, 270, 134),
         "time": (100, 135, 318, 211),
@@ -384,30 +396,60 @@ def check_modes(day, following, behind, triple, quad, cold, wide_thu):
 
     alarm_box = (34, 150, 58, 172)
     battery_box = (32, 174, 58, 208)
-    for folder in (day, following, behind, cold):
+    battery_specs = (
+        (day, True, "sea", 190),
+        (following, True, "sea", 182),
+        (behind, True, "amber", 195),
+        (triple, True, "crimson", 197),
+        (quad, False, "sea", 190),
+        (cold, True, "empty", 199),
+        (off1, True, "low1", 198),
+    )
+    for folder, alarm_on, tier, fill_top in battery_specs:
         active = frame(folder)
         aod = frame(folder, "watch-screen-aod.png")
-        alarm_bbox = active.crop(alarm_box).getbbox()
-        assert alarm_bbox is not None, (folder, "missing alarm bell above battery")
-        assert has_amber(active, alarm_box), (folder, "expected golden alarm bell above battery")
-        assert has_amber(aod, alarm_box), (folder, "expected golden AOD alarm bell above battery")
-        alarm_cx = alarm_box[0] + (alarm_bbox[0] + alarm_bbox[2] - 1) / 2
-        assert abs(alarm_cx - 45.5) <= 1.5, (folder, f"Alarm bell off-center above battery: {alarm_cx}")
-        assert not active.crop((34, 171, 58, 176)).getbbox(), (folder, "Alarm bell encroached on gap above watch battery")
-        batt_bbox = active.crop(battery_box).getbbox()
-        assert batt_bbox is not None, (folder, "missing watch battery")
-        batt_w = batt_bbox[2] - batt_bbox[0]
-        batt_h = batt_bbox[3] - batt_bbox[1]
-        batt_bottom = battery_box[1] + batt_bbox[3] - 1
-        assert batt_h > batt_w and batt_w <= 14 and batt_h <= 26, f"Expected compact vertical watch battery, got {batt_w}x{batt_h}"
-        assert batt_bottom == 200, f"Expected watch battery bottom aligned with clock baseline (y=200), got {batt_bottom}"
-        outline_px = active.getpixel((40, 180))
-        assert min(outline_px) >= 180, f"Expected bright visible battery outline, got {outline_px}"
-        fill_px = active.getpixel((46, 195))
-        assert fill_px[2] > fill_px[0] + 40, f"Expected distinct sea-blue watch battery fill, got {fill_px}"
-        assert not aod.crop(battery_box).getbbox(), (folder, "watch battery visible in AOD")
-    for name in ("watch-screen.png", "watch-screen-aod.png"):
-        assert not frame(quad, name).crop(alarm_box).getbbox(), (name, "Alarm bell must be hidden when alarm is off")
+        if alarm_on:
+            alarm_bbox = active.crop(alarm_box).getbbox()
+            assert alarm_bbox is not None, (folder, "missing alarm bell above battery")
+            assert has_amber(active, alarm_box), (folder, "expected golden alarm bell above battery")
+            assert has_amber(aod, alarm_box), (folder, "expected golden AOD alarm bell above battery")
+            alarm_cx = alarm_box[0] + (alarm_bbox[0] + alarm_bbox[2] - 1) / 2
+            assert abs(alarm_cx - 45.5) <= 1.5, (folder, f"Alarm bell off-center above battery: {alarm_cx}")
+        else:
+            assert not active.crop(alarm_box).getbbox(), (folder, "Alarm bell must be hidden when alarm is off")
+            assert not aod.crop(alarm_box).getbbox(), (folder, "AOD alarm bell must be hidden when alarm is off")
+        for mode_name, img in (("active", active), ("aod", aod)):
+            assert not img.crop((34, 171, 58, 176)).getbbox(), (folder, mode_name, "Alarm bell encroached on gap above watch battery")
+            batt_bbox = img.crop(battery_box).getbbox()
+            assert batt_bbox is not None, (folder, mode_name, "missing watch battery")
+            batt_w = batt_bbox[2] - batt_bbox[0]
+            batt_h = batt_bbox[3] - batt_bbox[1]
+            batt_bottom = battery_box[1] + batt_bbox[3] - 1
+            assert batt_h > batt_w and batt_w <= 14 and batt_h <= 26, (folder, mode_name, f"Expected compact vertical watch battery, got {batt_w}x{batt_h}")
+            assert batt_bottom == 200, (folder, mode_name, f"Expected watch battery bottom aligned with clock baseline (y=200), got {batt_bottom}")
+            assert img.crop((43, 177, 49, 180)).getbbox(), (folder, mode_name, "missing watch battery terminal nub")
+            assert has_grey_contour(img, (40, 180, 52, 201), min_luma=180), (folder, mode_name, "missing bright watch battery outline")
+            if tier == "empty":
+                if mode_name == "aod":
+                    assert not img.crop((41, 181, 51, 200)).getbbox(), (folder, "0% AOD battery interior must stay pure black")
+            elif tier == "low1":
+                if mode_name == "aod":
+                    assert has_crimson(img, (42, 198, 50, 199)), (folder, "1% AOD battery must show 1 px crimson floor")
+                    assert not img.crop((42, 182, 50, 198)).getbbox(), (folder, "empty upper 1% AOD battery cavity must stay pure black")
+                else:
+                    assert not has_crimson(img, (42, 182, 50, 199)), (folder, "1% active battery keeps existing 0 px rounded fill")
+            else:
+                fill_box = (42, fill_top, 50, 199)
+                if tier == "sea":
+                    assert has_sea(img, fill_box), (folder, mode_name, "expected sea-blue watch battery fill")
+                elif tier == "amber":
+                    assert has_amber(img, fill_box), (folder, mode_name, "expected amber watch battery fill")
+                elif tier == "crimson":
+                    assert has_crimson(img, fill_box), (folder, mode_name, "expected crimson watch battery fill")
+                if mode_name == "aod" and fill_top > 182:
+                    assert not img.crop((42, 182, 50, fill_top)).getbbox(), (folder, "empty upper AOD battery cavity must stay pure black")
+        for margin in ((41, 181, 42, 200), (50, 181, 51, 200), (41, 181, 51, 182), (41, 199, 51, 200)):
+            assert not aod.crop(margin).getbbox(), (folder, f"AOD battery inner margin {margin} leaked non-black pixels")
 
     offline_box = (324, 178, 348, 202)
     bubble_inner = (317, 141, 342, 157)
@@ -561,4 +603,4 @@ if __name__ == "__main__":
             frame(off11, "watch-screen-aod.png"),
         )
         check_training(frame(day), frame(following), frame(following, "watch-screen-aod.png"), frame(behind), frame(triple), frame(quad), frame(cold))
-        check_modes(day, following, behind, triple, quad, cold, wide_thu)
+        check_modes(day, following, behind, triple, quad, cold, wide_thu, off1)

@@ -79,8 +79,8 @@ class UndertowView extends WatchUi.WatchFace {
       drawFace(dc, event, true);
     } else {
       drawActiveFace(dc, event, deferGraph);
-      drawBattery(dc);
     }
+    drawBattery(dc, dim);
     graph.draw(dc, models.weatherModel, now, dim, deferGraph);
     drawLiveFields(dc, dim);
 
@@ -307,9 +307,28 @@ class UndertowView extends WatchUi.WatchFace {
     }
   }
 
-  private function drawBattery(dc as Dc) as Void {
-    var battery = Math.round(System.getSystemStats().battery).toNumber();
+  private function drawBattery(dc as Dc, dim as Boolean) as Void {
+    var battery = models.secondModel.battery;
     var fillColor = battery <= 15 ? Tide.CRIMSON : battery <= 25 ? Tide.AMBER : Tide.SEA;
+    var charge = Utils.scaleValue(battery, 100, 17);
+    if (charge < 0) {
+      charge = 0;
+    } else if (charge > 17) {
+      charge = 17;
+    }
+    if (dim) {
+      if (battery > 0 && charge == 0) {
+        charge = 1;
+      }
+      Tide.ink(dc, Tide.PEARL, 1);
+      dc.fillRectangle(43, 177, 6, 3);
+      dc.drawRectangle(40, 180, 12, 21);
+      if (charge > 0) {
+        Tide.ink(dc, fillColor, 1);
+        dc.fillRectangle(42, 199 - charge, 8, charge);
+      }
+      return;
+    }
     var hiColor = battery <= 15 ? 0xFF8898 : battery <= 25 ? 0xFFCC78 : Tide.SEA_HI;
     Tide.ink(dc, Tide.PEARL, 1);
     dc.fillRectangle(43, 177, 6, 3);
@@ -319,10 +338,6 @@ class UndertowView extends WatchUi.WatchFace {
     dc.fillRectangle(40, 180, 12, 21);
     Tide.ink(dc, 0x11151B, 1);
     dc.fillRectangle(41, 181, 10, 19);
-    var charge = Utils.scaleValue(battery, 100, 17);
-    if (charge > 17) {
-      charge = 17;
-    }
     if (charge > 0) {
       var top = 199 - charge;
       Tide.ink(dc, fillColor, 1);

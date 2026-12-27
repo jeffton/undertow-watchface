@@ -48,6 +48,7 @@ class DemoModelsRepository {
         self.secondModel.notificationCount = 2;
         self.secondModel.isPhoneConnected = true;
         self.secondModel.doNotDisturb = false;
+        self.secondModel.battery = 50;
 
         self.minuteModel = new MinuteModel(self.lastUpdateTime.today);
         self.minuteModel.hasWorkoutToday = true;
