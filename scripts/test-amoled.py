@@ -42,7 +42,7 @@ def next_minute(code):
 
 def offset_one(code):
     return (
-        code.replace("self.demoMinute = 10;", "self.demoMinute = 5;")
+        code.replace("self.demoMinute = 10;", "self.demoMinute = 6;")
         .replace("self.demoSecond = 42;", "self.demoSecond = 0;")
         .replace(
             "row[CloudForecast.WIND_SPEED_INDEX] = windSpeed[i];",
@@ -53,7 +53,7 @@ def offset_one(code):
 
 def offset_eleven(code):
     return (
-        code.replace("self.demoMinute = 10;", "self.demoMinute = 55;")
+        code.replace("self.demoMinute = 10;", "self.demoMinute = 56;")
         .replace("self.demoSecond = 42;", "self.demoSecond = 0;")
         .replace(
             "row[CloudForecast.WIND_SPEED_INDEX] = windSpeed[i];",
@@ -105,6 +105,15 @@ def cold_start(code):
         .replace("self.minuteModel.bodyBattery = 88;", "self.minuteModel.bodyBattery = null;")
         .replace("self.secondModel.isPhoneConnected = true;", "self.secondModel.isPhoneConnected = false;")
         .replace("self.secondModel.doNotDisturb = false;", "self.secondModel.doNotDisturb = true;")
+    )
+
+
+def wide_thursday(code):
+    return (
+        code.replace("DEMO_DAY_UTC as Number = 1791936000;", "DEMO_DAY_UTC as Number = 1781913600;")
+        .replace("self.dayModel.weekday = 3;", "self.dayModel.weekday = 4;")
+        .replace("self.weatherModel.uvIndex = 10;", "self.weatherModel.uvIndex = 11;")
+        .replace("new SunModel(55.68, 12.57)", "new SunModel(55.68, 11.75)")
     )
 
 
@@ -160,18 +169,25 @@ def has_green(image, box):
     return False
 
 
+def has_plum(image, box):
+    for _, (r, g, b) in image.crop(box).getcolors(maxcolors=4096):
+        if r >= 165 and g <= 85 and 85 <= b <= 130:
+            return True
+    return False
+
+
 def check_forecast(day, following, cold, day_aod, following_aod, cold_aod, off1, off1_aod, off11, off11_aod):
-    graph = (43, 207, 349, 281)
+    graph = (43, 208, 349, 282)
     assert not cold.crop(graph).getbbox(), "Forecast visible with no weather"
     assert not cold_aod.crop(graph).getbbox(), "AOD forecast visible with no weather"
-    for border_pt in ((195, 207), (45, 236), (345, 236), (195, 280)):
+    for border_pt in ((195, 208), (45, 237), (345, 237), (195, 281)):
         assert day.getpixel(border_pt) == (0, 0, 0), f"Unexpected forecast frame pixel at {border_pt}: {day.getpixel(border_pt)}"
         assert day_aod.getpixel(border_pt) == (0, 0, 0), f"Unexpected AOD forecast frame pixel at {border_pt}: {day_aod.getpixel(border_pt)}"
     track = cold.getpixel(ring_point(75))
     assert track != (0, 0, 0), "Empty track pixel must be non-black"
     panel_bg = (0, 0, 0)
-    assert not day.crop((51, 280, 339, 281)).getbbox(), "Expected pure black breathing gap between wind arrows and weather row"
-    plot_rgb = day.crop((51, 209, 339, 265))
+    assert not day.crop((51, 281, 339, 282)).getbbox(), "Expected pure black breathing gap between wind arrows and weather row"
+    plot_rgb = day.crop((51, 210, 339, 266))
     for y in (10, 24, 38):
         for x in range(plot_rgb.width):
             rgb = plot_rgb.getpixel((x, y))
@@ -181,22 +197,22 @@ def check_forecast(day, following, cold, day_aod, following_aod, cold_aod, off1,
             assert max(r, g, b) >= 100 and max(r, g, b) - min(r, g, b) <= 25, f"Expected bright cloud pixel at ({x}, {y}): {(r, g, b)}"
     def blue_width(img, cx, y):
         return sum(1 for x in range(cx - 4, cx + 5) if img.getpixel((x, y))[2] > img.getpixel((x, y))[0] + 40)
-    light_w = blue_width(day, 61, 254)
-    mod_w = blue_width(day, 73, 254)
-    heavy_w = blue_width(day, 97, 254)
+    light_w = blue_width(day, 61, 255)
+    mod_w = blue_width(day, 73, 255)
+    heavy_w = blue_width(day, 97, 255)
     assert light_w == 2 and mod_w == 4 and heavy_w == 6, f"Expected 2/4/6 px rain tiers, got {light_w}/{mod_w}/{heavy_w}"
-    for center_y in (219, 233, 247):
+    for center_y in (220, 234, 248):
         assert has_grey_contour(day_aod, (120, center_y - 8, 200, center_y + 8)), f"Grey cloud contour missing in AOD night span at y={center_y}"
         assert has_grey_contour(day_aod, (265, center_y - 8, 335, center_y + 8)), f"Grey cloud contour missing in AOD late 24h span at y={center_y}"
 
-    assert has_crimson(day, (120, 259, 134, 267)), "Expected crimson kuling wind bar in strong afternoon hours"
-    assert day.getpixel((125, 265)) != panel_bg, "Expected tall strong-wind bar at y=265"
-    assert day.getpixel((222, 265)) == panel_bg, "Expected slim calm-wind bar to leave y=265 black"
-    assert day.getpixel((222, 260)) != panel_bg, "Expected calm-wind bar lit at y=260"
+    assert has_crimson(day, (120, 260, 134, 268)), "Expected crimson kuling wind bar in strong afternoon hours"
+    assert day.getpixel((125, 266)) != panel_bg, "Expected tall strong-wind bar at y=266"
+    assert day.getpixel((222, 266)) == panel_bg, "Expected slim calm-wind bar to leave y=266 black"
+    assert day.getpixel((222, 261)) != panel_bg, "Expected calm-wind bar lit at y=261"
 
     arrow_xs = [51 + 18 + k * 36 for k in range(8)]
     for k, ax in enumerate(arrow_xs):
-        box = (ax - 6, 267, ax + 7, 280)
+        box = (ax - 6, 268, ax + 7, 281)
         assert day.crop(box).getbbox(), f"Missing active wind arrow {k} at x={ax}"
         assert day_aod.crop(box).getbbox(), f"Missing AOD wind arrow {k} at x={ax}"
         if k in (4, 6):
@@ -206,31 +222,31 @@ def check_forecast(day, following, cold, day_aod, following_aod, cold_aod, off1,
             assert following.crop(box).getbbox(), f"Expected active wind arrow {k} in following"
             assert following_aod.crop(box).getbbox(), f"Expected AOD wind arrow {k} in following"
 
-    assert day.crop((243, 272, 246, 275)).getbbox(), "Expected 90° wind arrow tip pointing west (left)"
-    assert not day.crop((253, 272, 256, 275)).getbbox(), "90° wind arrow must not point east (right)"
-    assert day.crop((106, 267, 109, 270)).getbbox(), "Expected 205° wind arrow tip pointing north-northeast"
-    assert not day.crop((101, 276, 104, 279)).getbbox(), "205° wind arrow must not point south-southwest"
+    assert day.crop((243, 273, 246, 276)).getbbox(), "Expected 90° wind arrow tip pointing west (left)"
+    assert not day.crop((253, 273, 256, 276)).getbbox(), "90° wind arrow must not point east (right)"
+    assert day.crop((106, 268, 109, 271)).getbbox(), "Expected 205° wind arrow tip pointing north-northeast"
+    assert not day.crop((101, 277, 104, 280)).getbbox(), "205° wind arrow must not point south-southwest"
 
-    assert not following.crop((243, 259, 250, 267)).getbbox(), "Speed-only null hour leaked active wind bar"
-    assert has_grey_contour(following, (243, 267, 256, 280), min_luma=160), "Speed-only null arrow must fall back to neutral pearl"
-    assert following.crop((280, 259, 287, 267)).getbbox(), "Direction-only null hour must still draw active wind bar"
+    assert not following.crop((243, 260, 250, 268)).getbbox(), "Speed-only null hour leaked active wind bar"
+    assert has_grey_contour(following, (243, 268, 256, 281), min_luma=160), "Speed-only null arrow must fall back to neutral pearl"
+    assert following.crop((280, 260, 287, 268)).getbbox(), "Direction-only null hour must still draw active wind bar"
 
-    assert has_magenta(off1, (338, 259, 339, 267)), "Offset 1 dropped final 1 px partial active wind bar"
-    assert off1.getpixel((337, 266)) == panel_bg, "Offset 1 leaked final bar into previous calm hour"
-    assert has_magenta(off1_aod, (338, 266, 339, 267)), "Offset 1 dropped final 1 px partial AOD wind contour"
+    assert has_magenta(off1, (338, 260, 339, 268)), "Offset 1 dropped final 1 px partial active wind bar"
+    assert off1.getpixel((337, 267)) == panel_bg, "Offset 1 leaked final bar into previous calm hour"
+    assert has_magenta(off1_aod, (338, 267, 339, 268)), "Offset 1 dropped final 1 px partial AOD wind contour"
 
-    assert has_crimson(off11, (51, 259, 52, 266)), "Offset 11 dropped leading 1 px partial active wind bar"
-    assert off11.getpixel((52, 265)) == panel_bg, "Offset 11 leaked leading bar into second calm hour"
-    assert has_crimson(off11_aod, (51, 265, 52, 266)), "Offset 11 dropped leading 1 px partial AOD wind contour"
+    assert has_crimson(off11, (51, 260, 52, 267)), "Offset 11 dropped leading 1 px partial active wind bar"
+    assert off11.getpixel((52, 266)) == panel_bg, "Offset 11 leaked leading bar into second calm hour"
+    assert has_crimson(off11_aod, (51, 266, 52, 267)), "Offset 11 dropped leading 1 px partial AOD wind contour"
 
     missing_mid_x = 222
     prev_mid_x = 210
     next_mid_x = 234
-    assert not following.crop((missing_mid_x - 3, 259, missing_mid_x + 4, 267)).getbbox(), "Missing wind hour leaked active wind bar"
-    assert not following_aod.crop((missing_mid_x - 3, 259, missing_mid_x + 4, 267)).getbbox(), "Missing wind hour leaked AOD wind contour"
-    assert following.crop((next_mid_x - 3, 259, next_mid_x + 4, 267)).getbbox(), "Valid wind hour after gap missing active bar"
-    assert following_aod.crop((next_mid_x - 3, 259, next_mid_x + 4, 267)).getbbox(), "Valid wind hour after gap missing AOD contour"
-    for center_y in (219, 233, 247):
+    assert not following.crop((missing_mid_x - 3, 260, missing_mid_x + 4, 268)).getbbox(), "Missing wind hour leaked active wind bar"
+    assert not following_aod.crop((missing_mid_x - 3, 260, missing_mid_x + 4, 268)).getbbox(), "Missing wind hour leaked AOD wind contour"
+    assert following.crop((next_mid_x - 3, 260, next_mid_x + 4, 268)).getbbox(), "Valid wind hour after gap missing active bar"
+    assert following_aod.crop((next_mid_x - 3, 260, next_mid_x + 4, 268)).getbbox(), "Valid wind hour after gap missing AOD contour"
+    for center_y in (220, 234, 248):
         assert following.getpixel((missing_mid_x, center_y)) == track, f"Missing track absent at y={center_y}"
         assert following.getpixel((missing_mid_x, center_y - 5)) == panel_bg, f"Missing hour leaked cloud fill at y={center_y}"
         assert following.getpixel((prev_mid_x, center_y - 5)) != panel_bg, f"Previous valid hour missing cloud at y={center_y}"
@@ -243,7 +259,7 @@ def check_forecast(day, following, cold, day_aod, following_aod, cold_aod, off1,
 def check_training(before, after, after_aod, behind, triple, quad, cold):
     track_px = cold.getpixel(ring_point(75))
     assert track_px != (0, 0, 0), "Empty ring track must be non-black"
-    assert cold.getpixel((93, 82)) == track_px, "Empty steps stride cell must match track colour"
+    assert cold.getpixel((93, 88)) == track_px, "Empty steps stride cell must match track colour"
 
     prev_pt = ring_point(75, 187)
     weekday_seam = ring_point(360.0 / 7.0, 187)
@@ -282,7 +298,7 @@ def check_training(before, after, after_aod, behind, triple, quad, cold):
     assert triple.getpixel(prev_pt) == prev_px and triple.getpixel(today_pt) == today_px, "3x rollover lost ring share"
     assert quad.getpixel(prev_pt) == prev_px and quad.getpixel(today_pt) == today_px, "4x rollover lost ring share"
 
-    cx, cy = 269, 52
+    cx, cy = 269, 58
     dial_box = (cx - 13, cy - 13, cx + 14, cy + 14)
     assert not cold.crop(dial_box).getbbox(), "0h recovery must hide the dial"
     for deg in (45, 135, 225):
@@ -322,11 +338,11 @@ def check_circular_bounds(image):
 
 
 def check_body_spacing(image, recovery_visible):
-    for gap in ((70, 72, 83, 96), (152, 74, 171, 97), (221, 74, 239, 97), (312, 74, 326, 94), (235, 44, 251, 61), (285, 44, 295, 61)):
+    for gap in ((70, 78, 83, 102), (152, 80, 171, 103), (221, 80, 239, 103), (312, 80, 326, 100), (235, 50, 251, 67), (285, 50, 295, 67)):
         assert not image.crop(gap).getbbox(), f"Body instrument encroaches on a gap at {gap}"
 
-    shoe_box = (98, 94, 136, 122)
-    bolt_box = (260, 93, 287, 127)
+    shoe_box = (98, 100, 136, 128)
+    bolt_box = (260, 99, 287, 133)
     shoe_bounds = image.crop(shoe_box).getbbox()
     bolt_bounds = image.crop(bolt_box).getbbox()
     assert shoe_bounds is not None, "Steps sneaker missing beneath steps bar"
@@ -335,19 +351,19 @@ def check_body_spacing(image, recovery_visible):
     bolt_cx = bolt_box[0] + (bolt_bounds[0] + bolt_bounds[2]) / 2
     assert abs(shoe_cx - 116.5) <= 2.5, f"Steps sneaker off-center: {shoe_cx}"
     assert abs(bolt_cx - 273.5) <= 2.5, f"Body Battery bolt off-center: {bolt_cx}"
-    dial = image.crop((253, 37, 284, 67))
+    dial = image.crop((253, 43, 284, 73))
     assert bool(dial.getbbox()) == recovery_visible, "Recovery must be on the right, and hidden at 0h"
 
 
-def check_modes(day, following, behind, triple, quad, cold):
+def check_modes(day, following, behind, triple, quad, cold, wide_thu):
     regions = {
-        "date": (120, 102, 270, 130),
-        "time": (75, 131, 315, 207),
-        "stress": (151, 34, 239, 70),
-        "pulse": (171, 72, 222, 97),
-        "notifications": (296, 143, 360, 195),
+        "date": (120, 106, 270, 134),
+        "time": (75, 135, 315, 211),
+        "stress": (151, 40, 239, 76),
+        "pulse": (171, 78, 222, 103),
+        "notifications": (296, 147, 360, 199),
     }
-    for folder in (day, following, cold):
+    for folder in (day, following, cold, wide_thu):
         for name in ("watch-screen.png", "watch-screen-aod.png"):
             image = frame(folder, name)
             check_circular_bounds(image)
@@ -360,11 +376,11 @@ def check_modes(day, following, behind, triple, quad, cold):
                 center = box[0] + (left + right) / 2
                 assert abs(center - 195) <= 4, (folder, name, label, center)
 
-    for border_pt in ((195, 102), (142, 117), (248, 117)):
+    for border_pt in ((195, 106), (142, 121), (248, 121)):
         assert frame(day).getpixel(border_pt) == (0, 0, 0), f"Unexpected date border pixel at {border_pt}"
         assert frame(day, "watch-screen-aod.png").getpixel(border_pt) == (0, 0, 0), f"Unexpected AOD date border pixel at {border_pt}"
 
-    battery_box = (32, 165, 58, 204)
+    battery_box = (32, 169, 58, 208)
     for folder in (day, following, behind, cold):
         active = frame(folder)
         batt_bbox = active.crop(battery_box).getbbox()
@@ -373,26 +389,26 @@ def check_modes(day, following, behind, triple, quad, cold):
         batt_h = batt_bbox[3] - batt_bbox[1]
         batt_bottom = battery_box[1] + batt_bbox[3] - 1
         assert batt_h > batt_w and batt_w <= 14 and batt_h <= 26, f"Expected compact vertical watch battery, got {batt_w}x{batt_h}"
-        assert batt_bottom == 196, f"Expected watch battery bottom aligned with clock baseline (y=196), got {batt_bottom}"
-        outline_px = active.getpixel((40, 176))
+        assert batt_bottom == 200, f"Expected watch battery bottom aligned with clock baseline (y=200), got {batt_bottom}"
+        outline_px = active.getpixel((40, 180))
         assert min(outline_px) >= 180, f"Expected bright visible battery outline, got {outline_px}"
-        fill_px = active.getpixel((46, 191))
+        fill_px = active.getpixel((46, 195))
         assert fill_px[2] > fill_px[0] + 40, f"Expected distinct sea-blue watch battery fill, got {fill_px}"
         assert not frame(folder, "watch-screen-aod.png").crop(battery_box).getbbox(), (folder, "watch battery visible in AOD")
     for folder in (day, following, cold):
         active = frame(folder)
-        steps_shell = active.getpixel((90, 72))
-        assert active.getpixel((84, 72)) == (0, 0, 0), f"Expected slanted steps top-left corner, got {active.getpixel((84, 72))}"
-        bb_shell = active.getpixel((241, 72))
-        bb_nub = active.getpixel((307, 81))
+        steps_shell = active.getpixel((90, 78))
+        assert active.getpixel((84, 78)) == (0, 0, 0), f"Expected slanted steps top-left corner, got {active.getpixel((84, 78))}"
+        bb_shell = active.getpixel((241, 78))
+        bb_nub = active.getpixel((307, 87))
         assert min(steps_shell) >= 180, f"Expected bright visible steps outline, got {steps_shell}"
         assert min(bb_shell) >= 180, f"Expected bright visible Body Battery outline, got {bb_shell}"
         assert min(bb_nub) >= 180, f"Expected bright visible Body Battery terminal, got {bb_nub}"
         aod = frame(folder, "watch-screen-aod.png")
-        assert aod.crop((87, 74, 149, 76)).getbbox(), (folder, "missing AOD steps top frame")
-        assert aod.crop((241, 74, 306, 76)).getbbox(), (folder, "missing AOD Body Battery top frame")
-        offline_box = (315, 118, 339, 142)
-        bubble_inner = (315, 157, 340, 173)
+        assert aod.crop((87, 80, 149, 82)).getbbox(), (folder, "missing AOD steps top frame")
+        assert aod.crop((241, 80, 306, 82)).getbbox(), (folder, "missing AOD Body Battery top frame")
+        offline_box = (315, 122, 339, 146)
+        bubble_inner = (315, 161, 340, 177)
         if folder == cold:
             sat_pace_pt = ring_point(6 * 360.0 / 7.0, 175)
             sat_pace_box = (sat_pace_pt[0] - 6, sat_pace_pt[1] - 6, sat_pace_pt[0] + 6, sat_pace_pt[1] + 6)
@@ -404,7 +420,7 @@ def check_modes(day, following, behind, triple, quad, cold):
             assert not aod.crop(bubble_inner).getbbox(), "Expected empty dashed DND bubble in AOD"
             dnd_lit = [
                 max(rgb)
-                for count, rgb in active.crop((300, 146, 358, 194)).getcolors(maxcolors=4096)
+                for count, rgb in active.crop((300, 150, 358, 198)).getcolors(maxcolors=4096)
                 if max(rgb) >= 60
                 for _ in range(count)
             ]
@@ -421,12 +437,12 @@ def check_modes(day, following, behind, triple, quad, cold):
         zero_offline = frame(behind, name)
         quad_img = frame(quad, name)
         assert not zero_offline.crop(regions["notifications"]).getbbox(), (name, "Notification bubble must be hidden at 0 when not in DND")
-        assert has_amber(zero_offline, (315, 118, 339, 142)), (name, "Phone-offline icon must stay visible when bubble is hidden at 0")
+        assert has_amber(zero_offline, (315, 122, 339, 146)), (name, "Phone-offline icon must stay visible when bubble is hidden at 0")
 
         for img, label, max_off in ((day_img, "2-digit", 11), (quad_img, "2-digit-wide-sec", 11), (zero_offline, "1-digit", 6)):
-            assert not img.crop((54, 165, 80, 204)).getbbox(), (name, label, "Clock encroaches on watch battery gap")
-            assert not img.crop((295, 133, 300, 206)).getbbox(), (name, label, "Clock/seconds encroach on notification bubble gap")
-            clock_bbox = img.crop((60, 133, 295, 206)).getbbox()
+            assert not img.crop((54, 169, 80, 208)).getbbox(), (name, label, "Clock encroaches on watch battery gap")
+            assert not img.crop((295, 137, 300, 210)).getbbox(), (name, label, "Clock/seconds encroach on notification bubble gap")
+            clock_bbox = img.crop((60, 137, 295, 210)).getbbox()
             assert clock_bbox is not None, (name, label, "Missing clock")
             clock_center = 60 + (clock_bbox[0] + clock_bbox[2]) / 2
             assert abs(clock_center - 195) <= max_off, (name, label, f"Clock+alarm/sec center {clock_center} too far from 195")
@@ -438,21 +454,40 @@ def check_modes(day, following, behind, triple, quad, cold):
         assert has_grey_contour(quad_img, (145, 282, 184, 306)), (name, "Missing current wind speed must fall back to neutral colour")
         assert not has_green(quad_img, (145, 282, 184, 306)) and not has_magenta(quad_img, (145, 282, 184, 306)), (name, "Missing current wind speed leaked wind scale colour")
 
-        instr_box = (100, 312, 290, 342)
+        instr_box = (98, 310, 292, 343)
         day_instr = day_img.crop(instr_box).getbbox()
         uv0_instr = zero_offline.crop(instr_box).getbbox()
         assert day_instr is not None and uv0_instr is not None, (name, "Missing lower weather instruments")
-        assert has_crimson(day_img, (245, 315, 290, 342)), (name, "Positive UV=10 badge missing")
-        assert not zero_offline.crop((265, 315, 290, 342)).getbbox(), (name, "UV=0 badge leaked on right of instrument row")
+        assert has_crimson(day_img, (245, 313, 290, 342)), (name, "Positive UV=10 badge missing")
+        assert not zero_offline.crop((265, 313, 290, 342)).getbbox(), (name, "UV=0 badge leaked on right of instrument row")
         assert (day_instr[2] - day_instr[0]) - (uv0_instr[2] - uv0_instr[0]) >= 35, (name, "UV=0 did not collapse badge width")
         uv0_center = instr_box[0] + (uv0_instr[0] + uv0_instr[2]) / 2
         assert abs(uv0_center - 195) <= 4, (name, f"Instrument row off-center when UV=0: {uv0_center}")
 
+        top_bb = day_img.crop(regions["stress"]).getbbox()
+        bot_bb = day_img.crop((98, 309, 292, 345)).getbbox()
+        assert top_bb is not None and bot_bb is not None
+        top_y = regions["stress"][1] + top_bb[1]
+        bot_y = 309 + bot_bb[3] - 1
+        assert abs((top_y + bot_y) / 2 - 195) <= 3, (name, f"Dial vertical midpoint {(top_y + bot_y) / 2} off-center ({top_y}..{bot_y})")
+
+        thu_img = frame(wide_thu, name)
+        thu_pace_pt = ring_point(4 * 360.0 / 7.0, 175)
+        thu_pace_box = (thu_pace_pt[0] - 6, thu_pace_pt[1] - 6, thu_pace_pt[0] + 6, thu_pace_pt[1] + 6)
+        assert thu_img.crop(thu_pace_box).getbbox(), (name, "Expected Thursday pace pointer on ring")
+        assert has_plum(thu_img, (248, 313, 292, 342)), (name, "Expected UV=11 badge in wide Thursday fixture")
+        if name == "watch-screen-aod.png":
+            assert not thu_img.crop((95, 343, 295, 344)).getbbox(), "Wide Thursday AOD barometer/UV touched pace pointer at y=343"
+        else:
+            assert not thu_img.crop((95, 343, 114, 344)).getbbox(), "Wide Thursday active barometer encroached above pace pointer"
+            assert not thu_img.crop((114, 345, 140, 346)).getbbox(), "Wide Thursday active barometer drop shadow encroached at y=345"
+            assert not thu_img.crop((248, 343, 295, 344)).getbbox(), "Wide Thursday active UV=11 badge encroached at y=343"
+
         dnd_zero = frame(triple, name)
         dnd_nonzero = frame(cold, name)
         assert dnd_zero.crop(regions["notifications"]).getbbox(), (name, "DND bubble must remain visible at 0")
-        assert not dnd_zero.crop((315, 157, 340, 173)).getbbox(), (name, "DND bubble must stay empty at 0")
-        assert not dnd_zero.crop((315, 118, 339, 142)).getbbox(), (name, "Unexpected phone-offline icon when connected in DND")
+        assert not dnd_zero.crop((315, 161, 340, 177)).getbbox(), (name, "DND bubble must stay empty at 0")
+        assert not dnd_zero.crop((315, 122, 339, 146)).getbbox(), (name, "Unexpected phone-offline icon when connected in DND")
         assert not ImageChops.difference(
             dnd_zero.crop(regions["notifications"]),
             dnd_nonzero.crop(regions["notifications"]),
@@ -470,8 +505,8 @@ def check_modes(day, following, behind, triple, quad, cold):
 
 if __name__ == "__main__":
     with TemporaryDirectory() as work:
-        day, following, behind, triple, quad, cold, off1, off11 = [
-            Path(work) / state for state in ("day", "next", "behind", "triple", "quad", "cold", "off1", "off11")
+        day, following, behind, triple, quad, cold, off1, off11, wide_thu = [
+            Path(work) / state for state in ("day", "next", "behind", "triple", "quad", "cold", "off1", "off11", "wide_thu")
         ]
         capture(day, overcast, DEVICE)
         capture(following, next_minute, DEVICE)
@@ -481,6 +516,7 @@ if __name__ == "__main__":
         capture(cold, cold_start, DEVICE)
         capture(off1, offset_one, DEVICE)
         capture(off11, offset_eleven, DEVICE)
+        capture(wide_thu, wide_thursday, DEVICE)
         check_forecast(
             frame(day),
             frame(following),
@@ -494,4 +530,4 @@ if __name__ == "__main__":
             frame(off11, "watch-screen-aod.png"),
         )
         check_training(frame(day), frame(following), frame(following, "watch-screen-aod.png"), frame(behind), frame(triple), frame(quad), frame(cold))
-        check_modes(day, following, behind, triple, quad, cold)
+        check_modes(day, following, behind, triple, quad, cold, wide_thu)

@@ -49,14 +49,14 @@ class ForecastPlot {
         aodSlot = slot;
         aodForecast = weather;
       }
-      dc.drawBitmap(47, 209, aodImage);
+      dc.drawBitmap(47, 210, aodImage);
     } else {
       if ((activeForecast != weather || activeSlot != slot) && (!deferRender || activeSlot == null)) {
         render(activeImage.getDc(), weather, slot, false);
         activeSlot = slot;
         activeForecast = weather;
       }
-      dc.drawBitmap(47, 209, activeImage);
+      dc.drawBitmap(47, 210, activeImage);
     }
   }
 
