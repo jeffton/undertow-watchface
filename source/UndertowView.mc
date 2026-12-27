@@ -12,6 +12,7 @@ class UndertowView extends WatchUi.WatchFace {
   private const BODY_BAR_WIDTH as Number = 65;
   private const STEP_BAR_X as Number = 84;
   private const CLOCK_TOP as Number = 137;
+  private const COLON_X as Number = 194;
   private const DIGIT_WIDTH as Number = 44;
   private const DIGIT_STEP as Number = 39;
   private var models as IModelsRepository;
@@ -334,19 +335,14 @@ class UndertowView extends WatchUi.WatchFace {
   private function drawClock(dc as Dc, dim as Boolean) as Void {
     var time = models.secondModel.clockTime;
     var twoDigitHour = time.hour >= 10;
-    var colonX = clockColonX(time.hour);
-    var minStart = colonX + 6;
+    var minStart = COLON_X + 6;
     if (twoDigitHour) {
-      dc.drawBitmap(colonX - 6 - DIGIT_STEP - DIGIT_WIDTH, CLOCK_TOP, icons.hourDigit(time.hour / 10, dim));
+      dc.drawBitmap(COLON_X - 6 - DIGIT_STEP - DIGIT_WIDTH, CLOCK_TOP, icons.hourDigit(time.hour / 10, dim));
     }
-    dc.drawBitmap(colonX - 6 - DIGIT_WIDTH, CLOCK_TOP, icons.hourDigit(time.hour % 10, dim));
+    dc.drawBitmap(COLON_X - 6 - DIGIT_WIDTH, CLOCK_TOP, icons.hourDigit(time.hour % 10, dim));
     dc.drawBitmap(minStart, CLOCK_TOP, icons.minDigit(time.min / 10, dim));
     dc.drawBitmap(minStart + DIGIT_STEP, CLOCK_TOP, icons.minDigit(time.min % 10, dim));
-    drawCelColon(dc, colonX, CLOCK_TOP + 34, dim);
-  }
-
-  private function clockColonX(hour as Number) as Number {
-    return hour >= 10 ? 172 : 160;
+    drawCelColon(dc, COLON_X, CLOCK_TOP + 34, dim);
   }
 
   private function drawLiveFields(dc as Dc, dim as Boolean) as Void {
@@ -354,13 +350,12 @@ class UndertowView extends WatchUi.WatchFace {
     Tide.ink(dc, Tide.PAPER, 1);
     dc.drawText(BODY_CENTER_X, 89, largeFont, second.heartRate.toString(), MIDDLE);
     drawNotifications(dc, dim);
-    var secLeft = clockColonX(second.clockTime.hour) + 6 + DIGIT_STEP + DIGIT_WIDTH + 2;
-    var secText = second.seconds;
     if (second.alarm) {
-      var secCenter = secLeft + dc.getTextWidthInPixels(secText, medFont) / 2;
-      dc.drawBitmap(secCenter - 10, CLOCK_TOP + 21, icons.alarm.get(Rez.Drawables.Alarm));
+      dc.drawBitmap(36, 152, icons.alarm.get(Rez.Drawables.Alarm));
     }
     if (!dim) {
+      var secLeft = COLON_X + 6 + DIGIT_STEP + DIGIT_WIDTH + 2;
+      var secText = second.seconds;
       Tide.ink(dc, Tide.DROP, 1);
       dc.drawText(secLeft + 2, CLOCK_TOP + 56, medFont, secText, LEFT);
       Tide.ink(dc, Tide.PAPER, 1);
@@ -385,14 +380,14 @@ class UndertowView extends WatchUi.WatchFace {
   private function drawNotifications(dc as Dc, dim as Boolean) as Void {
     var second = models.secondModel;
     if (!second.isPhoneConnected) {
-      dc.drawBitmap(315, 122, icons.phoneOfflineBitmap(dim));
+      dc.drawBitmap(324, 178, icons.phoneOfflineBitmap(dim));
     }
     if (second.doNotDisturb) {
-      dc.drawBitmap(298, 150, icons.notifBitmap(true, dim));
+      dc.drawBitmap(300, 130, icons.notifBitmap(true, dim));
     } else if (second.notificationCount > 0) {
-      dc.drawBitmap(298, 150, icons.notifBitmap(false, dim));
+      dc.drawBitmap(300, 130, icons.notifBitmap(false, dim));
       Tide.ink(dc, dim ? Tide.PAPER : Tide.INK, 1);
-      dc.drawText(327, 168, medFont, second.notificationCount.toString(), MIDDLE);
+      dc.drawText(329, 148, medFont, second.notificationCount.toString(), MIDDLE);
     }
   }
 
