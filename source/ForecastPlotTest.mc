@@ -223,3 +223,37 @@ function testWindArrowsEvenSpacingAndHourSnapping(logger as Test.Logger) as Bool
 
     return true;
 }
+
+(:test)
+function testWindColorThresholds(logger as Test.Logger) as Boolean {
+    Test.assertEqual(0x5E7188, Tide.windColor(0.0, false));
+    Test.assertEqual(0x8C9EB2, Tide.windColor(0.0, true));
+    Test.assertEqual(0x5E7188, Tide.windColor(3.9, false));
+    Test.assertEqual(0x8C9EB2, Tide.windColor(3.9, true));
+
+    Test.assertEqual(0x3ABEA0, Tide.windColor(4.0, false));
+    Test.assertEqual(0x60E4C4, Tide.windColor(4.0, true));
+    Test.assertEqual(0x3ABEA0, Tide.windColor(6.9, false));
+    Test.assertEqual(0x60E4C4, Tide.windColor(6.9, true));
+
+    Test.assertEqual(0x82CC48, Tide.windColor(7.0, false));
+    Test.assertEqual(0xA4E866, Tide.windColor(7.0, true));
+    Test.assertEqual(0x82CC48, Tide.windColor(9.9, false));
+    Test.assertEqual(0xA4E866, Tide.windColor(9.9, true));
+
+    Test.assertEqual(Tide.SUN, Tide.windColor(10.0, false));
+    Test.assertEqual(0xFFD260, Tide.windColor(10.0, true));
+    Test.assertEqual(Tide.SUN, Tide.windColor(12.9, false));
+    Test.assertEqual(0xFFD260, Tide.windColor(12.9, true));
+
+    Test.assertEqual(Tide.CRIMSON, Tide.windColor(13.0, false));
+    Test.assertEqual(0xFF6874, Tide.windColor(13.0, true));
+    Test.assertEqual(Tide.CRIMSON, Tide.windColor(15.9, false));
+    Test.assertEqual(0xFF6874, Tide.windColor(15.9, true));
+
+    Test.assertEqual(0xE048A0, Tide.windColor(16.0, false));
+    Test.assertEqual(0xF87CC6, Tide.windColor(16.0, true));
+    Test.assertEqual(0xE048A0, Tide.windColor(25.0, false));
+    Test.assertEqual(0xF87CC6, Tide.windColor(25.0, true));
+    return true;
+}

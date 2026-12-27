@@ -31,6 +31,7 @@ class DemoModelsRepository {
         self.weatherModel.seaTemperature = "8°";
         self.weatherModel.temperature = "10°";
         self.weatherModel.windSpeed = "8";
+        self.weatherModel.windSpeedValue = 8;
         self.weatherModel.windDirection = 20;
         self.weatherModel.condition = "fog";
         self.weatherModel.waveHeight = "0.6";

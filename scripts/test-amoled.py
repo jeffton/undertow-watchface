@@ -64,10 +64,14 @@ def offset_eleven(code):
 
 def behind_no_workout(code):
     return (
-        code.replace("new DailyWeekly(50, 150, 300)", "new DailyWeekly(40, 100, 300)")
+        code.replace("self.demoHour = 10;", "self.demoHour = 9;")
+        .replace("new DailyWeekly(50, 150, 300)", "new DailyWeekly(40, 100, 300)")
         .replace("self.minuteModel.hasWorkoutToday = true;", "self.minuteModel.hasWorkoutToday = false;")
         .replace("self.secondModel.notificationCount = 2;", "self.secondModel.notificationCount = 0;")
         .replace("self.secondModel.isPhoneConnected = true;", "self.secondModel.isPhoneConnected = false;")
+        .replace('self.weatherModel.windSpeed = "8";', 'self.weatherModel.windSpeed = "17";')
+        .replace("self.weatherModel.windSpeedValue = 8;", "self.weatherModel.windSpeedValue = 17;")
+        .replace("self.weatherModel.uvIndex = 10;", "self.weatherModel.uvIndex = 0;")
     )
 
 
@@ -80,7 +84,11 @@ def triple_goal(code):
 
 
 def quad_goal(code):
-    return code.replace("new DailyWeekly(50, 150, 300)", "new DailyWeekly(50, 1350, 300)")
+    return (
+        code.replace("new DailyWeekly(50, 150, 300)", "new DailyWeekly(50, 1350, 300)")
+        .replace('self.weatherModel.windSpeed = "8";', 'self.weatherModel.windSpeed = "-";')
+        .replace("self.weatherModel.windSpeedValue = 8;", "self.weatherModel.windSpeedValue = null;")
+    )
 
 
 def cold_start(code):
@@ -140,6 +148,13 @@ def has_crimson(image, box):
 def has_magenta(image, box):
     for _, (r, g, b) in image.crop(box).getcolors(maxcolors=4096):
         if r >= 180 and g <= 140 and b >= 140:
+            return True
+    return False
+
+
+def has_green(image, box):
+    for _, (r, g, b) in image.crop(box).getcolors(maxcolors=4096):
+        if g >= 170 and g - b >= 50 and r <= 190:
             return True
     return False
 
@@ -322,7 +337,7 @@ def check_body_spacing(image, recovery_visible):
     assert bool(dial.getbbox()) == recovery_visible, "Recovery must be on the right, and hidden at 0h"
 
 
-def check_modes(day, following, behind, triple, cold):
+def check_modes(day, following, behind, triple, quad, cold):
     regions = {
         "date": (120, 102, 270, 130),
         "time": (75, 131, 315, 207),
@@ -347,19 +362,23 @@ def check_modes(day, following, behind, triple, cold):
         assert frame(day).getpixel(border_pt) == (0, 0, 0), f"Unexpected date border pixel at {border_pt}"
         assert frame(day, "watch-screen-aod.png").getpixel(border_pt) == (0, 0, 0), f"Unexpected AOD date border pixel at {border_pt}"
 
-    battery_box = (32, 146, 58, 190)
-    for folder in (day, following, cold):
+    battery_box = (32, 165, 58, 204)
+    for folder in (day, following, behind, cold):
         active = frame(folder)
         batt_bbox = active.crop(battery_box).getbbox()
         assert batt_bbox is not None, (folder, "missing watch battery")
         batt_w = batt_bbox[2] - batt_bbox[0]
         batt_h = batt_bbox[3] - batt_bbox[1]
+        batt_bottom = battery_box[1] + batt_bbox[3] - 1
         assert batt_h > batt_w and batt_w <= 14 and batt_h <= 26, f"Expected compact vertical watch battery, got {batt_w}x{batt_h}"
-        outline_px = active.getpixel((40, 158))
+        assert batt_bottom == 196, f"Expected watch battery bottom aligned with clock baseline (y=196), got {batt_bottom}"
+        outline_px = active.getpixel((40, 176))
         assert min(outline_px) >= 180, f"Expected bright visible battery outline, got {outline_px}"
-        fill_px = active.getpixel((46, 173))
+        fill_px = active.getpixel((46, 191))
         assert fill_px[2] > fill_px[0] + 40, f"Expected distinct sea-blue watch battery fill, got {fill_px}"
         assert not frame(folder, "watch-screen-aod.png").crop(battery_box).getbbox(), (folder, "watch battery visible in AOD")
+    for folder in (day, following, cold):
+        active = frame(folder)
         steps_shell = active.getpixel((90, 72))
         assert active.getpixel((84, 72)) == (0, 0, 0), f"Expected slanted steps top-left corner, got {active.getpixel((84, 72))}"
         bb_shell = active.getpixel((241, 72))
@@ -396,9 +415,28 @@ def check_modes(day, following, behind, triple, cold):
             assert active.crop(bubble_inner).getbbox(), "Expected filled notification bubble when not in DND"
 
     for name in ("watch-screen.png", "watch-screen-aod.png"):
+        day_img = frame(day, name)
         zero_offline = frame(behind, name)
+        quad_img = frame(quad, name)
         assert not zero_offline.crop(regions["notifications"]).getbbox(), (name, "Notification bubble must be hidden at 0 when not in DND")
         assert has_amber(zero_offline, (315, 118, 339, 142)), (name, "Phone-offline icon must stay visible when bubble is hidden at 0")
+
+        assert has_green(day_img, (145, 282, 166, 306)), (name, "Expected green 8 m/s current wind arrow")
+        assert has_green(day_img, (166, 282, 184, 306)), (name, "Expected green 8 m/s current wind speed")
+        assert has_magenta(zero_offline, (138, 282, 162, 306)), (name, "Expected magenta 17 m/s current wind arrow")
+        assert has_magenta(zero_offline, (162, 282, 188, 306)), (name, "Expected magenta 17 m/s current wind speed")
+        assert has_grey_contour(quad_img, (145, 282, 184, 306)), (name, "Missing current wind speed must fall back to neutral colour")
+        assert not has_green(quad_img, (145, 282, 184, 306)) and not has_magenta(quad_img, (145, 282, 184, 306)), (name, "Missing current wind speed leaked wind scale colour")
+
+        instr_box = (100, 312, 290, 342)
+        day_instr = day_img.crop(instr_box).getbbox()
+        uv0_instr = zero_offline.crop(instr_box).getbbox()
+        assert day_instr is not None and uv0_instr is not None, (name, "Missing lower weather instruments")
+        assert has_crimson(day_img, (245, 315, 290, 342)), (name, "Positive UV=10 badge missing")
+        assert not zero_offline.crop((265, 315, 290, 342)).getbbox(), (name, "UV=0 badge leaked on right of instrument row")
+        assert (day_instr[2] - day_instr[0]) - (uv0_instr[2] - uv0_instr[0]) >= 35, (name, "UV=0 did not collapse badge width")
+        uv0_center = instr_box[0] + (uv0_instr[0] + uv0_instr[2]) / 2
+        assert abs(uv0_center - 195) <= 4, (name, f"Instrument row off-center when UV=0: {uv0_center}")
 
         dnd_zero = frame(triple, name)
         dnd_nonzero = frame(cold, name)
@@ -446,4 +484,4 @@ if __name__ == "__main__":
             frame(off11, "watch-screen-aod.png"),
         )
         check_training(frame(day), frame(following), frame(following, "watch-screen-aod.png"), frame(behind), frame(triple), frame(quad), frame(cold))
-        check_modes(day, following, behind, triple, cold)
+        check_modes(day, following, behind, triple, quad, cold)

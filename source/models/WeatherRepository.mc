@@ -55,6 +55,7 @@ class WeatherRepository {
 
     var wSpeed = getForecastValue(forecast, FORECAST_IDX_WIND_SPEED);
     if (wSpeed != null) {
+      model.windSpeedValue = wSpeed as Numeric;
       model.windSpeed = Math.round((wSpeed as Numeric).toFloat()).toNumber().format("%i");
     }
 

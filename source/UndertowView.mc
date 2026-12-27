@@ -311,19 +311,19 @@ class UndertowView extends WatchUi.WatchFace {
     var fillColor = battery <= 15 ? Tide.CRIMSON : battery <= 25 ? Tide.AMBER : Tide.SEA;
     var hiColor = battery <= 15 ? 0xFF8898 : battery <= 25 ? 0xFFCC78 : Tide.SEA_HI;
     Tide.ink(dc, Tide.PEARL, 1);
-    dc.fillRectangle(43, 155, 6, 3);
+    dc.fillRectangle(43, 173, 6, 3);
     Tide.ink(dc, Tide.WHITE, 1);
-    dc.fillRectangle(44, 155, 4, 1);
+    dc.fillRectangle(44, 173, 4, 1);
     Tide.ink(dc, Tide.PEARL, 1);
-    dc.fillRectangle(40, 158, 12, 21);
+    dc.fillRectangle(40, 176, 12, 21);
     Tide.ink(dc, 0x11151B, 1);
-    dc.fillRectangle(41, 159, 10, 19);
+    dc.fillRectangle(41, 177, 10, 19);
     var charge = Utils.scaleValue(battery, 100, 17);
     if (charge > 17) {
       charge = 17;
     }
     if (charge > 0) {
-      var top = 177 - charge;
+      var top = 195 - charge;
       Tide.ink(dc, fillColor, 1);
       dc.fillRectangle(42, top, 8, charge);
       Tide.ink(dc, hiColor, 1);
@@ -419,12 +419,14 @@ class UndertowView extends WatchUi.WatchFace {
     Tide.ink(dc, Tide.PAPER, 1);
     dc.drawText(x, y, font, weather.temperature, LEFT);
     x += dc.getTextWidthInPixels(weather.temperature, font) + 4;
+    var windSpeedValue = weather.windSpeedValue;
+    var windColor = windSpeedValue != null ? Tide.windColor(windSpeedValue, true) : null;
     var wind = weather.windDirection;
     if (wind != null) {
-      Tide.bearing(dc, x + 9, y, wind, Tide.PEARL);
+      Tide.bearing(dc, x + 9, y, wind, windColor != null ? windColor : Tide.PEARL);
       x += 23;
     }
-    Tide.ink(dc, Tide.SILVER, 1);
+    Tide.ink(dc, windColor != null ? windColor : Tide.SILVER, 1);
     dc.drawText(x, y, font, weather.windSpeed, LEFT);
     x += dc.getTextWidthInPixels(weather.windSpeed, font) + 12;
     var seaIcon = icons.sea.get(sea == null ? Rez.Drawables.Mountains : Rez.Drawables.SeaWave);
@@ -451,7 +453,7 @@ class UndertowView extends WatchUi.WatchFace {
 
     var hasBaro = pressure != null;
     var hasSun = event != null;
-    var hasUv = uv != null;
+    var hasUv = uv != null && uv > 0;
     var sunTime = hasSun ? Utils.formatTimeMoment(event) : "";
     var sunRise = hasSun && models.sunTimes.isSunrise(event) == true;
     var sunW = hasSun ? 24 + 5 + dc.getTextWidthInPixels(sunTime, medFont) : 0;
