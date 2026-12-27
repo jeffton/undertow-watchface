@@ -395,14 +395,16 @@ class UndertowView extends WatchUi.WatchFace {
   private function drawNotifications(dc as Dc, dim as Boolean) as Void {
     var second = models.secondModel;
     if (!second.isPhoneConnected) {
-      dc.drawBitmap(324, 178, icons.phoneOfflineBitmap(dim));
+      dc.drawBitmap(324, 186, icons.phoneOfflineBitmap(dim));
     }
-    if (second.doNotDisturb) {
-      dc.drawBitmap(300, 130, icons.notifBitmap(true, dim));
-    } else if (second.notificationCount > 0) {
-      dc.drawBitmap(300, 130, icons.notifBitmap(false, dim));
-      Tide.ink(dc, dim ? Tide.PAPER : Tide.INK, 1);
-      dc.drawText(329, 148, medFont, second.notificationCount.toString(), MIDDLE);
+    var dnd = second.doNotDisturb;
+    if (dnd || second.notificationCount > 0) {
+      var bubbleTop = dim || dnd ? CLOCK_TOP + 2 : CLOCK_TOP;
+      dc.drawBitmap(300, bubbleTop, icons.notifBitmap(dnd, dim));
+      if (!dnd) {
+        Tide.ink(dc, dim ? Tide.PAPER : Tide.INK, 1);
+        dc.drawText(329, bubbleTop + 18, medFont, second.notificationCount.toString(), MIDDLE);
+      }
     }
   }
 

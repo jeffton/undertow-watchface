@@ -268,7 +268,7 @@ def barometer_svg():
 def notif_bubble_svg(mode):
     bubble = (
         "M9.0 3.0 L51.0 3.0 L56.0 8.0 L56.0 31.0 L51.0 36.0 "
-        "L28.5 36.0 L10.8 46.2 L16.0 36.0 "
+        "L44.0 36.0 L49.2 46.2 L31.5 36.0 "
         "L9.0 36.0 L4.0 31.0 L4.0 8.0 Z"
     )
     if mode == "connected":

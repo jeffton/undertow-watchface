@@ -90,6 +90,7 @@ def triple_goal(code):
 def quad_goal(code):
     return (
         code.replace("self.demoSecond = 42;", "self.demoSecond = 44;")
+        .replace("self.secondModel.notificationCount = 2;", "self.secondModel.notificationCount = 99;")
         .replace("new DailyWeekly(50, 150, 300)", "new DailyWeekly(50, 1350, 300)")
         .replace("self.secondModel.alarm = true;", "self.secondModel.alarm = false;")
         .replace("self.secondModel.isPhoneConnected = true;", "self.secondModel.isPhoneConnected = false;")
@@ -191,7 +192,7 @@ def has_plum(image, box):
 
 
 def check_forecast(day, following, cold, day_aod, following_aod, cold_aod, off1, off1_aod, off11, off11_aod):
-    graph = (43, 208, 349, 282)
+    graph = (43, 210, 349, 282)
     assert not cold.crop(graph).getbbox(), "Forecast visible with no weather"
     assert not cold_aod.crop(graph).getbbox(), "AOD forecast visible with no weather"
     for border_pt in ((195, 208), (45, 237), (345, 237), (195, 281)):
@@ -369,13 +370,68 @@ def check_body_spacing(image, recovery_visible):
     assert bool(dial.getbbox()) == recovery_visible, "Recovery must be on the right, and hidden at 0h"
 
 
+def bright_top(image, box):
+    bright = image.crop(box).convert("L").point(lambda luma: 255 if luma >= 90 else 0).getbbox()
+    assert bright, (box, "Missing visible shape")
+    return box[1] + bright[1]
+
+
+def check_notifications(day, following, behind, triple, quad, cold):
+    bubble_body = (298, 135, 360, 177)
+    bubble_tail = (325, 177, 360, 186)
+    bubble_inner = (314, 147, 344, 166)
+    offline_box = (324, 187, 348, 209)
+    clock_top_band = (100, 135, 282, 150)
+    for name in ("watch-screen.png", "watch-screen-aod.png"):
+        day_img, next_img, hidden, dnd_zero, wide, dnd_offline = [
+            frame(folder, name) for folder in (day, following, behind, triple, quad, cold)
+        ]
+        for image in (day_img, next_img, dnd_zero, wide, dnd_offline):
+            assert abs(bright_top(image, bubble_body) - bright_top(image, clock_top_band)) <= 1, (
+                name, "Bubble must align with the visible clock top"
+            )
+            assert image.crop((333, 177, 356, 186)).getbbox(), (name, "Missing bottom-right tail")
+            assert not image.crop((300, 177, 325, 183)).getbbox(), (name, "Unexpected bottom-left tail")
+            assert not image.crop((324, 186, 356, 187)).getbbox(), (name, "Missing gap between bubble and phone")
+            assert not image.crop((360, 138, 366, 209)).getbbox(), (name, "Missing gap to the outer ring")
+        assert not any(hidden.crop(box).getbbox() for box in (bubble_body, bubble_tail)), (
+            name, "Notification bubble must be hidden at 0 when not in DND"
+        )
+        for image in (hidden, wide, dnd_offline):
+            assert has_amber(image, offline_box), (name, "Missing disconnected phone icon below the bubble")
+            assert not image.crop((317, 187, 324, 209)).getbbox(), (name, "Missing gap from the seconds to the phone")
+            assert not image.crop((324, 209, 348, 210)).getbbox(), (name, "Missing gap from the phone to the plot")
+        for image in (day_img, next_img, dnd_zero):
+            assert not image.crop(offline_box).getbbox(), (name, "Unexpected connected phone icon")
+        assert not dnd_zero.crop(bubble_inner).getbbox(), (name, "DND bubble must stay empty")
+        for box in (bubble_body, bubble_tail):
+            assert not ImageChops.difference(dnd_zero.crop(box), dnd_offline.crop(box)).getbbox(), (
+                name, "DND bubble must render identically regardless of count and phone status"
+            )
+        for box in ((316, 149, 328, 164), (330, 149, 342, 164)):
+            darkest, brightest = wide.crop(box).convert("L").getextrema()
+            assert brightest >= 140, (name, "Missing active bubble fill or AOD digit")
+            if name == "watch-screen.png":
+                assert darkest <= 115, (name, "Missing dark digit in notification count 99")
+        if name == "watch-screen.png":
+            dnd_lit = [
+                max(rgb)
+                for box in (bubble_body, bubble_tail)
+                for count, rgb in dnd_offline.crop(box).getcolors(maxcolors=4096)
+                if max(rgb) >= 60
+                for _ in range(count)
+            ]
+            assert dnd_lit, "Expected visible DND outline pixels"
+            dnd_avg = sum(dnd_lit) / len(dnd_lit)
+            assert 90 <= dnd_avg <= 165 and max(dnd_lit) <= 205, f"Expected toned-down DND outline, got avg={dnd_avg:.1f}, max={max(dnd_lit)}"
+
+
 def check_modes(day, following, behind, triple, quad, cold, wide_thu, off1):
     regions = {
         "date": (120, 106, 270, 134),
         "time": (100, 135, 318, 211),
         "stress": (151, 40, 239, 76),
         "pulse": (171, 78, 222, 103),
-        "notifications": (298, 128, 362, 178),
     }
     for folder in (day, following, cold, wide_thu):
         for name in ("watch-screen.png", "watch-screen-aod.png"):
@@ -451,8 +507,6 @@ def check_modes(day, following, behind, triple, quad, cold, wide_thu, off1):
         for margin in ((41, 181, 42, 200), (50, 181, 51, 200), (41, 181, 51, 182), (41, 199, 51, 200)):
             assert not aod.crop(margin).getbbox(), (folder, f"AOD battery inner margin {margin} leaked non-black pixels")
 
-    offline_box = (324, 178, 348, 202)
-    bubble_inner = (317, 141, 342, 157)
     for folder in (day, following, cold):
         active = frame(folder)
         steps_shell = active.getpixel((90, 78))
@@ -472,34 +526,13 @@ def check_modes(day, following, behind, triple, quad, cold, wide_thu, off1):
             sat_pace_box = (sat_pace_pt[0] - 6, sat_pace_pt[1] - 6, sat_pace_pt[0] + 6, sat_pace_pt[1] + 6)
             assert active.crop(sat_pace_box).getbbox(), "Expected Saturday pace pointer on ring"
             assert aod.crop(sat_pace_box).getbbox(), "Expected Saturday pace pointer in AOD"
-            assert has_amber(active, offline_box), "Expected amber phone-offline icon below bubble when disconnected"
-            assert has_amber(aod, offline_box), "Expected amber phone-offline icon in AOD when disconnected"
-            assert not active.crop(bubble_inner).getbbox(), "Expected empty dashed DND bubble with no interior fill or text"
-            assert not aod.crop(bubble_inner).getbbox(), "Expected empty dashed DND bubble in AOD"
-            dnd_lit = [
-                max(rgb)
-                for count, rgb in active.crop((302, 130, 360, 178)).getcolors(maxcolors=4096)
-                if max(rgb) >= 60
-                for _ in range(count)
-            ]
-            assert dnd_lit, "Expected visible DND outline pixels"
-            dnd_avg = sum(dnd_lit) / len(dnd_lit)
-            assert 90 <= dnd_avg <= 165 and max(dnd_lit) <= 205, f"Expected toned-down DND outline, got avg={dnd_avg:.1f}, max={max(dnd_lit)}"
-        else:
-            assert not active.crop(offline_box).getbbox(), "Unexpected phone-offline icon when connected"
-            assert not aod.crop(offline_box).getbbox(), "Unexpected AOD phone-offline icon when connected"
-            assert active.crop(bubble_inner).getbbox(), "Expected filled notification bubble when not in DND"
+
 
     for name in ("watch-screen.png", "watch-screen-aod.png"):
         day_img = frame(day, name)
         zero_offline = frame(behind, name)
         quad_img = frame(quad, name)
-        assert not zero_offline.crop(regions["notifications"]).getbbox(), (name, "Notification bubble must be hidden at 0 when not in DND")
-        assert has_amber(zero_offline, offline_box), (name, "Phone-offline icon must stay visible below notifications when bubble is hidden at 0")
-        assert has_amber(quad_img, offline_box), (name, "Phone-offline icon must appear below filled notification bubble when disconnected")
-        assert not quad_img.crop((317, 178, 324, 204)).getbbox(), (name, "Wide seconds '44' encroached on phone-offline icon")
         assert not quad_img.crop((284, 178, 317, 183)).getbbox(), (name, "Notification bubble tail encroached on seconds")
-        assert not quad_img.crop((320, 203, 350, 209)).getbbox(), (name, "Phone-offline icon encroached on forecast plot")
 
         for img, label in ((day_img, "2-digit"), (quad_img, "2-digit-wide-sec"), (zero_offline, "1-digit")):
             assert not img.crop((56, 150, 102, 208)).getbbox(), (name, label, "Clock encroaches on left alarm/battery gap")
@@ -556,16 +589,6 @@ def check_modes(day, following, behind, triple, quad, cold, wide_thu, off1):
             assert not thu_img.crop((114, 345, 140, 346)).getbbox(), "Wide Thursday active barometer drop shadow encroached at y=345"
             assert not thu_img.crop((248, 343, 295, 344)).getbbox(), "Wide Thursday active UV=11 badge encroached at y=343"
 
-        dnd_zero = frame(triple, name)
-        dnd_nonzero = frame(cold, name)
-        assert dnd_zero.crop(regions["notifications"]).getbbox(), (name, "DND bubble must remain visible at 0")
-        assert not dnd_zero.crop(bubble_inner).getbbox(), (name, "DND bubble must stay empty at 0")
-        assert not dnd_zero.crop(offline_box).getbbox(), (name, "Unexpected phone-offline icon when connected in DND")
-        assert not ImageChops.difference(
-            dnd_zero.crop(regions["notifications"]),
-            dnd_nonzero.crop(regions["notifications"]),
-        ).getbbox(), (name, "DND bubble must render identically regardless of notification count")
-
     low_stress = frame(day).crop(regions["stress"])
     high_stress = frame(following).crop(regions["stress"])
     null_stress = frame(cold).crop(regions["stress"])
@@ -603,4 +626,5 @@ if __name__ == "__main__":
             frame(off11, "watch-screen-aod.png"),
         )
         check_training(frame(day), frame(following), frame(following, "watch-screen-aod.png"), frame(behind), frame(triple), frame(quad), frame(cold))
+        check_notifications(day, following, behind, triple, quad, cold)
         check_modes(day, following, behind, triple, quad, cold, wide_thu, off1)
