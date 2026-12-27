@@ -346,7 +346,7 @@ class UndertowView extends WatchUi.WatchFace {
   }
 
   private function clockColonX(hour as Number) as Number {
-    return hour >= 10 ? 164 : 146;
+    return hour >= 10 ? 172 : 160;
   }
 
   private function drawLiveFields(dc as Dc, dim as Boolean) as Void {
@@ -354,7 +354,7 @@ class UndertowView extends WatchUi.WatchFace {
     Tide.ink(dc, Tide.PAPER, 1);
     dc.drawText(BODY_CENTER_X, 83, largeFont, second.heartRate.toString(), MIDDLE);
     drawNotifications(dc, dim);
-    var secLeft = clockColonX(second.clockTime.hour) + 6 + DIGIT_STEP + DIGIT_WIDTH + 3;
+    var secLeft = clockColonX(second.clockTime.hour) + 6 + DIGIT_STEP + DIGIT_WIDTH + 2;
     var secText = second.seconds;
     if (second.alarm) {
       var secCenter = secLeft + dc.getTextWidthInPixels(secText, medFont) / 2;

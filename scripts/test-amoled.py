@@ -85,7 +85,8 @@ def triple_goal(code):
 
 def quad_goal(code):
     return (
-        code.replace("new DailyWeekly(50, 150, 300)", "new DailyWeekly(50, 1350, 300)")
+        code.replace("self.demoSecond = 42;", "self.demoSecond = 44;")
+        .replace("new DailyWeekly(50, 150, 300)", "new DailyWeekly(50, 1350, 300)")
         .replace('self.weatherModel.windSpeed = "8";', 'self.weatherModel.windSpeed = "-";')
         .replace("self.weatherModel.windSpeedValue = 8;", "self.weatherModel.windSpeedValue = null;")
     )
@@ -420,6 +421,14 @@ def check_modes(day, following, behind, triple, quad, cold):
         quad_img = frame(quad, name)
         assert not zero_offline.crop(regions["notifications"]).getbbox(), (name, "Notification bubble must be hidden at 0 when not in DND")
         assert has_amber(zero_offline, (315, 118, 339, 142)), (name, "Phone-offline icon must stay visible when bubble is hidden at 0")
+
+        for img, label, max_off in ((day_img, "2-digit", 11), (quad_img, "2-digit-wide-sec", 11), (zero_offline, "1-digit", 6)):
+            assert not img.crop((54, 165, 80, 204)).getbbox(), (name, label, "Clock encroaches on watch battery gap")
+            assert not img.crop((295, 133, 300, 206)).getbbox(), (name, label, "Clock/seconds encroach on notification bubble gap")
+            clock_bbox = img.crop((60, 133, 295, 206)).getbbox()
+            assert clock_bbox is not None, (name, label, "Missing clock")
+            clock_center = 60 + (clock_bbox[0] + clock_bbox[2]) / 2
+            assert abs(clock_center - 195) <= max_off, (name, label, f"Clock+alarm/sec center {clock_center} too far from 195")
 
         assert has_green(day_img, (145, 282, 166, 306)), (name, "Expected green 8 m/s current wind arrow")
         assert has_green(day_img, (166, 282, 184, 306)), (name, "Expected green 8 m/s current wind speed")
