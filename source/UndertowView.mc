@@ -411,7 +411,7 @@ class UndertowView extends WatchUi.WatchFace {
       textWidth = dc.getTextWidthInPixels(text, font);
     }
     var x = (390 - textWidth - gaps) / 2;
-    var y = 289;
+    var y = 294;
     if (weatherIcon != null) {
       dc.drawBitmap(x - 3, y - 12, weatherIcon);
       x += 26;
@@ -470,7 +470,7 @@ class UndertowView extends WatchUi.WatchFace {
     }
 
     var x = 195 - totalW / 2;
-    var cy = 327;
+    var cy = 330;
 
     if (hasBaro) {
       if (!dim) {

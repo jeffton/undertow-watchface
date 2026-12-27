@@ -29,6 +29,36 @@ def next_minute(code):
             "row[CloudForecast.ROW_INDEX] = (layers[0] << 16) | (layers[1] << 8) | layers[2];",
             "row[CloudForecast.ROW_INDEX] = i == 14 ? null : (layers[0] << 16) | (layers[1] << 8) | layers[2];",
         )
+        .replace(
+            "row[CloudForecast.WIND_SPEED_INDEX] = windSpeed[i];",
+            "row[CloudForecast.WIND_SPEED_INDEX] = (i == 13 || i == 14 || i == 16) ? null : windSpeed[i];",
+        )
+        .replace(
+            "row[CloudForecast.WIND_DIRECTION_INDEX] = windDirection[i];",
+            "row[CloudForecast.WIND_DIRECTION_INDEX] = (i == 13 || i == 14 || i == 19) ? null : windDirection[i];",
+        )
+    )
+
+
+def offset_one(code):
+    return (
+        code.replace("self.demoMinute = 10;", "self.demoMinute = 5;")
+        .replace("self.demoSecond = 42;", "self.demoSecond = 0;")
+        .replace(
+            "row[CloudForecast.WIND_SPEED_INDEX] = windSpeed[i];",
+            "row[CloudForecast.WIND_SPEED_INDEX] = i == 23 ? 2.0 : i == 24 ? 16.0 : windSpeed[i];",
+        )
+    )
+
+
+def offset_eleven(code):
+    return (
+        code.replace("self.demoMinute = 10;", "self.demoMinute = 55;")
+        .replace("self.demoSecond = 42;", "self.demoSecond = 0;")
+        .replace(
+            "row[CloudForecast.WIND_SPEED_INDEX] = windSpeed[i];",
+            "row[CloudForecast.WIND_SPEED_INDEX] = i == 0 ? 13.2 : i == 1 ? 2.0 : windSpeed[i];",
+        )
     )
 
 
@@ -107,18 +137,25 @@ def has_crimson(image, box):
     return False
 
 
-def check_forecast(day, following, cold, day_aod, following_aod, cold_aod):
-    graph = (43, 211, 349, 275)
+def has_magenta(image, box):
+    for _, (r, g, b) in image.crop(box).getcolors(maxcolors=4096):
+        if r >= 180 and g <= 140 and b >= 140:
+            return True
+    return False
+
+
+def check_forecast(day, following, cold, day_aod, following_aod, cold_aod, off1, off1_aod, off11, off11_aod):
+    graph = (43, 207, 349, 281)
     assert not cold.crop(graph).getbbox(), "Forecast visible with no weather"
     assert not cold_aod.crop(graph).getbbox(), "AOD forecast visible with no weather"
-    for border_pt in ((195, 211), (45, 240), (345, 240), (195, 273)):
+    for border_pt in ((195, 207), (45, 236), (345, 236), (195, 280)):
         assert day.getpixel(border_pt) == (0, 0, 0), f"Unexpected forecast frame pixel at {border_pt}: {day.getpixel(border_pt)}"
         assert day_aod.getpixel(border_pt) == (0, 0, 0), f"Unexpected AOD forecast frame pixel at {border_pt}: {day_aod.getpixel(border_pt)}"
     track = cold.getpixel(ring_point(75))
     assert track != (0, 0, 0), "Empty track pixel must be non-black"
     panel_bg = (0, 0, 0)
-    assert following.getpixel((324, 265)) == panel_bg, "Forecast background must be pure OLED black"
-    plot_rgb = day.crop((51, 213, 339, 269))
+    assert not day.crop((51, 280, 339, 281)).getbbox(), "Expected pure black breathing gap between wind arrows and weather row"
+    plot_rgb = day.crop((51, 209, 339, 265))
     for y in (10, 24, 38):
         for x in range(plot_rgb.width):
             rgb = plot_rgb.getpixel((x, y))
@@ -128,17 +165,56 @@ def check_forecast(day, following, cold, day_aod, following_aod, cold_aod):
             assert max(r, g, b) >= 100 and max(r, g, b) - min(r, g, b) <= 25, f"Expected bright cloud pixel at ({x}, {y}): {(r, g, b)}"
     def blue_width(img, cx, y):
         return sum(1 for x in range(cx - 4, cx + 5) if img.getpixel((x, y))[2] > img.getpixel((x, y))[0] + 40)
-    light_w = blue_width(day, 61, 258)
-    mod_w = blue_width(day, 73, 258)
-    heavy_w = blue_width(day, 97, 258)
+    light_w = blue_width(day, 61, 254)
+    mod_w = blue_width(day, 73, 254)
+    heavy_w = blue_width(day, 97, 254)
     assert light_w == 2 and mod_w == 4 and heavy_w == 6, f"Expected 2/4/6 px rain tiers, got {light_w}/{mod_w}/{heavy_w}"
-    for center_y in (223, 237, 251):
+    for center_y in (219, 233, 247):
         assert has_grey_contour(day_aod, (120, center_y - 8, 200, center_y + 8)), f"Grey cloud contour missing in AOD night span at y={center_y}"
         assert has_grey_contour(day_aod, (265, center_y - 8, 335, center_y + 8)), f"Grey cloud contour missing in AOD late 24h span at y={center_y}"
+
+    assert has_crimson(day, (120, 259, 134, 267)), "Expected crimson kuling wind bar in strong afternoon hours"
+    assert day.getpixel((125, 265)) != panel_bg, "Expected tall strong-wind bar at y=265"
+    assert day.getpixel((222, 265)) == panel_bg, "Expected slim calm-wind bar to leave y=265 black"
+    assert day.getpixel((222, 260)) != panel_bg, "Expected calm-wind bar lit at y=260"
+
+    arrow_xs = [51 + 18 + k * 36 for k in range(8)]
+    for k, ax in enumerate(arrow_xs):
+        box = (ax - 6, 267, ax + 7, 280)
+        assert day.crop(box).getbbox(), f"Missing active wind arrow {k} at x={ax}"
+        assert day_aod.crop(box).getbbox(), f"Missing AOD wind arrow {k} at x={ax}"
+        if k in (4, 6):
+            assert not following.crop(box).getbbox(), f"Missing-direction arrow {k} leaked in active"
+            assert not following_aod.crop(box).getbbox(), f"Missing-direction arrow {k} leaked in AOD"
+        else:
+            assert following.crop(box).getbbox(), f"Expected active wind arrow {k} in following"
+            assert following_aod.crop(box).getbbox(), f"Expected AOD wind arrow {k} in following"
+
+    assert day.crop((243, 272, 246, 275)).getbbox(), "Expected 90° wind arrow tip pointing west (left)"
+    assert not day.crop((253, 272, 256, 275)).getbbox(), "90° wind arrow must not point east (right)"
+    assert day.crop((106, 267, 109, 270)).getbbox(), "Expected 205° wind arrow tip pointing north-northeast"
+    assert not day.crop((101, 276, 104, 279)).getbbox(), "205° wind arrow must not point south-southwest"
+
+    assert not following.crop((243, 259, 250, 267)).getbbox(), "Speed-only null hour leaked active wind bar"
+    assert has_grey_contour(following, (243, 267, 256, 280), min_luma=160), "Speed-only null arrow must fall back to neutral pearl"
+    assert following.crop((280, 259, 287, 267)).getbbox(), "Direction-only null hour must still draw active wind bar"
+
+    assert has_magenta(off1, (338, 259, 339, 267)), "Offset 1 dropped final 1 px partial active wind bar"
+    assert off1.getpixel((337, 266)) == panel_bg, "Offset 1 leaked final bar into previous calm hour"
+    assert has_magenta(off1_aod, (338, 266, 339, 267)), "Offset 1 dropped final 1 px partial AOD wind contour"
+
+    assert has_crimson(off11, (51, 259, 52, 266)), "Offset 11 dropped leading 1 px partial active wind bar"
+    assert off11.getpixel((52, 265)) == panel_bg, "Offset 11 leaked leading bar into second calm hour"
+    assert has_crimson(off11_aod, (51, 265, 52, 266)), "Offset 11 dropped leading 1 px partial AOD wind contour"
+
     missing_mid_x = 222
     prev_mid_x = 210
     next_mid_x = 234
-    for center_y in (223, 237, 251):
+    assert not following.crop((missing_mid_x - 3, 259, missing_mid_x + 4, 267)).getbbox(), "Missing wind hour leaked active wind bar"
+    assert not following_aod.crop((missing_mid_x - 3, 259, missing_mid_x + 4, 267)).getbbox(), "Missing wind hour leaked AOD wind contour"
+    assert following.crop((next_mid_x - 3, 259, next_mid_x + 4, 267)).getbbox(), "Valid wind hour after gap missing active bar"
+    assert following_aod.crop((next_mid_x - 3, 259, next_mid_x + 4, 267)).getbbox(), "Valid wind hour after gap missing AOD contour"
+    for center_y in (219, 233, 247):
         assert following.getpixel((missing_mid_x, center_y)) == track, f"Missing track absent at y={center_y}"
         assert following.getpixel((missing_mid_x, center_y - 5)) == panel_bg, f"Missing hour leaked cloud fill at y={center_y}"
         assert following.getpixel((prev_mid_x, center_y - 5)) != panel_bg, f"Previous valid hour missing cloud at y={center_y}"
@@ -346,8 +422,8 @@ def check_modes(day, following, behind, triple, cold):
 
 if __name__ == "__main__":
     with TemporaryDirectory() as work:
-        day, following, behind, triple, quad, cold = [
-            Path(work) / state for state in ("day", "next", "behind", "triple", "quad", "cold")
+        day, following, behind, triple, quad, cold, off1, off11 = [
+            Path(work) / state for state in ("day", "next", "behind", "triple", "quad", "cold", "off1", "off11")
         ]
         capture(day, overcast, DEVICE)
         capture(following, next_minute, DEVICE)
@@ -355,6 +431,8 @@ if __name__ == "__main__":
         capture(triple, triple_goal, DEVICE)
         capture(quad, quad_goal, DEVICE)
         capture(cold, cold_start, DEVICE)
+        capture(off1, offset_one, DEVICE)
+        capture(off11, offset_eleven, DEVICE)
         check_forecast(
             frame(day),
             frame(following),
@@ -362,6 +440,10 @@ if __name__ == "__main__":
             frame(day, "watch-screen-aod.png"),
             frame(following, "watch-screen-aod.png"),
             frame(cold, "watch-screen-aod.png"),
+            frame(off1),
+            frame(off1, "watch-screen-aod.png"),
+            frame(off11),
+            frame(off11, "watch-screen-aod.png"),
         )
         check_training(frame(day), frame(following), frame(following, "watch-screen-aod.png"), frame(behind), frame(triple), frame(quad), frame(cold))
         check_modes(day, following, behind, triple, cold)

@@ -39,6 +39,29 @@ function testCloudsStayOnTheirUtcHour(logger as Test.Logger) as Boolean {
     Test.assert(clouds.amountAt(start + 3 * hour) == null);
     Test.assertEqual(2.8, clouds.amountAt(start + 47 * hour));
     Test.assert(clouds.amountAt(start + 48 * hour) == null);
+
+    var windy = new CloudForecast([
+        windRow(start, 3.2, 20),
+        windRow(start + hour + 60, 12.0, 270),
+        windRow(start + 2 * hour, 14.5, 290),
+        windRow(start + 3 * hour, null, null),
+        windRow(start + 47 * hour, 7.5, 180),
+        windRow(start + 48 * hour, 9.0, 90)
+    ]);
+    Test.assert(windy.windSpeedAt(start - 1) == null);
+    Test.assertEqual(3.2, windy.windSpeedAt(start));
+    Test.assertEqual(20, windy.windDirectionAt(start));
+    Test.assertEqual(3.2, windy.windSpeedAt(start + hour - 1));
+    Test.assert(windy.windSpeedAt(start + hour) == null);
+    Test.assert(windy.windDirectionAt(start + hour) == null);
+    Test.assertEqual(14.5, windy.windSpeedAt(start + 2 * hour + 1800));
+    Test.assertEqual(290, windy.windDirectionAt(start + 2 * hour + 1800));
+    Test.assert(windy.windSpeedAt(start + 3 * hour) == null);
+    Test.assert(windy.windDirectionAt(start + 3 * hour) == null);
+    Test.assertEqual(7.5, windy.windSpeedAt(start + 48 * hour - 1));
+    Test.assertEqual(180, windy.windDirectionAt(start + 48 * hour - 1));
+    Test.assert(windy.windSpeedAt(start + 48 * hour) == null);
+    Test.assert(windy.windDirectionAt(start + 48 * hour) == null);
     return true;
 }
 
@@ -87,6 +110,10 @@ function testStoredFortyEightHoursAcrossMidnight(logger as Test.Logger) as Boole
         Test.assert(clouds.probabilityAt(syncHour + 6 * hour) == null);
         Test.assertEqual(1.0, clouds.amountAt(now));
         Test.assert(clouds.amountAt(syncHour + 6 * hour) == null);
+        Test.assertEqual(6.5, clouds.windSpeedAt(now));
+        Test.assertEqual(240, clouds.windDirectionAt(now));
+        Test.assertEqual(6.5, clouds.windSpeedAt(now + 43 * hour));
+        Test.assert(clouds.windSpeedAt(now + 44 * hour) == null);
 
         var offlineNow = syncHour + 24 * hour + 1800;
         var offlineWeather = repo.getWeatherModel(offlineNow);
@@ -94,6 +121,9 @@ function testStoredFortyEightHoursAcrossMidnight(logger as Test.Logger) as Boole
         Test.assertEqual(0x1864FF, offlineClouds.at(offlineNow));
         Test.assertEqual(0x2F64FF, offlineClouds.at(offlineNow + 23 * hour));
         Test.assert(offlineClouds.at(offlineNow + 24 * hour) == null);
+        Test.assertEqual(6.5, offlineClouds.windSpeedAt(offlineNow + 23 * hour));
+        Test.assertEqual(240, offlineClouds.windDirectionAt(offlineNow + 23 * hour));
+        Test.assert(offlineClouds.windSpeedAt(offlineNow + 24 * hour) == null);
     } finally {
         Storage.deleteValue("weather");
     }
@@ -143,4 +173,9 @@ function testWeatherFormattingAndMissingCurrentHour(logger as Test.Logger) as Bo
 (:debug)
 function cloudRow(timestamp as Number, layers as Number?, rain as Numeric?, amount as Numeric?) as Array<Numeric?> {
     return [timestamp, null, null, null, null, null, null, null, null, null, layers, rain, amount];
+}
+
+(:debug)
+function windRow(timestamp as Number, speed as Numeric?, direction as Numeric?) as Array<Numeric?> {
+    return [timestamp, null, null, null, null, speed, direction, null, null, null, 0, 0, 0.0];
 }

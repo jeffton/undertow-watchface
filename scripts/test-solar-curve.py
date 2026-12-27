@@ -8,7 +8,7 @@ from PIL import Image
 
 from simulator import capture
 
-PLOT = (51, 215, 339, 265)
+PLOT = (51, 211, 339, 261)
 
 
 def read_plot(path):

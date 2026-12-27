@@ -147,3 +147,79 @@ function testSlotNormalizationRolloverAndDeferredWake(logger as Test.Logger) as 
     Test.assertEqual(weather2, coldPlot.cachedActiveForecast());
     return true;
 }
+
+(:test)
+function testWindArrowsEvenSpacingAndHourSnapping(logger as Test.Logger) as Boolean {
+    var hour = CloudForecast.SECONDS_PER_HOUR;
+    var baseHour = 1791972000;
+
+    Test.assertEqual(8, ForecastPlot.WIND_ARROW_COUNT);
+    Test.assertEqual(18, ForecastPlot.windArrowX(0));
+    Test.assertEqual(270, ForecastPlot.windArrowX(7));
+    for (var k = 1; k < ForecastPlot.WIND_ARROW_COUNT; k++) {
+        Test.assertEqual(36, ForecastPlot.windArrowX(k) - ForecastPlot.windArrowX(k - 1));
+    }
+
+    var slotAtZero = ForecastPlot.slotAt(baseHour);
+    for (var offset = 0; offset < 12; offset++) {
+        var slot = slotAtZero + offset;
+        var expectedFirstOffset = offset < 6 ? 1 : 2;
+        for (var k = 0; k < ForecastPlot.WIND_ARROW_COUNT; k++) {
+            var expected = baseHour + (expectedFirstOffset + k * 3) * hour;
+            Test.assertEqual(expected, ForecastPlot.windArrowHour(slot, k));
+        }
+    }
+
+    var atRollover = ForecastPlot.slotAt(baseHour + 3450);
+    var beforeRollover = ForecastPlot.slotAt(baseHour + 3449);
+    Test.assertEqual(ForecastPlot.windArrowHour(beforeRollover, 0), ForecastPlot.windArrowHour(atRollover, 0));
+    Test.assertEqual(baseHour + 2 * hour, ForecastPlot.windArrowHour(atRollover, 0));
+    Test.assertEqual(baseHour + 23 * hour, ForecastPlot.windArrowHour(atRollover, 7));
+
+    var springDstSlot = ForecastPlot.slotAt(1774735200 + 1800);
+    for (var k = 0; k < ForecastPlot.WIND_ARROW_COUNT; k++) {
+        Test.assertEqual(1774735200 + (2 + k * 3) * hour, ForecastPlot.windArrowHour(springDstSlot, k));
+    }
+
+    Test.assertEqual(2, ForecastPlot.windBarHeight(0.0));
+    Test.assertEqual(2, ForecastPlot.windBarHeight(2.0));
+    Test.assertEqual(4, ForecastPlot.windBarHeight(6.0));
+    Test.assertEqual(8, ForecastPlot.windBarHeight(16.0));
+    Test.assertEqual(8, ForecastPlot.windBarHeight(25.0));
+
+    var active0First = ForecastPlot.windBarSpan(0, 0, false) as [Number, Number];
+    var active0Last = ForecastPlot.windBarSpan(23, 0, false) as [Number, Number];
+    Test.assertEqual(4, active0First[0]);
+    Test.assertEqual(11, active0First[1]);
+    Test.assertEqual(280, active0Last[0]);
+    Test.assertEqual(12, active0Last[1]);
+    Test.assert(ForecastPlot.windBarSpan(24, 0, false) == null);
+
+    var active1First = ForecastPlot.windBarSpan(0, 1, false) as [Number, Number];
+    var active1Last = ForecastPlot.windBarSpan(24, 1, false) as [Number, Number];
+    var aod1Last = ForecastPlot.windBarSpan(24, 1, true) as [Number, Number];
+    Test.assertEqual(4, active1First[0]);
+    Test.assertEqual(10, active1First[1]);
+    Test.assertEqual(291, active1Last[0]);
+    Test.assertEqual(1, active1Last[1]);
+    Test.assertEqual(291, aod1Last[0]);
+    Test.assertEqual(1, aod1Last[1]);
+
+    var active11First = ForecastPlot.windBarSpan(0, 11, false) as [Number, Number];
+    var active11Second = ForecastPlot.windBarSpan(1, 11, false) as [Number, Number];
+    var active11Last = ForecastPlot.windBarSpan(24, 11, false) as [Number, Number];
+    var aod11First = ForecastPlot.windBarSpan(0, 11, true) as [Number, Number];
+    var aod11Second = ForecastPlot.windBarSpan(1, 11, true) as [Number, Number];
+    Test.assertEqual(4, active11First[0]);
+    Test.assertEqual(1, active11First[1]);
+    Test.assertEqual(5, active11Second[0]);
+    Test.assertEqual(11, active11Second[1]);
+    Test.assertEqual(281, active11Last[0]);
+    Test.assertEqual(11, active11Last[1]);
+    Test.assertEqual(4, aod11First[0]);
+    Test.assertEqual(1, aod11First[1]);
+    Test.assertEqual(5, aod11Second[0]);
+    Test.assertEqual(12, aod11Second[1]);
+
+    return true;
+}

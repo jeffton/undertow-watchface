@@ -83,11 +83,29 @@ class DemoModelsRepository {
         ];
         var rain = [0, 20, 44, 64, 76, 56, 40, 20, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 36, 48, 28, 12, 0, 0, 0, 0, 0, 0, 15, 30, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 18, 35, 42, 24, 10, 0, 0];
         var rainAmount = [0.0, 0.2, 0.9, 2.6, 3.4, 1.4, 0.8, 0.3, 0.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.2, 1.1, 2.4, 0.7, 0.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.2, 1.0, 0.4, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.3, 1.2, 2.3, 0.6, 0.2, 0.0, 0.0];
+        var windSpeed = [
+            5.0, 6.2, 7.8, 9.5, 11.4, 13.2, 14.0, 12.6,
+            10.4, 8.2, 6.5, 4.8, 3.4, 2.5, 2.0, 2.2,
+            3.0, 4.2, 5.5, 6.8, 7.6, 8.5, 7.4, 6.0,
+            5.2, 4.4, 3.8, 5.0, 6.8, 8.8, 11.0, 13.6,
+            16.2, 14.8, 12.0, 9.2, 7.0, 5.4, 4.0, 3.2,
+            2.6, 3.5, 5.2, 7.4, 9.0, 8.0, 6.4, 5.0
+        ];
+        var windDirection = [
+             20,  45,  85, 140, 205, 245, 270, 290,
+            305, 320, 335, 350,   5,  25,  45,  65,
+             90, 130, 175, 210, 235, 250, 260, 255,
+            245, 230, 215, 200, 210, 225, 245, 265,
+            280, 295, 310, 325, 340, 355,  15,  35,
+             55,  80, 115, 155, 195, 225, 240, 235
+        ];
         var hours = new Array<Array<Numeric?>>[covers.size()];
         for (var i = 0; i < covers.size(); i++) {
             var layers = covers[i];
             var row = new Array<Numeric?>[CloudForecast.RAIN_AMOUNT_INDEX + 1];
             row[0] = firstHour + i * CloudForecast.SECONDS_PER_HOUR;
+            row[CloudForecast.WIND_SPEED_INDEX] = windSpeed[i];
+            row[CloudForecast.WIND_DIRECTION_INDEX] = windDirection[i];
             row[CloudForecast.ROW_INDEX] = (layers[0] << 16) | (layers[1] << 8) | layers[2];
             row[CloudForecast.RAIN_INDEX] = rain[i];
             row[CloudForecast.RAIN_AMOUNT_INDEX] = rainAmount[i];

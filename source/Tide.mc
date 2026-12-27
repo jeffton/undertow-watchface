@@ -163,6 +163,26 @@ module Tide {
     dc.drawLine(x + 1.5 * dx, y + 1.5 * dy, x + 11.0 * dx, y + 11.0 * dy);
   }
 
+  function windColor(speed as Numeric, bright as Boolean) as Number {
+    var s = speed.toFloat();
+    if (s < 4.0) {
+      return bright ? 0x8C9EB2 : 0x5E7188;
+    }
+    if (s < 7.0) {
+      return bright ? 0x60E4C4 : 0x3ABEA0;
+    }
+    if (s < 10.0) {
+      return bright ? 0xA4E866 : 0x82CC48;
+    }
+    if (s < 13.0) {
+      return bright ? 0xFFD260 : SUN;
+    }
+    if (s < 16.0) {
+      return bright ? 0xFF6874 : CRIMSON;
+    }
+    return bright ? 0xF87CC6 : 0xE048A0;
+  }
+
   function bearing(dc as Dc, x as Number, y as Number, direction as Numeric, fill as Number) as Void {
     var angle = Math.toRadians(direction);
     var dx = -Math.sin(angle);
@@ -177,5 +197,29 @@ module Tide {
                     [x - 7.0 * dx + 5.8 * dy, y - 7.0 * dy - 5.8 * dx],
                     [x - 3.2 * dx, y - 3.2 * dy],
                     [x - 7.0 * dx - 5.8 * dy, y - 7.0 * dy + 5.8 * dx]]);
+  }
+
+  function windDart(dc as Dc, x as Number, y as Number, direction as Numeric, fill as Number, dim as Boolean) as Void {
+    var angle = Math.toRadians(direction);
+    var dx = -Math.sin(angle);
+    var dy = Math.cos(angle);
+    if (dim) {
+      ink(dc, fill, 1);
+      var tipX = x + 5.0 * dx;
+      var tipY = y + 5.0 * dy;
+      dc.drawLine(x - 4.0 * dx + 3.6 * dy, y - 4.0 * dy - 3.6 * dx, tipX, tipY);
+      dc.drawLine(x - 4.0 * dx - 3.6 * dy, y - 4.0 * dy + 3.6 * dx, tipX, tipY);
+      return;
+    }
+    ink(dc, INK, 1);
+    dc.fillPolygon([[x + 6.4 * dx, y + 6.4 * dy],
+                    [x - 4.8 * dx + 4.3 * dy, y - 4.8 * dy - 4.3 * dx],
+                    [x - 2.1 * dx, y - 2.1 * dy],
+                    [x - 4.8 * dx - 4.3 * dy, y - 4.8 * dy + 4.3 * dx]]);
+    ink(dc, fill, 1);
+    dc.fillPolygon([[x + 5.4 * dx, y + 5.4 * dy],
+                    [x - 3.9 * dx + 3.5 * dy, y - 3.9 * dy - 3.5 * dx],
+                    [x - 1.7 * dx, y - 1.7 * dy],
+                    [x - 3.9 * dx - 3.5 * dy, y - 3.9 * dy + 3.5 * dx]]);
   }
 }
