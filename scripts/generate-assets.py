@@ -428,6 +428,8 @@ def main():
         render_svg(stress_svg(kind), 80, 38, f"stress-{kind}.png")
     render_svg(sun_event_svg(True), 24, 20, "sun-rise.png")
     render_svg(sun_event_svg(False), 24, 20, "sun-set.png")
+    render_svg(sun_event_svg(True), 36, 30, "light-sun-rise.png")
+    render_svg(sun_event_svg(False), 36, 30, "light-sun-set.png")
     render_svg(wave_svg(), 28, 24, "sea-wave.png")
     render_svg(mountains_svg(), 28, 24, "mountains.png")
     for disc in ("sun", "moon"):

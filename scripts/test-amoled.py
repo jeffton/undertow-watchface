@@ -603,6 +603,54 @@ def check_modes(day, following, behind, triple, quad, cold, wide_thu, off1):
     assert not ImageChops.darker(first, second).getbbox(), "Consecutive minutes share lit pixels"
 
 
+def light_night(code):
+    return (
+        quad_goal(code)
+        .replace("self.demoHour = 10;", "self.demoHour = 22;")
+        .replace("self.demoMinute = 10;", "self.demoMinute = 58;")
+        .replace('self.weatherModel.condition = "fog";', 'self.weatherModel.condition = "partly cloudy 60";')
+    )
+
+
+def light_quiet(code):
+    return (
+        code.replace("self.demoHour = 10;", "self.demoHour = 9;")
+        .replace("self.demoMinute = 10;", "self.demoMinute = 11;")
+        .replace("self.secondModel.notificationCount = 2;", "self.secondModel.notificationCount = 0;")
+        .replace('self.weatherModel.seaTemperature = "8°";', 'self.weatherModel.seaTemperature = null;')
+    )
+
+
+def check_light(work):
+    coast, cold, quiet = (Path(work) / state for state in ("coast", "cold-light", "quiet"))
+    capture(coast, light_night, light=True)
+    capture(cold, cold_start, light=True)
+    capture(quiet, light_quiet, light=True)
+    for name in ("watch-screen.png", "watch-screen-aod.png"):
+        night, offline, morning = [frame(folder, name) for folder in (coast, cold, quiet)]
+        for img in (night, offline, morning):
+            check_circular_bounds(img)
+            for box in ((130, 55, 260, 96), (87, 118, 150, 216), (213, 118, 259, 216), (96, 241, 294, 278)):
+                assert img.crop(box).getbbox(), (name, "Missing date, digits or weather", box)
+            for gap in ((0, 0, 390, 48), (0, 222, 390, 239), (0, 276, 390, 291), (0, 338, 390, 390)):
+                assert not img.crop(gap).getbbox(), (name, "Unexpected full-face elements", gap)
+        phone = (90, 62, 117, 90)
+        bubble = (264, 55, 324, 109)
+        bubble_text = (278, 68, 308, 83)
+        assert has_amber(night, phone) and has_amber(offline, phone)
+        assert not morning.crop(phone).getbbox() and not morning.crop(bubble).getbbox()
+        assert night.crop(bubble_text).getbbox()
+        assert offline.crop(bubble).getbbox() and not offline.crop(bubble_text).getbbox()
+        sun = (110, 292, 280, 331)
+        assert has_gold(night, sun) and has_gold(morning, sun)
+        assert not offline.crop(sun).getbbox()
+        seconds = (332, 187, 368, 216)
+        assert bool(night.crop(seconds).getbbox()) == (name == "watch-screen.png")
+
+    even, odd = [frame(folder, "watch-screen-aod.png").convert("L") for folder in (cold, quiet)]
+    assert not ImageChops.darker(even, odd).getbbox(), "Light AOD shared lit pixels across minutes"
+
+
 if __name__ == "__main__":
     with TemporaryDirectory() as work:
         day, following, behind, triple, quad, cold, off1, off11, wide_thu = [
@@ -632,3 +680,4 @@ if __name__ == "__main__":
         check_training(frame(day), frame(following), frame(following, "watch-screen-aod.png"), frame(behind), frame(triple), frame(quad), frame(cold))
         check_notifications(day, following, behind, triple, quad, cold)
         check_modes(day, following, behind, triple, quad, cold, wide_thu, off1)
+        check_light(work)

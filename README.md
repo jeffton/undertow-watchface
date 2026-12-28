@@ -9,6 +9,17 @@ Garmin watch face for Instinct 3 AMOLED 45 mm with weather, ocean data, health a
   <img src="amoled-aod.png" alt="Instinct 3 AMOLED always-on display" width="320" />
 </p>
 
+## Undertow Light
+
+<p align="center">
+  <img src="light.png" alt="Undertow Light active display" width="320" />
+  <img src="light-aod.png" alt="Undertow Light always-on display" width="320" />
+</p>
+
+In the Connect IQ Store app, open **Undertow → Settings → Look** and select **Undertow** (default) or **Undertow Light**. Phone settings work with [Store-installed betas](https://developer.garmin.com/connect-iq/articles/core-topics/Beta_Apps.html), not sideloaded `.prg` files.
+
+Light pairs a larger clock and date with the current weather and sea row, sunrise or sunset, notifications and phone connection status. Both looks use the same Wake sync, cache and always-on pixel protection.
+
 ## Features
 
 The 390×390 dial is designed in a unified cel-shaded comic / *ligne claire* style with crisp ink outlines, 3D extrusion shadows and consistent top-left highlights on a restrained Nordic palette: neutral paper white and greys for structure, warm gold for sun and milestones, sea blue for water and energy, and burnt copper / warm coral for activity.

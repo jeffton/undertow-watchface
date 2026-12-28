@@ -1,3 +1,4 @@
+import Toybox.Application.Properties;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
@@ -17,7 +18,8 @@ class UndertowView extends WatchUi.WatchFace {
   private const DIGIT_STEP as Number = 39;
   private var models as IModelsRepository;
   private var icons as Icons = new Icons();
-  private var graph as ForecastPlot = new ForecastPlot();
+  private var graph as ForecastPlot?;
+  private var light as LightDial?;
   private var largeFont as FontResource = WatchUi.loadResource(Rez.Fonts.ComicLarge) as FontResource;
   private var medFont as FontResource = WatchUi.loadResource(Rez.Fonts.ComicMed) as FontResource;
   private var smallFont as FontResource = WatchUi.loadResource(Rez.Fonts.ComicSmall) as FontResource;
@@ -34,12 +36,25 @@ class UndertowView extends WatchUi.WatchFace {
   function initialize() {
     WatchFace.initialize();
     models = new DemoModelsRepository() as IModelsRepository;
+    selectLook();
   }
 
   (:release)
   function initialize() {
     WatchFace.initialize();
     models = new ModelsRepository() as IModelsRepository;
+    selectLook();
+  }
+
+  function selectLook() as Void {
+    activeMinute = null;
+    if (Properties.getValue("look") == 1) {
+      graph = null;
+      light = new LightDial();
+    } else {
+      light = null;
+      graph = new ForecastPlot();
+    }
   }
 
   function onWeatherUpdated(data as Dictionary) as Void {
@@ -82,9 +97,16 @@ class UndertowView extends WatchUi.WatchFace {
     } else {
       drawActiveFace(dc, event, deferGraph, daytime);
     }
-    drawBattery(dc, dim);
-    graph.draw(dc, models.weatherModel, now, dim, deferGraph);
-    drawLiveFields(dc, dim);
+    if (light != null) {
+      drawNotifications(dc, dim, 264, 57, 91, 64);
+      if (!dim) {
+        drawSeconds(dc, light.secondsX(models.secondModel), 202);
+      }
+    } else {
+      drawBattery(dc, dim);
+      graph.draw(dc, models.weatherModel, now, dim, deferGraph);
+      drawLiveFields(dc, dim);
+    }
 
     if (dim) {
       var phase = models.secondModel.clockTime.min % 2;
@@ -113,12 +135,17 @@ class UndertowView extends WatchUi.WatchFace {
     dc.setAntiAlias(true);
     dc.setColor(Tide.WHITE, Graphics.COLOR_BLACK);
     dc.clear();
+    if (light != null) {
+      light.draw(dc, models, icons, event, dim);
+      drawWeatherRow(dc, models.weatherModel, daytime, 259);
+      return;
+    }
     Training.drawRing(dc, models, icons, smallFont, dim);
     drawBodyZone(dc, dim);
     Tide.ink(dc, Tide.PAPER, 1);
     dc.drawText(195, 121, largeFont, models.dayModel.date, MIDDLE);
     drawClock(dc, dim);
-    drawWeatherRow(dc, models.weatherModel, daytime);
+    drawWeatherRow(dc, models.weatherModel, daytime, 294);
     drawWeatherInstruments(dc, models.weatherModel, event, dim);
   }
 
@@ -367,18 +394,21 @@ class UndertowView extends WatchUi.WatchFace {
     var second = models.secondModel;
     Tide.ink(dc, Tide.PAPER, 1);
     dc.drawText(BODY_CENTER_X, 89, largeFont, second.heartRate.toString(), MIDDLE);
-    drawNotifications(dc, dim);
+    drawNotifications(dc, dim, 300, CLOCK_TOP, 324, 186);
     if (second.alarm) {
       dc.drawBitmap(36, 152, icons.alarm.get(Rez.Drawables.Alarm));
     }
     if (!dim) {
-      var secLeft = COLON_X + 6 + DIGIT_STEP + DIGIT_WIDTH + 2;
-      var secText = second.seconds;
-      Tide.ink(dc, Tide.DROP, 1);
-      dc.drawText(secLeft + 2, CLOCK_TOP + 56, medFont, secText, LEFT);
-      Tide.ink(dc, Tide.PAPER, 1);
-      dc.drawText(secLeft, CLOCK_TOP + 54, medFont, secText, LEFT);
+      drawSeconds(dc, COLON_X + 6 + DIGIT_STEP + DIGIT_WIDTH + 2, CLOCK_TOP + 54);
     }
+  }
+
+  private function drawSeconds(dc as Dc, x as Number, y as Number) as Void {
+    var secText = models.secondModel.seconds;
+    Tide.ink(dc, Tide.DROP, 1);
+    dc.drawText(x + 2, y + 2, medFont, secText, LEFT);
+    Tide.ink(dc, Tide.PAPER, 1);
+    dc.drawText(x, y, medFont, secText, LEFT);
   }
 
   private function drawCelColon(dc as Dc, x as Number, y as Number, dim as Boolean) as Void {
@@ -395,23 +425,23 @@ class UndertowView extends WatchUi.WatchFace {
     }
   }
 
-  private function drawNotifications(dc as Dc, dim as Boolean) as Void {
+  private function drawNotifications(dc as Dc, dim as Boolean, x as Number, y as Number, phoneX as Number, phoneY as Number) as Void {
     var second = models.secondModel;
     if (!second.isPhoneConnected) {
-      dc.drawBitmap(324, 186, icons.phoneOfflineBitmap(dim));
+      dc.drawBitmap(phoneX, phoneY, icons.phoneOfflineBitmap(dim));
     }
     var dnd = second.doNotDisturb;
     if (dnd || second.notificationCount > 0) {
-      var bubbleTop = dim || dnd ? CLOCK_TOP + 2 : CLOCK_TOP;
-      dc.drawBitmap(300, bubbleTop, icons.notifBitmap(dnd, dim));
+      var bubbleTop = dim || dnd ? y + 2 : y;
+      dc.drawBitmap(x, bubbleTop, icons.notifBitmap(dnd, dim));
       if (!dnd) {
         Tide.ink(dc, dim ? Tide.PAPER : Tide.INK, 1);
-        dc.drawText(329, bubbleTop + 18, medFont, second.notificationCount.toString(), MIDDLE);
+        dc.drawText(x + 29, bubbleTop + 18, medFont, second.notificationCount.toString(), MIDDLE);
       }
     }
   }
 
-  private function drawWeatherRow(dc as Dc, weather as WeatherModel, daytime as Boolean) as Void {
+  private function drawWeatherRow(dc as Dc, weather as WeatherModel, daytime as Boolean, y as Number) as Void {
     var sea = weather.seaTemperature;
     var water = sea == null ? models.minuteModel.altitude : sea;
     var text = weather.temperature + weather.windSpeed + water + (sea == null ? "" : weather.waveHeight);
@@ -419,14 +449,13 @@ class UndertowView extends WatchUi.WatchFace {
     var icon = weatherIcon != null;
     var iconsCount = (icon ? 2 : 1) + (weather.windDirection == null ? 0 : 1) + (sea != null && weather.waveDirection != null ? 1 : 0);
     var gaps = (sea == null ? 20 : 26) + iconsCount * 24;
-    var font = medFont;
+    var font = light != null && sea != null ? largeFont : medFont;
     var textWidth = dc.getTextWidthInPixels(text, font);
-    if (textWidth + gaps > 292) {
-      font = smallFont;
+    if (textWidth + gaps > (light != null ? 326 : 292)) {
+      font = light != null ? medFont : smallFont;
       textWidth = dc.getTextWidthInPixels(text, font);
     }
     var x = (390 - textWidth - gaps) / 2;
-    var y = 294;
     if (weatherIcon != null) {
       dc.drawBitmap(x - 3, y - 12, weatherIcon);
       x += 26;

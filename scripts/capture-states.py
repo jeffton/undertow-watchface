@@ -103,10 +103,11 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--readme", action="store_true", help="Capture only the two README images")
+    parser.add_argument("--light", action="store_true", help="Render Undertow Light")
     args = parser.parse_args()
     folder = args.output.resolve()
     if args.readme:
-        capture(folder, readme_face)
+        capture(folder, readme_face, light=args.light)
         return
 
     size = 390
@@ -115,7 +116,7 @@ def main():
         "-aod": Image.new("RGB", (3 * size, 2 * size)),
     }
     for index, (name, values) in enumerate(STATES.items()):
-        capture(folder / name, partial(configure, values))
+        capture(folder / name, partial(configure, values), light=args.light)
         for suffix, sheet in sheets.items():
             with Image.open(folder / name / f"watch-screen{suffix}.png") as screen:
                 sheet.paste(screen, (index % 3 * size, index // 3 * size))

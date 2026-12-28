@@ -25,6 +25,13 @@ class UndertowApp extends Application.AppBase {
     }
   }
 
+  function onSettingsChanged() as Void {
+    if (self.view != null) {
+      self.view.selectLook();
+      WatchUi.requestUpdate();
+    }
+  }
+
   function onStorageChanged() as Void {
     if (self.view != null) {
       self.view.onStorageChanged();

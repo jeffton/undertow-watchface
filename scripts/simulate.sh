@@ -62,6 +62,12 @@ lit_pixels() {
     convert "/out/$1" -alpha off -colorspace RGB -threshold 0 -format '%[fx:round(mean*w*h)]' info:
 }
 
+timeout 5 bash -c '
+    until [[ $(import -window "$1" -crop 140x46+250+384 miff:- | \
+        convert - -channel R -separate -format "%[fx:minima==0&&maxima>0.8]" info:) == 1 ]]; do
+        sleep 0.1
+    done
+' bash "$window"
 save_screen watch-screen.png
 if [[ $(lit_pixels watch-screen.png) == 0 ]]; then
     printf 'Simulator captured a blank active frame.\n' >&2

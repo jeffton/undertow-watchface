@@ -80,6 +80,7 @@ Run from the repo:
 bash scripts/simulate.sh
 python3 scripts/capture-states.py dist/states
 python3 scripts/capture-states.py --readme dist/readme
+python3 scripts/capture-states.py --light --readme dist/readme-light
 python3 scripts/test-solar-curve.py
 python3 scripts/test-amoled.py
 ```

@@ -1,6 +1,10 @@
 <drawables>
   <bitmap id="LauncherIcon" filename="undertow.svg" />
   <bitmap id="SleepMask" filename="sleep-mask.png" dithering="none" />
+  <bitmap id="LightDigits" filename="light-digits.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="LightDigitsAod" filename="light-digits-aod.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="LightSunRise" filename="light-sun-rise.png" dithering="none" />
+  <bitmap id="LightSunSet" filename="light-sun-set.png" dithering="none" />
   <bitmap id="DigitH0" filename="digit-h-0.png" automaticPalette="false" dithering="none" compress="true" />
   <bitmap id="DigitH1" filename="digit-h-1.png" automaticPalette="false" dithering="none" compress="true" />
   <bitmap id="DigitH2" filename="digit-h-2.png" automaticPalette="false" dithering="none" compress="true" />
