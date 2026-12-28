@@ -59,7 +59,7 @@ STATES = {
         "demoHour": "15",
         "dayModel.date": '"FRI 8"',
         "secondModel.notificationCount": "9",
-        "weatherModel.condition": '"sunny"',
+        "weatherModel.condition": '"clear"',
         "weatherModel.uvIndex": "4",
         "minuteModel.steps": "new DailyWeekly(6500, 6500, 10000)",
     },
@@ -93,7 +93,7 @@ def readme_face(code):
         "weatherModel.waveHeight": '"0.3"',
         "weatherModel.uvIndex": "3",
         "weatherModel.seaTemperature": '"18°"',
-        "weatherModel.condition": '"heavy rain"',
+        "weatherModel.condition": '"partly cloudy 60"',
     }
     code = re.sub(r"DEMO_DAY_UTC as Number = \d+;", "DEMO_DAY_UTC as Number = 1781913600;", code)
     return configure(fields, code)

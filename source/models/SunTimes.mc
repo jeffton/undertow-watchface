@@ -17,6 +17,12 @@ class SunTimes {
     }
   }
 
+  function isDaytime(now as Number) as Boolean {
+    var sunrise = events[0];
+    var sunset = events[1];
+    return sunrise == null || sunset == null || (now >= sunrise.value() && now < sunset.value());
+  }
+
   function isSunrise(event as Moment?) as Boolean? {
     if (event != null) {
       for (var i = 0; i < self.events.size(); i++) {

@@ -166,6 +166,51 @@ def mountains_svg():
 </svg>"""
 
 
+def sky_disc(day):
+    if not day:
+        return f"""<g stroke-linejoin="round">
+  <path d="M16.4 2.4 A9.7 9.7 0 1 0 22.8 17.1 A10.4 10.4 0 0 1 16.4 2.4Z" fill="#C2E9FF" stroke="{INK}" stroke-width="1.6"/>
+  <path d="M7 8.6 C6.4 16.8 14.2 20.7 21 17.8 C14.2 24.9 3.6 18.4 7 8.6Z" fill="#5790B8"/>
+  <path d="M20.2 5.2 L21.2 8.1 L24.1 9.1 L21.2 10.2 L20.2 13.0 L19.2 10.2 L16.3 9.1 L19.2 8.1Z" fill="#D9F3FF"/>
+</g>"""
+    rays = ''.join(
+        f'<path transform="rotate({angle} 14 12)" d="M14 1.4 V3.6"/>' for angle in range(0, 360, 45)
+    )
+    return f"""<g stroke="#FFD257" stroke-width="2.3" stroke-linecap="round">{rays}</g>
+  <circle cx="14" cy="12" r="7.8" fill="#FFBB2F" stroke="{INK}" stroke-width="1.5"/>
+  <path d="M7.3 13.9 Q14.4 16.9 20.8 10.5 A7 7 0 0 1 7.3 13.9Z" fill="#EE8020"/>
+  <path d="M8.8 11.6 A5.4 5.4 0 0 1 14 6.8" fill="none" stroke="#FFF5A7" stroke-width="2.1" stroke-linecap="round"/>"""
+
+
+def sky_cloud(x, y, width, height, dark=False):
+    face, shade, gleam = ("#909BA9", "#526173", "#C2CDDA") if dark else ("#EBEFF3", "#9AA8B8", "#FFFFFF")
+    return f"""<g transform="translate({x} {y}) scale({width / 24} {height / 13})">
+  <path d="M5.2 12 C-0.8 12 -0.5 4.7 5.3 4.5 C7.7 -0.6 15.9 -0.3 17.7 4.7 C24.4 3.1 25.2 12 19.2 12Z" fill="{face}" stroke="{INK}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+  <path d="M2.2 8.6 Q11.3 10.5 21.8 7.6 Q22.5 11.1 19 11.1 H5.1 Q2.8 11 2.2 8.6Z" fill="{shade}"/>
+  <path d="M7.5 5.7 Q9.3 2.5 12.5 3" fill="none" stroke="{gleam}" stroke-width="1.8" stroke-linecap="round"/>
+</g>"""
+
+
+def sky_svg(kind):
+    if kind == "cloud":
+        layers = [sky_cloud(0.5, 4, 27, 16)]
+    elif kind == "cloud-low":
+        layers = [sky_cloud(2, 0, 24, 14), sky_cloud(0.5, 8, 27, 16, dark=True)]
+    elif kind == "cloud-high":
+        layers = [sky_cloud(1, 0, 26, 13), sky_cloud(1, 15, 14, 8)]
+    else:
+        disc, _, cover = kind.partition("-")
+        shift = "translate(-1 0) scale(0.9)" if cover in ("60", "80") else "translate(-1 0)" if cover else ""
+        layers = [f'<g transform="{shift}">{sky_disc(disc == "sun")}</g>']
+        if cover in ("20", "40", "80"):
+            layers.append(sky_cloud(13, 1, 15, 9))
+        if cover == "40":
+            layers.append(sky_cloud(0, 14, 16, 10))
+        if cover in ("60", "80"):
+            layers.append(sky_cloud(1, 10, 26, 14))
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 24">{"".join(layers)}</svg>'
+
+
 def rain_svg(heavy=True):
     drops = (
         f'<line x1="8.6" y1="17.2" x2="6.8" y2="22.0" stroke="{INK}" stroke-width="4.0" stroke-linecap="square"/>'
@@ -385,6 +430,12 @@ def main():
     render_svg(sun_event_svg(False), 24, 20, "sun-set.png")
     render_svg(wave_svg(), 28, 24, "sea-wave.png")
     render_svg(mountains_svg(), 28, 24, "mountains.png")
+    for disc in ("sun", "moon"):
+        for suffix in ("", "-20", "-40", "-60", "-80"):
+            kind = disc + suffix
+            render_svg(sky_svg(kind), 28, 24, f"weather-{kind}.png")
+    for kind in ("cloud", "cloud-low", "cloud-high"):
+        render_svg(sky_svg(kind), 28, 24, f"weather-{kind}.png")
     render_svg(rain_svg(True), 28, 24, "weather-rain.png")
     render_svg(rain_svg(False), 28, 24, "weather-rain-light.png")
     render_svg(snow_svg(), 28, 24, "weather-snow.png")

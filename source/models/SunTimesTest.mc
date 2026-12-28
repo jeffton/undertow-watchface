@@ -10,6 +10,12 @@ function testSunTimesKeepTheRecentEventThenAdvanceAcrossMidnight(logger as Test.
     var sunset = times.next(sunrise.value() + 3600) as Time.Moment;
     Test.assert((sunrise.value() - 1782008700).abs() < 600);
     Test.assert((sunset.value() - 1782071820).abs() < 600);
+    Test.assert(!times.isDaytime(sunrise.value() - 1));
+    Test.assert(times.isDaytime(sunrise.value()));
+    Test.assert(times.isDaytime(sunset.value() - 1));
+    Test.assert(!times.isDaytime(sunset.value()));
+    var missing = new SunTimes(new Time.Moment(1782000000), null);
+    Test.assert(missing.isDaytime(sunset.value() + 1));
     Test.assertEqual(true, times.isSunrise(sunrise));
     Test.assertEqual(false, times.isSunrise(sunset));
     var keptMorning = times.next(sunrise.value() + 3540);

@@ -117,25 +117,46 @@ class Icons {
     return stress.get(Rez.Drawables.StressHigh);
   }
 
-  function weatherBitmap(condition as String?) as BitmapResource? {
+  function weatherBitmap(condition as String?, daytime as Boolean) as BitmapResource? {
+    var id = weatherResource(condition, daytime);
+    return id == null ? null : weather.get(id);
+  }
+
+  static function weatherResource(condition as String?, daytime as Boolean) as ResourceId? {
     if (condition == null) {
       return null;
     }
     switch (condition) {
+      case "clear":
+      case "fair":
+        return daytime ? Rez.Drawables.WeatherSun : Rez.Drawables.WeatherMoon;
+      case "partly cloudy 20":
+        return daytime ? Rez.Drawables.WeatherSun20 : Rez.Drawables.WeatherMoon20;
+      case "partly cloudy":
+      case "partly cloudy 40":
+        return daytime ? Rez.Drawables.WeatherSun40 : Rez.Drawables.WeatherMoon40;
+      case "partly cloudy 60":
+        return daytime ? Rez.Drawables.WeatherSun60 : Rez.Drawables.WeatherMoon60;
+      case "partly cloudy 80":
+        return daytime ? Rez.Drawables.WeatherSun80 : Rez.Drawables.WeatherMoon80;
+      case "heavy clouds":
+        return Rez.Drawables.WeatherCloudLow;
+      case "high clouds":
+        return Rez.Drawables.WeatherCloudHigh;
       case "fog":
-        return weather.get(Rez.Drawables.WeatherFog);
+        return Rez.Drawables.WeatherFog;
       case "light rain":
       case "rain":
-        return weather.get(Rez.Drawables.WeatherRainLight);
+        return Rez.Drawables.WeatherRainLight;
       case "heavy rain":
-        return weather.get(Rez.Drawables.WeatherRain);
+        return Rez.Drawables.WeatherRain;
       case "snow":
       case "hail":
-        return weather.get(Rez.Drawables.WeatherSnow);
+        return Rez.Drawables.WeatherSnow;
       case "thunder":
-        return weather.get(Rez.Drawables.WeatherThunder);
+        return Rez.Drawables.WeatherThunder;
     }
-    return null;
+    return Rez.Drawables.WeatherCloud;
   }
 
   function boltBitmap(energy as Number?) as BitmapResource {

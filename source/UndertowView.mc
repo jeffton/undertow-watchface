@@ -28,6 +28,7 @@ class UndertowView extends WatchUi.WatchFace {
   private var activeMinute as MinuteModel?;
   private var activeSun as Time.Moment?;
   private var activeWeather as WeatherModel?;
+  private var activeDaytime as Boolean = false;
 
   (:debug)
   function initialize() {
@@ -74,11 +75,12 @@ class UndertowView extends WatchUi.WatchFace {
       justWoke = false;
     }
     var event = models.sunTimes.next(now);
+    var daytime = models.sunTimes.isDaytime(now);
     dc.setAntiAlias(true);
     if (dim) {
-      drawFace(dc, event, true);
+      drawFace(dc, event, true, daytime);
     } else {
-      drawActiveFace(dc, event, deferGraph);
+      drawActiveFace(dc, event, deferGraph, daytime);
     }
     drawBattery(dc, dim);
     graph.draw(dc, models.weatherModel, now, dim, deferGraph);
@@ -92,21 +94,22 @@ class UndertowView extends WatchUi.WatchFace {
     }
   }
 
-  private function drawActiveFace(dc as Dc, event as Time.Moment?, waking as Boolean) as Void {
-    if (activeMinute != models.minuteModel || activeSun != event || activeWeather != models.weatherModel) {
+  private function drawActiveFace(dc as Dc, event as Time.Moment?, waking as Boolean, daytime as Boolean) as Void {
+    if (activeMinute != models.minuteModel || activeSun != event || activeWeather != models.weatherModel || activeDaytime != daytime) {
       if (waking) {
-        drawFace(dc, event, false);
+        drawFace(dc, event, false, daytime);
         return;
       }
-      drawFace(activeFace.getDc(), event, false);
+      drawFace(activeFace.getDc(), event, false, daytime);
       activeMinute = models.minuteModel;
       activeSun = event;
       activeWeather = models.weatherModel;
+      activeDaytime = daytime;
     }
     dc.drawBitmap(0, 0, activeFace);
   }
 
-  private function drawFace(dc as Dc, event as Time.Moment?, dim as Boolean) as Void {
+  private function drawFace(dc as Dc, event as Time.Moment?, dim as Boolean, daytime as Boolean) as Void {
     dc.setAntiAlias(true);
     dc.setColor(Tide.WHITE, Graphics.COLOR_BLACK);
     dc.clear();
@@ -115,7 +118,7 @@ class UndertowView extends WatchUi.WatchFace {
     Tide.ink(dc, Tide.PAPER, 1);
     dc.drawText(195, 121, largeFont, models.dayModel.date, MIDDLE);
     drawClock(dc, dim);
-    drawWeatherRow(dc, models.weatherModel);
+    drawWeatherRow(dc, models.weatherModel, daytime);
     drawWeatherInstruments(dc, models.weatherModel, event, dim);
   }
 
@@ -408,11 +411,11 @@ class UndertowView extends WatchUi.WatchFace {
     }
   }
 
-  private function drawWeatherRow(dc as Dc, weather as WeatherModel) as Void {
+  private function drawWeatherRow(dc as Dc, weather as WeatherModel, daytime as Boolean) as Void {
     var sea = weather.seaTemperature;
     var water = sea == null ? models.minuteModel.altitude : sea;
     var text = weather.temperature + weather.windSpeed + water + (sea == null ? "" : weather.waveHeight);
-    var weatherIcon = icons.weatherBitmap(weather.condition);
+    var weatherIcon = icons.weatherBitmap(weather.condition, daytime);
     var icon = weatherIcon != null;
     var iconsCount = (icon ? 2 : 1) + (weather.windDirection == null ? 0 : 1) + (sea != null && weather.waveDirection != null ? 1 : 0);
     var gaps = (sea == null ? 20 : 26) + iconsCount * 24;

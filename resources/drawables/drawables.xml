@@ -50,6 +50,19 @@
   <bitmap id="SunSet" filename="sun-set.png" automaticPalette="false" dithering="none" compress="true" />
   <bitmap id="SeaWave" filename="sea-wave.png" automaticPalette="false" dithering="none" compress="true" />
   <bitmap id="Mountains" filename="mountains.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="WeatherSun" filename="weather-sun.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="WeatherMoon" filename="weather-moon.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="WeatherSun20" filename="weather-sun-20.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="WeatherMoon20" filename="weather-moon-20.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="WeatherSun40" filename="weather-sun-40.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="WeatherMoon40" filename="weather-moon-40.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="WeatherSun60" filename="weather-sun-60.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="WeatherMoon60" filename="weather-moon-60.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="WeatherSun80" filename="weather-sun-80.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="WeatherMoon80" filename="weather-moon-80.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="WeatherCloud" filename="weather-cloud.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="WeatherCloudLow" filename="weather-cloud-low.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="WeatherCloudHigh" filename="weather-cloud-high.png" automaticPalette="false" dithering="none" compress="true" />
   <bitmap id="WeatherRain" filename="weather-rain.png" automaticPalette="false" dithering="none" compress="true" />
   <bitmap id="WeatherRainLight" filename="weather-rain-light.png" automaticPalette="false" dithering="none" compress="true" />
   <bitmap id="WeatherSnow" filename="weather-snow.png" automaticPalette="false" dithering="none" compress="true" />

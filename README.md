@@ -30,7 +30,8 @@ The 390×390 dial is designed in a unified cel-shaded comic / *ligne claire* sty
 ### Weather
 - Weather & ocean data provided by [YR](https://www.yr.no/) via [Wake Service](https://github.com/jeffton/wake-service)
 - Ocean data falls back to altitude display when far from the ocean
-- The weather row shows fog, rain, snow or thunder when forecast
+- The icon beside the temperature follows Wake’s hourly condition, independently of the 24-hour graph. Clear and fair skies show the sun or crescent moon; four partly cloudy variants add increasing cloud cover. A single cloud denotes overcast, stacked clouds heavy low cover, and a high bank with a small lower cloud high cover. Rain, snow/hail, fog and thunder use their own symbols.
+- Wake classifies dry skies at 10/30/50/70% total cover as 20/40/60/80. From 90%, low cover ≥70% takes the heavy variant, low and medium cover both <50% the high variant, otherwise ordinary overcast. The watch uses daylight from sunrise inclusive until sunset exclusive, and daytime artwork if either event is unavailable.
 - The forecast syncs 48 hourly samples from Wake’s compact response (giving a full 24-hour plot with up to 24 hours of offline buffer); each sample covers its timestamp through the next whole hour, and the solar curve can extend beyond available clouds
 - The solar calculation uses UTC, latitude and longitude and the [NOAA apparent-horizon convention](https://gml.noaa.gov/grad/solcalc/calcdetails.html)
 

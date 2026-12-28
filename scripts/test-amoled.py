@@ -12,12 +12,16 @@ DEVICE = "instinct3amoled45mm"
 
 
 def overcast(code):
-    return code.replace("var layers = covers[i];", "var layers = [100, 100, 100];")
+    return (
+        code.replace("var layers = covers[i];", "var layers = [100, 100, 100];")
+        .replace('self.weatherModel.condition = "fog";', 'self.weatherModel.condition = "heavy clouds";')
+    )
 
 
 def next_minute(code):
     return (
         code.replace("self.demoMinute = 10;", "self.demoMinute = 11;")
+        .replace('self.weatherModel.condition = "fog";', 'self.weatherModel.condition = "heavy clouds";')
         .replace("new DailyWeekly(50, 150, 300)", "new DailyWeekly(50, 750, 300)")
         .replace("self.minuteModel.recoveryTime = 17;", "self.minuteModel.recoveryTime = 96;")
         .replace("self.minuteModel.stress = 33;", "self.minuteModel.stress = 88;")
