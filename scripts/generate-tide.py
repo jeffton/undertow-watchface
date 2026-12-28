@@ -343,7 +343,9 @@ def main():
     FONTS_OUT.mkdir(parents=True, exist_ok=True)
     DRAWABLES_OUT.mkdir(parents=True, exist_ok=True)
 
-    light = Image.new("RGBA", (660, 216))
+    light_w, light_h = 52, 84
+    light_scale = 68 / (cell_h - 12)
+    light = Image.new("RGBA", (10 * light_w, 2 * light_h))
     light_aod = Image.new("RGBA", light.size)
     for char in digits:
         mask = render_glyph_mask(font, char, cell_w, cell_h, oversample, scale, pad_x=10)
@@ -358,17 +360,17 @@ def main():
         ah_img.save(DRAWABLES_OUT / f"digit-aod-h-{char}.png", optimize=True)
         am_img.save(DRAWABLES_OUT / f"digit-aod-m-{char}.png", optimize=True)
 
-        x = int(char) * 66
-        light_mask = render_glyph_mask(font, char, 66, 108, oversample, scale * 1.5, pad_x=14)
+        x = int(char) * light_w
+        light_mask = render_glyph_mask(font, char, light_w, light_h, oversample, scale * light_scale, pad_x=12)
         light.paste(build_cel_digit(light_mask, oversample, hour_palette), (x, 0))
-        light.paste(build_cel_digit(light_mask, oversample, min_palette), (x, 108))
-        slim = render_slim_mask(aod_font, char, 66, 108, oversample, aod_scale * 1.5, 0.69)
+        light.paste(build_cel_digit(light_mask, oversample, min_palette), (x, light_h))
+        slim = render_slim_mask(aod_font, char, light_w, light_h, oversample, aod_scale * light_scale, 0.72)
         light_aod.paste(build_aod_cel_digit(slim, oversample, aod_hour_palette), (x, 0))
-        light_aod.paste(build_aod_cel_digit(slim, oversample, aod_min_palette), (x, 108))
+        light_aod.paste(build_aod_cel_digit(slim, oversample, aod_min_palette), (x, light_h))
 
     light.save(DRAWABLES_OUT / "light-digits.png", optimize=True)
     light_aod.save(DRAWABLES_OUT / "light-digits-aod.png", optimize=True)
-    build_bmfont(args.font, "comic-title", 34, 700, MED_CHARS)
+    build_bmfont(args.font, "comic-title", 28, 700, MED_CHARS, extra_tracking=1)
     build_bmfont(args.font, "comic-large", 26, 700, MED_CHARS, extra_tracking=0)
     build_bmfont(args.font, "comic-med", 23, 700, SMALL_CHARS, extra_tracking=0)
     build_bmfont(args.font, "comic-small", 18, 700, SMALL_CHARS, extra_tracking=0)

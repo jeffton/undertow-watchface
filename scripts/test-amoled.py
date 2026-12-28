@@ -630,21 +630,21 @@ def check_light(work):
         night, offline, morning = [frame(folder, name) for folder in (coast, cold, quiet)]
         for img in (night, offline, morning):
             check_circular_bounds(img)
-            for box in ((130, 55, 260, 96), (87, 118, 150, 216), (213, 118, 259, 216), (96, 241, 294, 278)):
+            for box in ((134, 75, 254, 113), (87, 128, 150, 212), (213, 128, 259, 212), (96, 227, 294, 260)):
                 assert img.crop(box).getbbox(), (name, "Missing date, digits or weather", box)
-            for gap in ((0, 0, 390, 48), (0, 222, 390, 239), (0, 276, 390, 291), (0, 338, 390, 390)):
+            for gap in ((0, 0, 390, 70), (0, 124, 390, 128), (0, 212, 390, 228), (0, 259, 390, 276), (0, 313, 390, 390)):
                 assert not img.crop(gap).getbbox(), (name, "Unexpected full-face elements", gap)
-        phone = (90, 62, 117, 90)
-        bubble = (264, 55, 324, 109)
-        bubble_text = (278, 68, 308, 83)
+        phone = (100, 82, 124, 106)
+        bubble = (257, 75, 317, 125)
+        bubble_text = (271, 86, 301, 101)
         assert has_amber(night, phone) and has_amber(offline, phone)
         assert not morning.crop(phone).getbbox() and not morning.crop(bubble).getbbox()
         assert night.crop(bubble_text).getbbox()
         assert offline.crop(bubble).getbbox() and not offline.crop(bubble_text).getbbox()
-        sun = (110, 292, 280, 331)
+        sun = (110, 276, 280, 310)
         assert has_gold(night, sun) and has_gold(morning, sun)
         assert not offline.crop(sun).getbbox()
-        seconds = (332, 187, 368, 216)
+        seconds = (303, 181, 338, 212)
         assert bool(night.crop(seconds).getbbox()) == (name == "watch-screen.png")
 
     even, odd = [frame(folder, "watch-screen-aod.png").convert("L") for folder in (cold, quiet)]

@@ -98,9 +98,9 @@ class UndertowView extends WatchUi.WatchFace {
       drawActiveFace(dc, event, deferGraph, daytime);
     }
     if (light != null) {
-      drawNotifications(dc, dim, 264, 57, 91, 64);
+      drawNotifications(dc, dim, 257, 75, 100, 82);
       if (!dim) {
-        drawSeconds(dc, light.secondsX(models.secondModel), 202);
+        drawSeconds(dc, light.secondsX(models.secondModel), 195);
       }
     } else {
       drawBattery(dc, dim);
@@ -137,7 +137,7 @@ class UndertowView extends WatchUi.WatchFace {
     dc.clear();
     if (light != null) {
       light.draw(dc, models, icons, event, dim);
-      drawWeatherRow(dc, models.weatherModel, daytime, 259);
+      drawWeatherRow(dc, models.weatherModel, daytime, 243);
       return;
     }
     Training.drawRing(dc, models, icons, smallFont, dim);
