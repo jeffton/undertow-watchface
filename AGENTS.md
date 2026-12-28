@@ -4,7 +4,7 @@ Use typing for everything the compiler permits. Let local variable types be infe
 
 ## Linux build environment
 
-The Arch server uses Connect IQ SDK 9.3.0 (20 October 2026), Instinct 3 AMOLED 45 mm device support and fonts under `~/.Garmin/ConnectIQ/`. The signing key is `~/.Garmin/ConnectIQ/Keys/developer_key.der`. `monkeyc` and `monkeydo` wrappers in `/usr/local/bin/` follow `current-sdk.cfg`.
+The Arch server uses Connect IQ SDK 9.3.1 (8 December 2026), Instinct 3 AMOLED 45 mm device support and fonts under `~/.Garmin/ConnectIQ/`. The signing key is `~/.Garmin/ConnectIQ/Keys/developer_key.der`. `monkeyc` and `monkeydo` wrappers in `/usr/local/bin/` follow `current-sdk.cfg`.
 
 `connect-iq-sdk-manager` 0.8.4 is installed in `~/.local/bin/`. Check Garmin's [SDK page](https://developer.garmin.com/connect-iq/sdk/) and the installed SDK's `doc/docs/Readme/History.html` before upgrading:
 
@@ -67,11 +67,11 @@ monkeyc -o dist/instinct3amoled45mm/Undertow.prg -f monkey.jungle \
 
 ## Simulator and screenshots
 
-The simulator requires legacy GTK/WebKit libraries absent on the host. Podman runs it with Xvfb in an Ubuntu 22.04 image; no host ports or network are exposed. Build the image once:
+The SDK 9.3.1 simulator requires glibc 2.38 and WebKitGTK 4.1. Podman runs it with Xvfb in an Ubuntu 24.04 image; no host ports or network are exposed. Build the image once:
 
 ```bash
 podman --cgroup-manager=cgroupfs build \
-  -t localhost/garmin-connectiq-sim:22.04 -f scripts/Containerfile scripts
+  -t localhost/garmin-connectiq-sim:24.04 -f scripts/Containerfile scripts
 ```
 
 Run from the repo:

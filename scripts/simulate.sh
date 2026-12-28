@@ -26,7 +26,7 @@ PODMAN=(podman --cgroup-manager=cgroupfs)
     -v "$CIQ/Devices:/root/.Garmin/ConnectIQ/Devices:ro" \
     -v "$CIQ/Fonts:/root/.Garmin/ConnectIQ/Fonts:ro" \
     -v "$BUILD:/app/bin:ro" -v "$OUTPUT:/out" \
-    localhost/garmin-connectiq-sim:22.04 bash -c '
+    localhost/garmin-connectiq-sim:24.04 bash -c '
         trap '\''kill $(jobs -pr); exit'\'' TERM INT
         Xvfb :99 -screen 0 1280x1024x24 -nolisten tcp >/out/xvfb.log 2>&1 &
         timeout 5 bash -c '\''until xdotool getdisplaygeometry >/dev/null 2>&1; do sleep 0.1; done'\''
