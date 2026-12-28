@@ -395,7 +395,7 @@ class ForecastPlot {
     var bodies = [0xA2ABB5, 0x858E99, 0x6A737E];
     var rims = [0xDFE5EC, 0xC2CBD4, 0xA6B0BC];
     var outlines = [0xCED6DF, 0xB1BAC4, 0x959FAA];
-    var centers = [10.0, 24.0, 38.0];
+    var centers = [10.5, 25.5, 40.5];
     var count = SPAN / STEP + 1;
     var covers = new Array<Float>[count];
     var shift = 16;
@@ -453,6 +453,10 @@ class ForecastPlot {
     }
   }
 
+  private function cloudHalfHeight(cover as Float) as Float {
+    return 0.7 + (cover / 100.0) * 6.1;
+  }
+
   private function strokeCloudRibbon(
     dc as Dc,
     covers as Array<Float>,
@@ -463,14 +467,14 @@ class ForecastPlot {
   ) as Void {
     Tide.ink(dc, color, 1);
     var prevX = LEFT + startIndex * STEP;
-    var prevHalf = 0.7 + (covers[startIndex] / 100.0) * 5.6;
+    var prevHalf = cloudHalfHeight(covers[startIndex]);
     dc.drawLine(prevX, center - prevHalf, prevX, center + prevHalf);
     if (startIndex == endIndex) {
       return;
     }
     for (var idx = startIndex + 1; idx <= endIndex; idx++) {
       var x = LEFT + idx * STEP;
-      var half = 0.7 + (covers[idx] / 100.0) * 5.6;
+      var half = cloudHalfHeight(covers[idx]);
       dc.drawLine(prevX, center - prevHalf, x, center - half);
       dc.drawLine(prevX, center + prevHalf, x, center + half);
       prevX = x;
@@ -490,7 +494,7 @@ class ForecastPlot {
   ) as Void {
     if (startIndex == endIndex) {
       var x = LEFT + startIndex * STEP;
-      var half = 0.7 + (covers[startIndex] / 100.0) * 5.6;
+      var half = cloudHalfHeight(covers[startIndex]);
       var height = Math.round(half * 2.0).toNumber();
       var width = startIndex == SPAN / STEP ? 1 : STEP / 2;
       Tide.ink(dc, body, 1);
@@ -511,7 +515,7 @@ class ForecastPlot {
       for (var k = 0; k < length; k++) {
         var idx = segStart + k;
         var x = LEFT + idx * STEP;
-        var half = 0.7 + (covers[idx] / 100.0) * 5.6;
+        var half = cloudHalfHeight(covers[idx]);
         var topY = center - half;
         var botY = center + half;
         var rimH = half > 2.2 ? 2.0 : half;

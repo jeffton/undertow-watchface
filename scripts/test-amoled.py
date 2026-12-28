@@ -207,7 +207,7 @@ def check_forecast(day, following, cold, day_aod, following_aod, cold_aod, off1,
     panel_bg = (0, 0, 0)
     assert not day.crop((51, 281, 339, 282)).getbbox(), "Expected pure black breathing gap between wind arrows and weather row"
     plot_rgb = day.crop((51, 210, 339, 266))
-    for y in (10, 24, 38):
+    for y in (10, 25, 40):
         for x in range(plot_rgb.width):
             rgb = plot_rgb.getpixel((x, y))
             assert rgb != panel_bg, f"Gap in overcast band at ({x}, {y}): {rgb}"
@@ -220,7 +220,10 @@ def check_forecast(day, following, cold, day_aod, following_aod, cold_aod, off1,
     mod_w = blue_width(day, 73, 255)
     heavy_w = blue_width(day, 97, 255)
     assert light_w == 2 and mod_w == 4 and heavy_w == 6, f"Expected 2/4/6 px rain tiers, got {light_w}/{mod_w}/{heavy_w}"
-    for center_y in (220, 234, 248):
+    for center_y in (220, 235, 250):
+        for y in range(center_y - 7, center_y + 7):
+            assert min(day.getpixel((180, y))) >= 100, f"Overcast band too thin at y={y}"
+        assert 0 < max(day.getpixel((180, center_y + 7))) < 20, f"Missing dark cloud edge at y={center_y + 7}"
         assert has_grey_contour(day_aod, (120, center_y - 8, 200, center_y + 8)), f"Grey cloud contour missing in AOD night span at y={center_y}"
         assert has_grey_contour(day_aod, (265, center_y - 8, 335, center_y + 8)), f"Grey cloud contour missing in AOD late 24h span at y={center_y}"
 
@@ -265,7 +268,7 @@ def check_forecast(day, following, cold, day_aod, following_aod, cold_aod, off1,
     assert not following_aod.crop((missing_mid_x - 3, 260, missing_mid_x + 4, 268)).getbbox(), "Missing wind hour leaked AOD wind contour"
     assert following.crop((next_mid_x - 3, 260, next_mid_x + 4, 268)).getbbox(), "Valid wind hour after gap missing active bar"
     assert following_aod.crop((next_mid_x - 3, 260, next_mid_x + 4, 268)).getbbox(), "Valid wind hour after gap missing AOD contour"
-    for center_y in (220, 234, 248):
+    for center_y in (220, 235, 250):
         assert following.getpixel((missing_mid_x, center_y)) == track, f"Missing track absent at y={center_y}"
         assert following.getpixel((missing_mid_x, center_y - 5)) == panel_bg, f"Missing hour leaked cloud fill at y={center_y}"
         assert following.getpixel((prev_mid_x, center_y - 5)) != panel_bg, f"Previous valid hour missing cloud at y={center_y}"
