@@ -87,98 +87,62 @@ function testIconsAndForecastMemoryHeadroom(logger as Test.Logger) as Boolean {
 }
 
 (:test)
-function testSlotNormalizationRolloverAndDeferredWake(logger as Test.Logger) as Boolean {
+function testHourlyPlotCacheAndRollover(logger as Test.Logger) as Boolean {
     var hour = CloudForecast.SECONDS_PER_HOUR;
-    var baseHour = 1791972000;
-
-    var first = ForecastPlot.slotAt(baseHour);
-    Test.assertEqual(baseHour, first * 300);
-    Test.assertEqual(0, first % 12);
-    var beforeRollover = ForecastPlot.slotAt(baseHour + 3449);
-    Test.assertEqual(first + 11, beforeRollover);
-    Test.assertEqual(11, beforeRollover % 12);
-    var atRollover = ForecastPlot.slotAt(baseHour + 3450);
-    Test.assertEqual(baseHour + hour, atRollover * 300);
-    Test.assertEqual(0, atRollover % 12);
-    Test.assertEqual(beforeRollover + 1, atRollover);
-    var nextHour = ForecastPlot.slotAt(baseHour + hour);
-    Test.assertEqual(baseHour + hour, nextHour * 300);
-    Test.assertEqual(0, nextHour % 12);
-    Test.assertEqual(atRollover, nextHour);
-
+    var start = 1791972000;
+    var next = start + hour;
     var canvas = Graphics.createBufferedBitmap({:width => 390, :height => 280}).get() as BufferedBitmap;
     var dc = canvas.getDc();
+    var weather = new WeatherModel();
+    weather.sun = new SunModel(55.68, 12.57);
 
-    var weather1 = new WeatherModel();
-    weather1.sun = new SunModel(55.68, 12.57);
     var rows = new Array<Array>[26];
-    for (var i = 0; i < 26; i++) {
-        rows[i] = cloudRow(baseHour + i * hour, 0x323232, i == 25 ? 80 : 0, i == 25 ? 2.5 : 0.0);
+    for (var i = 0; i < rows.size(); i++) {
+        rows[i] = cloudRow(start + i * hour, 0x323232, i == 0 ? 80 : 0, i == 0 ? 2.5 : 0.0);
     }
-    weather1.cloudForecast = new CloudForecast(rows);
+    weather.cloudForecast = new CloudForecast(rows);
 
     var plot = new ForecastPlot();
-    plot.draw(dc, weather1, baseHour + 3450, false, false);
-    Test.assertEqual(atRollover, plot.cachedActiveSlot());
+    var minutes = [0, 2, 15, 59];
+    for (var i = 0; i < minutes.size(); i++) {
+        var now = start + minutes[i] * 60;
+        plot.draw(dc, weather, now, false, false);
+        plot.draw(dc, weather, now, true, false);
+        Test.assertEqual(start, plot.cachedActiveHour());
+        Test.assertEqual(start, plot.cachedAodHour());
+    }
 
-    var later = baseHour + hour + 600;
-    var laterSlot = ForecastPlot.slotAt(later);
-    Test.assert(laterSlot != atRollover);
+    var refreshed = new WeatherModel();
+    refreshed.sun = weather.sun;
+    refreshed.cloudForecast = weather.cloudForecast;
+    plot.draw(dc, refreshed, next - 1, false, true);
+    Test.assertEqual(start, plot.cachedActiveHour());
+    Test.assertEqual(weather, plot.cachedActiveForecast());
 
-    plot.draw(dc, weather1, later, true, false);
-    Test.assertEqual(laterSlot, plot.cachedAodSlot());
-    Test.assertEqual(atRollover, plot.cachedActiveSlot());
+    plot.draw(dc, refreshed, next, false, true);
+    Test.assertEqual(next, plot.cachedActiveHour());
+    Test.assertEqual(refreshed, plot.cachedActiveForecast());
+    Test.assertEqual(start, plot.cachedAodHour());
 
-    var weather2 = new WeatherModel();
-    weather2.sun = weather1.sun;
-    weather2.cloudForecast = weather1.cloudForecast;
-
-    plot.draw(dc, weather2, later, false, true);
-    Test.assertEqual(atRollover, plot.cachedActiveSlot());
-    Test.assertEqual(weather1, plot.cachedActiveForecast());
-
-    plot.draw(dc, weather2, later + 1, false, false);
-    Test.assertEqual(laterSlot, plot.cachedActiveSlot());
-    Test.assertEqual(weather2, plot.cachedActiveForecast());
+    plot.draw(dc, refreshed, next, true, false);
+    Test.assertEqual(next, plot.cachedAodHour());
 
     var coldPlot = new ForecastPlot();
-    coldPlot.draw(dc, weather2, later, false, true);
-    Test.assertEqual(laterSlot, coldPlot.cachedActiveSlot());
-    Test.assertEqual(weather2, coldPlot.cachedActiveForecast());
+    coldPlot.draw(dc, weather, start, false, true);
+    Test.assertEqual(start, coldPlot.cachedActiveHour());
     return true;
 }
 
 (:test)
-function testWindArrowsEvenSpacingAndHourSnapping(logger as Test.Logger) as Boolean {
+function testWindArrowsUseTheHourUnderEachArrow(logger as Test.Logger) as Boolean {
     var hour = CloudForecast.SECONDS_PER_HOUR;
-    var baseHour = 1791972000;
+    var start = 1791972000;
 
     Test.assertEqual(8, ForecastPlot.WIND_ARROW_COUNT);
-    Test.assertEqual(18, ForecastPlot.windArrowX(0));
-    Test.assertEqual(270, ForecastPlot.windArrowX(7));
-    for (var k = 1; k < ForecastPlot.WIND_ARROW_COUNT; k++) {
-        Test.assertEqual(36, ForecastPlot.windArrowX(k) - ForecastPlot.windArrowX(k - 1));
-    }
-
-    var slotAtZero = ForecastPlot.slotAt(baseHour);
-    for (var offset = 0; offset < 12; offset++) {
-        var slot = slotAtZero + offset;
-        var expectedFirstOffset = offset < 6 ? 1 : 2;
-        for (var k = 0; k < ForecastPlot.WIND_ARROW_COUNT; k++) {
-            var expected = baseHour + (expectedFirstOffset + k * 3) * hour;
-            Test.assertEqual(expected, ForecastPlot.windArrowHour(slot, k));
-        }
-    }
-
-    var atRollover = ForecastPlot.slotAt(baseHour + 3450);
-    var beforeRollover = ForecastPlot.slotAt(baseHour + 3449);
-    Test.assertEqual(ForecastPlot.windArrowHour(beforeRollover, 0), ForecastPlot.windArrowHour(atRollover, 0));
-    Test.assertEqual(baseHour + 2 * hour, ForecastPlot.windArrowHour(atRollover, 0));
-    Test.assertEqual(baseHour + 23 * hour, ForecastPlot.windArrowHour(atRollover, 7));
-
-    var springDstSlot = ForecastPlot.slotAt(1774735200 + 1800);
     for (var k = 0; k < ForecastPlot.WIND_ARROW_COUNT; k++) {
-        Test.assertEqual(1774735200 + (2 + k * 3) * hour, ForecastPlot.windArrowHour(springDstSlot, k));
+        Test.assertEqual(18 + k * 36, ForecastPlot.windArrowX(k));
+        Test.assertEqual(start + (1 + k * 3) * hour, ForecastPlot.windArrowHour(start, k));
+        Test.assertEqual(start + (2 + k * 3) * hour, ForecastPlot.windArrowHour(start + hour, k));
     }
 
     Test.assertEqual(2, ForecastPlot.windBarHeight(0.0));
@@ -186,40 +150,6 @@ function testWindArrowsEvenSpacingAndHourSnapping(logger as Test.Logger) as Bool
     Test.assertEqual(4, ForecastPlot.windBarHeight(6.0));
     Test.assertEqual(8, ForecastPlot.windBarHeight(16.0));
     Test.assertEqual(8, ForecastPlot.windBarHeight(25.0));
-
-    var active0First = ForecastPlot.windBarSpan(0, 0, false) as [Number, Number];
-    var active0Last = ForecastPlot.windBarSpan(23, 0, false) as [Number, Number];
-    Test.assertEqual(4, active0First[0]);
-    Test.assertEqual(11, active0First[1]);
-    Test.assertEqual(280, active0Last[0]);
-    Test.assertEqual(12, active0Last[1]);
-    Test.assert(ForecastPlot.windBarSpan(24, 0, false) == null);
-
-    var active1First = ForecastPlot.windBarSpan(0, 1, false) as [Number, Number];
-    var active1Last = ForecastPlot.windBarSpan(24, 1, false) as [Number, Number];
-    var aod1Last = ForecastPlot.windBarSpan(24, 1, true) as [Number, Number];
-    Test.assertEqual(4, active1First[0]);
-    Test.assertEqual(10, active1First[1]);
-    Test.assertEqual(291, active1Last[0]);
-    Test.assertEqual(1, active1Last[1]);
-    Test.assertEqual(291, aod1Last[0]);
-    Test.assertEqual(1, aod1Last[1]);
-
-    var active11First = ForecastPlot.windBarSpan(0, 11, false) as [Number, Number];
-    var active11Second = ForecastPlot.windBarSpan(1, 11, false) as [Number, Number];
-    var active11Last = ForecastPlot.windBarSpan(24, 11, false) as [Number, Number];
-    var aod11First = ForecastPlot.windBarSpan(0, 11, true) as [Number, Number];
-    var aod11Second = ForecastPlot.windBarSpan(1, 11, true) as [Number, Number];
-    Test.assertEqual(4, active11First[0]);
-    Test.assertEqual(1, active11First[1]);
-    Test.assertEqual(5, active11Second[0]);
-    Test.assertEqual(11, active11Second[1]);
-    Test.assertEqual(281, active11Last[0]);
-    Test.assertEqual(11, active11Last[1]);
-    Test.assertEqual(4, aod11First[0]);
-    Test.assertEqual(1, aod11First[1]);
-    Test.assertEqual(5, aod11Second[0]);
-    Test.assertEqual(12, aod11Second[1]);
 
     return true;
 }
