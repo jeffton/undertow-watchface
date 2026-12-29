@@ -15,8 +15,8 @@ def overcast(code):
     return (
         code.replace("var layers = covers[i];", "var layers = [100, 100, 100];")
         .replace('self.weatherModel.condition = "fog";', 'self.weatherModel.condition = "heavy clouds";')
-        .replace("= rain[i];", "= (i == 0 || i == 24) ? 90 : i == 13 ? null : rain[i];")
-        .replace("= rainAmount[i];", "= (i == 0 || i == 24) ? 3.0 : i == 13 ? 0.2 : i == 14 ? 1.5 : rainAmount[i];")
+        .replace("= rain[i];", "= (i == 0 || i == 24) ? 90 : (i == 17 || i == 18) ? 100 : rain[i];")
+        .replace("= rainAmount[i];", "= (i == 0 || i == 24) ? 3.0 : i == 17 ? 0.2 : i == 18 ? 1.5 : rainAmount[i];")
     )
 
 
@@ -210,9 +210,9 @@ def check_forecast(day, following, cold, day_aod, following_aod, cold_aod, late,
     assert blue_width(day, 51, 255) == 6, "Current hour's heavy rain missing from the left edge"
     assert blue_width(day_aod, 51, 254) + blue_width(day_aod, 51, 255) > 0, "Current rain missing in AOD"
     for image in (day, day_aod):
-        for x in (207, 219):
-            assert blue_width(image, x, 255) > 0, "Positive amount missing without a probability bar"
-            assert blue_width(image, x, 254) == 0, "Amount marker leaked into a probability bar"
+        for x in (255, 267):
+            assert blue_width(image, x, 217) + blue_width(image, x, 218) > 0, "100% rain missing at full height"
+            assert blue_width(image, x, 255) + blue_width(image, x, 256) > 0, "Rain bar missing at base"
         assert blue_width(image, 231, 255) == 0, "Dry hour got a rain marker"
     assert blue_width(day, 339, 255) == 0, "Rain after the 24-hour window leaked into the plot"
     assert not ImageChops.difference(day.crop(graph), late.crop(graph)).getbbox(), "Active plot moved within an hour"

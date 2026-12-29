@@ -19,7 +19,7 @@ class WeatherRepository {
   }
 
   function getWeatherModel(now as Number) as WeatherModel {
-    return parse(Storage.getValue("weather") as Dictionary?, now);
+    return parse(Storage.getValue(WakeSyncService.STORAGE_KEY) as Dictionary?, now);
   }
 
   function parse(data as Dictionary?, now as Number) as WeatherModel {

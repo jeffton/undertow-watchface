@@ -18,7 +18,7 @@ class UndertowApp extends Application.AppBase {
 
   function onBackgroundData(data) {
     if (data instanceof Dictionary && data.hasKey("forecast")) {
-      Storage.setValue("weather", data);
+      Storage.setValue(WakeSyncService.STORAGE_KEY, data);
       if (self.view != null) {
         self.view.onWeatherUpdated(data);
       }

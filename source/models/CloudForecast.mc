@@ -6,9 +6,9 @@ class CloudForecast {
     SECONDS_PER_HOUR = 3600,
     WIND_SPEED_INDEX = 5,
     WIND_DIRECTION_INDEX = 6,
-    ROW_INDEX = 10,
-    RAIN_INDEX = 11,
-    RAIN_AMOUNT_INDEX = 12,
+    ROW_INDEX = 9,
+    RAIN_INDEX = 10,
+    RAIN_AMOUNT_INDEX = 11,
     MISSING = 255
   }
 
@@ -29,21 +29,11 @@ class CloudForecast {
       var seconds = (row[0] as Number) - self.firstHour;
       if (seconds >= 0 && seconds < HOURS * SECONDS_PER_HOUR && seconds % SECONDS_PER_HOUR == 0) {
         var index = seconds / SECONDS_PER_HOUR;
-        if (row.size() > WIND_SPEED_INDEX) {
-          windSpeed[index] = row[WIND_SPEED_INDEX] as Numeric?;
-        }
-        if (row.size() > WIND_DIRECTION_INDEX) {
-          windDirection[index] = row[WIND_DIRECTION_INDEX] as Numeric?;
-        }
-        if (row.size() > ROW_INDEX) {
-          self.samples[index] = row[ROW_INDEX] as Number?;
-        }
-        if (row.size() > RAIN_INDEX) {
-          rain[index] = row[RAIN_INDEX] as Numeric?;
-        }
-        if (row.size() > RAIN_AMOUNT_INDEX) {
-          rainAmount[index] = row[RAIN_AMOUNT_INDEX] as Numeric?;
-        }
+        windSpeed[index] = row[WIND_SPEED_INDEX] as Numeric?;
+        windDirection[index] = row[WIND_DIRECTION_INDEX] as Numeric?;
+        self.samples[index] = row[ROW_INDEX] as Number?;
+        rain[index] = row[RAIN_INDEX] as Numeric?;
+        rainAmount[index] = row[RAIN_AMOUNT_INDEX] as Numeric?;
       }
     }
   }

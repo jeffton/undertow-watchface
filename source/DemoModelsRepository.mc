@@ -104,7 +104,7 @@ class DemoModelsRepository {
         var hours = new Array<Array<Numeric?>>[covers.size()];
         for (var i = 0; i < covers.size(); i++) {
             var layers = covers[i];
-            var row = new Array<Numeric?>[CloudForecast.RAIN_AMOUNT_INDEX + 1];
+            var row = new Array<Numeric?>[13];
             row[0] = firstHour + i * CloudForecast.SECONDS_PER_HOUR;
             row[CloudForecast.WIND_SPEED_INDEX] = windSpeed[i];
             row[CloudForecast.WIND_DIRECTION_INDEX] = windDirection[i];

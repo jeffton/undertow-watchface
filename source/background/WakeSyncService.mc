@@ -8,8 +8,10 @@ import Toybox.Activity;
 
 (:background)
 class WakeSyncService {
+  static const STORAGE_KEY as String = "weatherV2";
+
   function onTemporalEvent() as Void {
-    var lastData = Storage.getValue("weather") as Dictionary?;
+    var lastData = Storage.getValue(STORAGE_KEY) as Dictionary?;
     var activityService = new ActivityCountService();
     var hasPendingSync = activityService.hasPendingSync();
     if (!shouldSync(requestTime(lastData), hasPendingSync)) {
@@ -32,7 +34,7 @@ class WakeSyncService {
       return;
     }
 
-    var lastData = Storage.getValue("weather") as Dictionary?;
+    var lastData = Storage.getValue(STORAGE_KEY) as Dictionary?;
     if (!shouldSync(requestTime(lastData), true)) {
       Background.exit(null);
       return;

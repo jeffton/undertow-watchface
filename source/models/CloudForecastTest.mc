@@ -66,6 +66,32 @@ function testCloudsStayOnTheirUtcHour(logger as Test.Logger) as Boolean {
 }
 
 (:test)
+function testUpgradeIgnoresOldForecastAndAcceptsFreshSync(logger as Test.Logger) as Boolean {
+    var hour = 1797843600;
+    var legacy = {
+        "requestTime" => hour,
+        "forecast" => [[hour, null, null, null, 6, 8, 225, "cloudy", 0, 37, 0xCCDD00, 50.5, 0.9, 15]]
+    };
+    Storage.setValue("weather", legacy);
+    try {
+        var repo = new WeatherRepository();
+        Test.assert(repo.getWeatherModel(hour).cloudForecast == null);
+        getApp().onBackgroundData({
+            "requestTime" => hour,
+            "forecast" => [[hour, null, null, null, 6, 8, 225, "rain", 0, 0x14283C, 100, 0.9, 15]]
+        });
+        var clouds = repo.getWeatherModel(hour).cloudForecast as CloudForecast;
+        Test.assertEqual(0x14283C, clouds.at(hour));
+        Test.assertEqual(100, clouds.probabilityAt(hour));
+        Test.assertEqual(0.9, clouds.amountAt(hour));
+    } finally {
+        Storage.deleteValue("weather");
+        Storage.deleteValue(WakeSyncService.STORAGE_KEY);
+    }
+    return true;
+}
+
+(:test)
 function testStoredFortyEightHoursAcrossMidnight(logger as Test.Logger) as Boolean {
     var hour = CloudForecast.SECONDS_PER_HOUR;
     var syncHour = 1797843600;
@@ -81,10 +107,10 @@ function testStoredFortyEightHoursAcrossMidnight(logger as Test.Logger) as Boole
             240,
             i % 4 == 0 ? "heavy rain" : null,
             i % 12,
-            50,
             (i << 16) | 0x64FF,
             i % 3 == 0 ? null : i * 2.0,
-            i % 3 == 0 ? null : i * 0.25
+            i % 3 == 0 ? null : i * 0.25,
+            12.5
         ];
     }
     var syncBody = new WakeSyncService().getBody(0);
@@ -125,7 +151,7 @@ function testStoredFortyEightHoursAcrossMidnight(logger as Test.Logger) as Boole
         Test.assertEqual(240, offlineClouds.windDirectionAt(offlineNow + 23 * hour));
         Test.assert(offlineClouds.windSpeedAt(offlineNow + 24 * hour) == null);
     } finally {
-        Storage.deleteValue("weather");
+        Storage.deleteValue(WakeSyncService.STORAGE_KEY);
     }
     return true;
 }
@@ -136,11 +162,11 @@ function testWeatherFormattingAndMissingCurrentHour(logger as Test.Logger) as Bo
     var repo = new WeatherRepository();
     var data = {
         "forecast" => [
-            [start + 3600, -0.6, 1.2, 180, -3.6, 12.4, 270, "heavy rain", 10.2, 99, 0x323232, 85.5],
-            [start + 7200, -0.3, 0, 0, 0.2, 0, 0, "light rain", 0, 0, 0, 0],
-            [start + 10800, 6.4, 0.4, 90, 12.4, 5, 45, "snow", 11, 50, 0, null],
-            [start + 14400, 9.6, 2.4, 315, 19.6, 8, 135, "thunder", 2, 100, 0, 100],
-            [start + 18000, 9.6, 2.4, 315, 19.6, null, 90, "cloudy", 0.4, 0, 0, 0]
+            [start + 3600, -0.6, 1.2, 180, -3.6, 12.4, 270, "heavy rain", 10.2, 0x323232, 85.5, 3.4, null],
+            [start + 7200, -0.3, 0, 0, 0.2, 0, 0, "light rain", 0, 0, 0, 0, null],
+            [start + 10800, 6.4, 0.4, 90, 12.4, 5, 45, "snow", 11, 0, null, null, null],
+            [start + 14400, 9.6, 2.4, 315, 19.6, 8, 135, "thunder", 2, 0, 100, 2.8, null],
+            [start + 18000, 9.6, 2.4, 315, 19.6, null, 90, "cloudy", 0.4, 0, 0, 0, null]
         ]
     };
 
@@ -188,10 +214,10 @@ function testWeatherFormattingAndMissingCurrentHour(logger as Test.Logger) as Bo
 
 (:debug)
 function cloudRow(timestamp as Number, layers as Number?, rain as Numeric?, amount as Numeric?) as Array<Numeric?> {
-    return [timestamp, null, null, null, null, null, null, null, null, null, layers, rain, amount];
+    return [timestamp, null, null, null, null, null, null, null, null, layers, rain, amount, null];
 }
 
 (:debug)
 function windRow(timestamp as Number, speed as Numeric?, direction as Numeric?) as Array<Numeric?> {
-    return [timestamp, null, null, null, null, speed, direction, null, null, null, 0, 0, 0.0];
+    return [timestamp, null, null, null, null, speed, direction, null, null, 0, 0, 0.0, null];
 }

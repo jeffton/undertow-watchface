@@ -26,7 +26,7 @@ function testHourlyWeatherIcons(logger as Test.Logger) as Boolean {
         var weather = repo.parse({
             "forecast" => [
                 [hour - 3600, null, null, null, 2, 1, 180, "fog", 0, 0, 0, 0, 0],
-                [hour, null, null, null, 7, 4, 90, row[0], 1, 0, 0x646464, 0, 0],
+                [hour, null, null, null, 7, 4, 90, row[0], 1, 0x646464, 0, 0, null],
                 [hour + 3600, null, null, null, 8, 6, 90, "snow", 0, 0, 0, 0, 0]
             ]
         }, hour + 3599);
