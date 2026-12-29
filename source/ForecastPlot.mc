@@ -12,7 +12,8 @@ class ForecastPlot {
   private static const HOURS as Number = 24;
   private static const SPAN as Number = HOURS * HOUR;
   private static const HOUR_SECONDS as Number = CloudForecast.SECONDS_PER_HOUR;
-  private const STEP as Number = HOUR / 2;
+  private static const STEP as Number = HOUR / 2;
+  private static const SAMPLE_COUNT as Number = HOURS * 2 + 1;
   static const WIND_ARROW_COUNT as Number = 8;
   private static const WIND_ARROW_STEP as Number = SPAN / WIND_ARROW_COUNT;
   private static const WIND_ARROW_START as Number = WIND_ARROW_STEP / 2;
@@ -26,6 +27,9 @@ class ForecastPlot {
   private var tickBaseHour as Number?;
   private var tickSun as SunModel?;
   private var tickHours as Array<Number> = new Array<Number>[HOURS + 1];
+  private var heightsHour as Number = 0;
+  private var heightsSun as SunModel?;
+  private var solarSamples as Array<Float> = new Array<Float>[SAMPLE_COUNT];
 
   function initialize() {
     activeImage = Graphics.createBufferedBitmap({:width => SPAN + 8, :height => 72}).get() as BufferedBitmap;
@@ -101,17 +105,15 @@ class ForecastPlot {
     dc.clear();
     var cloud = weather.cloudForecast;
     var sun = weather.sun;
-    if (sun != null) {
-      var heights = computeHeights(sun, hour);
-      if (!dim) {
-        drawSunGlow(dc, heights);
-      }
-      if (cloud != null) {
-        drawSmoothClouds(dc, cloud, hour, dim);
-      }
-      drawSun(dc, heights, dim);
-    } else if (cloud != null) {
+    var heights = sun == null ? null : solarHeights(sun, hour);
+    if (heights != null && !dim) {
+      drawSunGlow(dc, heights);
+    }
+    if (cloud != null) {
       drawSmoothClouds(dc, cloud, hour, dim);
+    }
+    if (heights != null) {
+      drawSun(dc, heights, dim);
     }
     var hasWind = cloud != null && drawWindBars(dc, cloud, hour, dim);
     if (!dim || !hasWind) {
@@ -204,7 +206,7 @@ class ForecastPlot {
   }
 
   private function updateTickHours(sun as SunModel?, hour as Number) as Void {
-    if (tickBaseHour == hour && tickSun == sun) {
+    if (tickBaseHour == hour && (tickSun == sun || (sun != null && sun.samePosition(tickSun)))) {
       return;
     }
     var location = sun == null ? null : sun.location();
@@ -230,13 +232,25 @@ class ForecastPlot {
     return result;
   }
 
-  private function computeHeights(sun as SunModel, hour as Number) as Array<Float> {
-    var count = SPAN / STEP + 1;
-    var heights = new Array<Float>[count];
-    for (var i = 0; i < count; i++) {
-      heights[i] = heightAt(sun, hour + i * STEP * HOUR_SECONDS / HOUR);
+  function solarHeights(sun as SunModel, hour as Number) as Array<Float> {
+    var start = 0;
+    if (sun.samePosition(heightsSun)) {
+      if (hour == heightsHour) {
+        return solarSamples;
+      }
+      if (hour == heightsHour + HOUR_SECONDS) {
+        start = SAMPLE_COUNT - 2;
+        for (var i = 0; i < start; i++) {
+          solarSamples[i] = solarSamples[i + 2];
+        }
+      }
     }
-    return heights;
+    for (var i = start; i < SAMPLE_COUNT; i++) {
+      solarSamples[i] = heightAt(sun, hour + i * (HOUR_SECONDS / 2));
+    }
+    heightsHour = hour;
+    heightsSun = sun;
+    return solarSamples;
   }
 
   private function drawRainBar(
@@ -354,8 +368,7 @@ class ForecastPlot {
     var rims = [0xDFE5EC, 0xC2CBD4, 0xA6B0BC];
     var outlines = [0xCED6DF, 0xB1BAC4, 0x959FAA];
     var centers = [10.5, 25.5, 40.5];
-    var count = SPAN / STEP + 1;
-    var covers = new Array<Float>[count];
+    var covers = new Array<Float>[SAMPLE_COUNT];
     var shift = 16;
     for (var layer = 0; layer < 3; layer++) {
       var center = centers[layer];
@@ -363,46 +376,53 @@ class ForecastPlot {
       var rim = rims[layer];
       var outline = outlines[layer];
       var previous = rawCover(cloud.at(hour - HOUR_SECONDS), shift);
-      for (var i = 0; i < count; i += 2) {
-        var timestamp = hour + (i / 2) * HOUR_SECONDS;
-        var current = rawCover(cloud.at(timestamp), shift);
-        covers[i] = current < 0 ? -2.0 : cloudBoundary(previous, current);
-        if (i + 1 < count) {
-          covers[i + 1] = current < 0 ? -2.0 : current.toFloat();
-        }
+      for (var i = 0; i < HOURS; i++) {
+        var current = rawCover(cloud.at(hour + i * HOUR_SECONDS), shift);
+        covers[2 * i] = i == 0 && current < 0 ? -1.0 : cloudBoundary(previous, current);
+        covers[2 * i + 1] = current.toFloat();
         previous = current;
       }
-      var runStart = -1;
-      for (var i = 0; i <= count; i++) {
-        var cover = i < count ? covers[i] : -1.0;
-        if (cover > 0.0) {
-          if (runStart < 0) {
-            runStart = i;
-          }
-          continue;
-        }
-        if (runStart >= 0) {
-          if (dim) {
-            strokeCloudRibbon(dc, covers, center, outline, runStart, i - 1);
-          } else {
-            fillCloudRibbon(dc, covers, center, body, rim, runStart, i - 1);
-          }
-          runStart = -1;
-        }
-        if (cover == -2.0) {
-          var mx = LEFT + i * STEP;
-          var x0 = i > 0 ? mx - STEP / 2 : mx;
-          var x1 = i < count - 1 ? mx + STEP / 2 : LEFT + SPAN;
-          Tide.ink(dc, Tide.TRACK, 1);
-          dc.fillRectangle(x0, center.toNumber() - 1, x1 - x0, dim ? 1 : 2);
-        }
-      }
+      var next = rawCover(cloud.at(hour + HOURS * HOUR_SECONDS), shift);
+      covers[SAMPLE_COUNT - 1] = previous < 0 ? -1.0 : cloudBoundary(previous, next);
+      drawCloudLayer(dc, covers, center, body, rim, outline, dim);
       shift -= 8;
     }
   }
 
+  private function drawCloudLayer(
+    dc as Dc,
+    covers as Array<Float>,
+    center as Float,
+    body as Number,
+    rim as Number,
+    outline as Number,
+    dim as Boolean
+  ) as Void {
+    var first = -1;
+    for (var i = 0; i <= SAMPLE_COUNT; i++) {
+      var cover = i < SAMPLE_COUNT ? covers[i] : -1.0;
+      if (cover > 0.0) {
+        if (first < 0) {
+          first = i > 0 && covers[i - 1] == 0.0 ? i - 1 : i;
+        }
+      } else if (first >= 0) {
+        var last = cover == 0.0 ? i : i - 1;
+        if (dim) {
+          strokeCloudRibbon(dc, covers, center, outline, first, last);
+        } else {
+          fillCloudRibbon(dc, covers, center, body, rim, first, last);
+        }
+        first = -1;
+      }
+      if (cover < 0.0 && i % 2 == 1) {
+        Tide.ink(dc, Tide.TRACK, 1);
+        dc.fillRectangle(LEFT + (i / 2) * HOUR, center.toNumber() - 1, HOUR, dim ? 1 : 2);
+      }
+    }
+  }
+
   private function cloudHalfHeight(cover as Float) as Float {
-    return 0.7 + (cover / 100.0) * 6.1;
+    return cover == 0.0 ? 0.0 : 0.7 + (cover / 100.0) * 6.1;
   }
 
   private function strokeCloudRibbon(
@@ -416,9 +436,8 @@ class ForecastPlot {
     Tide.ink(dc, color, 1);
     var prevX = LEFT + startIndex * STEP;
     var prevHalf = cloudHalfHeight(covers[startIndex]);
-    dc.drawLine(prevX, center - prevHalf, prevX, center + prevHalf);
-    if (startIndex == endIndex) {
-      return;
+    if (prevHalf > 0.0) {
+      dc.drawLine(prevX, center - prevHalf, prevX, center + prevHalf);
     }
     for (var idx = startIndex + 1; idx <= endIndex; idx++) {
       var x = LEFT + idx * STEP;
@@ -428,7 +447,9 @@ class ForecastPlot {
       prevX = x;
       prevHalf = half;
     }
-    dc.drawLine(prevX, center - prevHalf, prevX, center + prevHalf);
+    if (prevHalf > 0.0) {
+      dc.drawLine(prevX, center - prevHalf, prevX, center + prevHalf);
+    }
   }
 
   private function fillCloudRibbon(
@@ -440,18 +461,9 @@ class ForecastPlot {
     startIndex as Number,
     endIndex as Number
   ) as Void {
-    if (startIndex == endIndex) {
-      var x = LEFT + startIndex * STEP;
-      var half = cloudHalfHeight(covers[startIndex]);
-      var height = Math.round(half * 2.0).toNumber();
-      var width = startIndex == SPAN / STEP ? 1 : STEP / 2;
-      Tide.ink(dc, body, 1);
-      dc.fillRectangle(x, Math.round(center - half).toNumber(), width, height < 1 ? 1 : height);
-      return;
-    }
     var chunk = 24;
     var segStart = startIndex;
-    while (segStart <= endIndex) {
+    while (segStart < endIndex) {
       var segEnd = segStart + chunk - 1;
       if (segEnd > endIndex) {
         segEnd = endIndex;
@@ -467,8 +479,8 @@ class ForecastPlot {
         var topY = center - half;
         var botY = center + half;
         var rimH = half > 2.2 ? 2.0 : half;
-        inkPoly[k] = [x, topY - 1.0];
-        inkPoly[length * 2 - 1 - k] = [x, botY + 1.8];
+        inkPoly[k] = [x, half > 0.0 ? topY - 1.0 : topY];
+        inkPoly[length * 2 - 1 - k] = [x, half > 0.0 ? botY + 1.8 : botY];
         bodyPoly[k] = [x, topY];
         bodyPoly[length * 2 - 1 - k] = [x, botY];
         rimPoly[k] = bodyPoly[k];
@@ -488,7 +500,7 @@ class ForecastPlot {
   }
 
   private function cloudBoundary(previous as Number, current as Number) as Float {
-    return previous < 0 ? current.toFloat() : (previous + current) / 2.0;
+    return previous < 0 ? current.toFloat() : current < 0 ? previous.toFloat() : (previous + current) / 2.0;
   }
 
   private function rawCover(layers as Number?, shift as Number) as Number {

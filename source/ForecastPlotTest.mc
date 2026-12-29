@@ -134,6 +134,50 @@ function testHourlyPlotCacheAndRollover(logger as Test.Logger) as Boolean {
 }
 
 (:test)
+class MeasuredSun extends SunModel {
+    var sampleCount as Number = 0;
+
+    function initialize(latitude as Float, longitude as Float) {
+        SunModel.initialize(latitude, longitude);
+    }
+
+    function height(timestamp as Number) as Float {
+        sampleCount += 1;
+        return SunModel.height(timestamp);
+    }
+}
+
+(:test)
+function testSolarCacheReusesUnchangedLocationAndOverlappingHours(logger as Test.Logger) as Boolean {
+    var hour = CloudForecast.SECONDS_PER_HOUR;
+    var start = 1791972000;
+    var plot = new ForecastPlot();
+    var initial = new MeasuredSun(55.68, 12.57);
+    var refreshed = new MeasuredSun(55.68, 12.57);
+    var moved = new MeasuredSun(55.68, 15.57);
+
+    plot.solarHeights(initial, start);
+    Test.assertEqual(49, initial.sampleCount);
+    plot.solarHeights(refreshed, start);
+    Test.assertEqual(0, refreshed.sampleCount);
+    var advanced = plot.solarHeights(refreshed, start + hour);
+    Test.assertEqual(2, refreshed.sampleCount);
+
+    var fresh = new ForecastPlot();
+    var expected = fresh.solarHeights(initial, start + hour);
+    for (var i = 0; i < expected.size(); i++) {
+        Test.assertEqual(expected[i], advanced[i]);
+    }
+
+    var movedHeights = plot.solarHeights(moved, start + hour);
+    Test.assertEqual(49, moved.sampleCount);
+    Test.assert(movedHeights[24] != expected[24]);
+    plot.solarHeights(moved, start);
+    Test.assertEqual(98, moved.sampleCount);
+    return true;
+}
+
+(:test)
 function testWindArrowsUseTheHourUnderEachArrow(logger as Test.Logger) as Boolean {
     var hour = CloudForecast.SECONDS_PER_HOUR;
     var start = 1791972000;

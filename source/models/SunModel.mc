@@ -22,6 +22,14 @@ class SunModel {
     self.midsummerRange = 90.0 - (latitude.abs() - SOLSTICE_DECLINATION).abs() - HORIZON;
   }
 
+  function samePosition(other as SunModel?) as Boolean {
+    return other != null && other.isAt(latitudeDegrees, longitudeDegrees);
+  }
+
+  function isAt(latitude as Float, longitude as Float) as Boolean {
+    return latitudeDegrees == latitude && longitudeDegrees == longitude;
+  }
+
   function location() as Position.Location {
     return new Position.Location({
       :latitude => self.latitudeDegrees,
