@@ -125,8 +125,10 @@ class ForecastPlot {
       if (cloud != null && j < HOURS) {
         var timestamp = hour + j * HOUR_SECONDS;
         var probability = cloud.probabilityAt(timestamp);
-        if (probability != null && probability > 0) {
-          drawRainBar(dc, x, Utils.scaleValue(probability, 100, 42), cloud.amountAt(timestamp), dim);
+        var height = probability == null ? 0 : Utils.scaleValue(probability, 100, 42);
+        var amount = cloud.amountAt(timestamp);
+        if (height > 0 || (amount != null && amount > 0)) {
+          drawRainBar(dc, x, height, amount, dim);
         }
       }
     }
@@ -244,12 +246,15 @@ class ForecastPlot {
     amount as Numeric?,
     dim as Boolean
   ) as Void {
-    if (rain <= 0) {
-      return;
-    }
     var top = HORIZON - rain;
     var light = amount != null && amount < 0.5;
     var heavy = amount != null && amount > 2.0;
+    if (rain == 0) {
+      var dash = light ? 4 : heavy ? 8 : 6;
+      Tide.ink(dc, light ? 0x7CC8E8 : heavy ? 0x2B7FD4 : Tide.RAIN, 1);
+      dc.fillRectangle(x - dash / 2, HORIZON - 4, dash, 2);
+      return;
+    }
 
     if (dim) {
       var aodColor = light ? 0x7CC8E8 : heavy ? 0x2B7FD4 : Tide.RAIN;

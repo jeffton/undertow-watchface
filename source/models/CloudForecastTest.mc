@@ -146,17 +146,20 @@ function testWeatherFormattingAndMissingCurrentHour(logger as Test.Logger) as Bo
 
     var weather = repo.parse(data, start + 1800);
     Test.assert(weather.uvIndex == null);
+    Test.assertEqual("-", weather.temperature);
+    Test.assert(weather.seaTemperature == null);
+    Test.assert(weather.windSpeedValue == null);
+    Test.assert(weather.waveHeight == null);
+    Test.assert(weather.condition == null);
+    Test.assertEqual(85.5, (weather.cloudForecast as CloudForecast).probabilityAt(start + 3600));
+
+    weather = repo.parse(data, start + 3600);
+    Test.assertEqual(10, weather.uvIndex);
     Test.assertEqual("-4°", weather.temperature);
     Test.assertEqual("-1°", weather.seaTemperature);
     Test.assertEqual("12", weather.windSpeed);
     Test.assertEqual(12.4, weather.windSpeedValue);
     Test.assertEqual("1.2", weather.waveHeight);
-    Test.assertEqual("heavy rain", weather.condition);
-
-    weather = repo.parse(data, start + 3600);
-    Test.assertEqual(10, weather.uvIndex);
-    Test.assertEqual("-1°", weather.seaTemperature);
-    Test.assertEqual(12.4, weather.windSpeedValue);
     Test.assertEqual("heavy rain", weather.condition);
 
     weather = repo.parse(data, start + 7200);

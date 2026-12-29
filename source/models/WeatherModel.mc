@@ -7,7 +7,7 @@ class WeatherModel {
   var windSpeedValue as Numeric?;
   var windDirection as Numeric?;
   var condition as String?;
-  var waveHeight as String = "-";
+  var waveHeight as String?;
   var waveDirection as Numeric?;
   var uvIndex as Number?;
   var cloudForecast as CloudForecast?;

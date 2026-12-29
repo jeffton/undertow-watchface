@@ -443,13 +443,15 @@ class UndertowView extends WatchUi.WatchFace {
 
   private function drawWeatherRow(dc as Dc, weather as WeatherModel, daytime as Boolean, y as Number) as Void {
     var sea = weather.seaTemperature;
-    var water = sea == null ? models.minuteModel.altitude : sea;
-    var text = weather.temperature + weather.windSpeed + water + (sea == null ? "" : weather.waveHeight);
+    var height = weather.waveHeight;
+    var marine = sea != null || height != null;
+    var water = sea != null ? sea : marine ? "" : models.minuteModel.altitude;
+    var text = weather.temperature + weather.windSpeed + water + (height == null ? "" : height);
     var weatherIcon = icons.weatherBitmap(weather.condition, daytime);
     var icon = weatherIcon != null;
-    var iconsCount = (icon ? 2 : 1) + (weather.windDirection == null ? 0 : 1) + (sea != null && weather.waveDirection != null ? 1 : 0);
-    var gaps = (sea == null ? 20 : 26) + iconsCount * 24;
-    var font = light != null && sea != null ? largeFont : medFont;
+    var iconsCount = (icon ? 2 : 1) + (weather.windDirection == null ? 0 : 1) + (height != null && weather.waveDirection != null ? 1 : 0);
+    var gaps = (sea != null && height != null ? 26 : 20) + iconsCount * 24;
+    var font = light != null && marine ? largeFont : medFont;
     var textWidth = dc.getTextWidthInPixels(text, font);
     if (textWidth + gaps > (light != null ? 326 : 292)) {
       font = light != null ? medFont : smallFont;
@@ -473,20 +475,22 @@ class UndertowView extends WatchUi.WatchFace {
     Tide.ink(dc, windColor != null ? windColor : Tide.SILVER, 1);
     dc.drawText(x, y, font, weather.windSpeed, LEFT);
     x += dc.getTextWidthInPixels(weather.windSpeed, font) + 12;
-    var seaIcon = icons.sea.get(sea == null ? Rez.Drawables.Mountains : Rez.Drawables.SeaWave);
+    var seaIcon = icons.sea.get(marine ? Rez.Drawables.SeaWave : Rez.Drawables.Mountains);
     dc.drawBitmap(x - 3, y - 12, seaIcon);
     x += 28;
-    Tide.ink(dc, sea == null ? Tide.SILVER : Tide.SEA_HI, 1);
-    dc.drawText(x, y, font, water, LEFT);
-    if (sea != null) {
+    if (water != "") {
+      Tide.ink(dc, marine ? Tide.SEA_HI : Tide.SILVER, 1);
+      dc.drawText(x, y, font, water, LEFT);
       x += dc.getTextWidthInPixels(water, font) + 4;
+    }
+    if (height != null) {
       var wave = weather.waveDirection;
       if (wave != null) {
         Tide.bearing(dc, x + 9, y, wave, Tide.SEA);
         x += 23;
       }
       Tide.ink(dc, Tide.SEA_HI, 1);
-      dc.drawText(x, y, font, weather.waveHeight, LEFT);
+      dc.drawText(x, y, font, height, LEFT);
     }
   }
 

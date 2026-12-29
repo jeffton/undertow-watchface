@@ -38,7 +38,7 @@ class WeatherRepository {
     var firstHour = now - now % CloudForecast.SECONDS_PER_HOUR;
     model.cloudForecast = new CloudForecast(hours);
 
-    var forecast = findNextForecast(hours, firstHour);
+    var forecast = currentForecast(hours, firstHour);
     if (forecast == null) {
       return model;
     }
@@ -68,24 +68,19 @@ class WeatherRepository {
     model.windDirection = getForecastValue(forecast, FORECAST_IDX_WIND_DIRECTION) as Numeric?;
     model.condition = getForecastValue(forecast, FORECAST_IDX_CONDITION) as String?;
 
-    if (forecast[FORECAST_IDX_TIME] == firstHour) {
-      var uvIndex = getForecastValue(forecast, FORECAST_IDX_UV_INDEX) as Numeric?;
-      if (uvIndex != null) {
-        model.uvIndex = Math.round(uvIndex).toNumber();
-      }
+    var uvIndex = getForecastValue(forecast, FORECAST_IDX_UV_INDEX) as Numeric?;
+    if (uvIndex != null) {
+      model.uvIndex = Math.round(uvIndex).toNumber();
     }
 
     return model;
   }
- 
-  private function findNextForecast(hours as Array, firstHour as Number) as Array? {
+
+  private function currentForecast(hours as Array, firstHour as Number) as Array? {
     for (var i = 0; i < hours.size(); i++) {
-      var entry = hours[i];
-      if (entry instanceof Array && entry.size() > FORECAST_IDX_TIME) {
-        var time = entry[FORECAST_IDX_TIME];
-        if (time instanceof Number && firstHour <= time) {
-          return entry;
-        }
+      var entry = hours[i] as Array;
+      if (entry[FORECAST_IDX_TIME] == firstHour) {
+        return entry;
       }
     }
     return null;
