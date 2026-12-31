@@ -313,7 +313,7 @@ def barometer_svg():
 def notif_bubble_svg(mode):
     bubble = (
         "M9.0 3.0 L51.0 3.0 L56.0 8.0 L56.0 31.0 L51.0 36.0 "
-        "L44.0 36.0 L49.2 46.2 L31.5 36.0 "
+        "L28.5 36.0 L13.0 43.2 L16.0 36.0 "
         "L9.0 36.0 L4.0 31.0 L4.0 8.0 Z"
     )
     if mode == "connected":
@@ -341,21 +341,34 @@ def notif_bubble_svg(mode):
 
 
 def phone_offline_svg(aod=False):
+    w_outer = "M2.4 9.0 A16.0 16.0 0 0 1 25.6 9.0 L22.6 12.0 A11.8 11.8 0 0 0 5.4 12.0 Z"
+    w_mid = "M7.2 13.6 A9.4 9.4 0 0 1 20.8 13.6 L18.0 16.4 A5.6 5.6 0 0 0 10.0 16.4 Z"
+    slash = "M4.6 20.4 L22.2 2.8 L24.8 5.4 L7.2 23.0 Z"
     if aod:
-        return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-  <rect x="6.5" y="2.5" width="11.0" height="19.0" rx="2.2" fill="none" stroke="#CFD6DF" stroke-width="1.6"/>
-  <line x1="3.6" y1="20.4" x2="20.4" y2="3.6" stroke="#000000" stroke-width="4.0" stroke-linecap="round"/>
-  <line x1="3.6" y1="20.4" x2="20.4" y2="3.6" stroke="#E58230" stroke-width="2.2" stroke-linecap="round"/>
+        return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 26">
+  <path d="M3.4 9.8 A14.6 14.6 0 0 1 24.6 9.8" fill="none" stroke="#F2EDE2" stroke-width="2.4" stroke-linecap="square"/>
+  <path d="M8.0 14.2 A8.4 8.4 0 0 1 20.0 14.2" fill="none" stroke="#F2EDE2" stroke-width="2.4" stroke-linecap="square"/>
+  <circle cx="14.0" cy="19.2" r="2.6" fill="#F2EDE2"/>
+  <line x1="5.0" y1="21.0" x2="23.6" y2="3.0" stroke="#000000" stroke-width="4.6"/>
+  <line x1="5.0" y1="21.0" x2="23.6" y2="3.0" stroke="#E58230" stroke-width="2.3" stroke-linecap="square"/>
 </svg>"""
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-  <rect x="6.5" y="2.5" width="11.0" height="19.0" rx="2.2" fill="#2A3038" stroke="{INK}" stroke-width="1.6"/>
-  <rect x="7.8" y="4.8" width="8.4" height="13.0" rx="0.8" fill="#5B6572"/>
-  <rect x="8.6" y="5.4" width="3.0" height="11.6" fill="#7D8896" opacity="0.5"/>
-  <rect x="10.2" y="19.0" width="3.6" height="1.2" rx="0.6" fill="#DCE1E6"/>
-  <rect x="6.5" y="2.5" width="11.0" height="19.0" rx="2.2" fill="none" stroke="#DCE1E6" stroke-width="1.4"/>
-  <line x1="3.4" y1="20.6" x2="20.6" y2="3.4" stroke="{INK}" stroke-width="4.6" stroke-linecap="round"/>
-  <line x1="3.4" y1="20.6" x2="20.6" y2="3.4" stroke="#E58230" stroke-width="2.4" stroke-linecap="round"/>
-  <line x1="4.0" y1="19.6" x2="19.6" y2="4.0" stroke="#FFCC78" stroke-width="0.9" stroke-linecap="round"/>
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 26">
+  <g transform="translate(1.8 1.8)">
+    <path d="{w_outer}" fill="#2E3640"/>
+    <path d="{w_mid}" fill="#2E3640"/>
+    <circle cx="14.0" cy="19.2" r="3.2" fill="#2E3640"/>
+  </g>
+  <path d="{w_outer}" fill="#F2EDE2" stroke="{INK}" stroke-width="1.5" stroke-linejoin="miter"/>
+  <path d="M4.4 8.0 A14.6 14.6 0 0 1 23.6 8.0" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
+  <path d="{w_mid}" fill="#E2E7EC" stroke="{INK}" stroke-width="1.5" stroke-linejoin="miter"/>
+  <path d="M8.8 13.0 A8.0 8.0 0 0 1 19.2 13.0" fill="none" stroke="#FFFFFF" stroke-width="1.4"/>
+  <circle cx="14.0" cy="19.2" r="3.2" fill="#F2EDE2" stroke="{INK}" stroke-width="1.5"/>
+  <circle cx="13.2" cy="18.4" r="1.1" fill="#FFFFFF"/>
+  <path d="{slash}" fill="#000000" stroke="#000000" stroke-width="2.4" stroke-linejoin="miter"/>
+  <path d="{slash}" fill="#E58230"/>
+  <polygon points="5.1,20.2 22.0,3.3 22.6,3.9 5.7,20.8" fill="#FFCC78"/>
+  <polygon points="6.9,21.9 23.7,5.1 24.4,5.5 7.3,22.6" fill="#B55514"/>
+  <path d="{slash}" fill="none" stroke="{INK}" stroke-width="1.4" stroke-linejoin="miter"/>
 </svg>"""
 
 
@@ -385,20 +398,20 @@ def shoe_svg():
 
 
 def recovery_dial_svg():
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <circle cx="16.8" cy="17.0" r="13.8" fill="#262C34" stroke="{INK}" stroke-width="1.4"/>
-  <circle cx="15.0" cy="15.0" r="13.8" fill="#7D8793"/>
-  <path d="M5.2 5.2 A13.8 13.8 0 0 0 24.8 24.8 A13.8 13.8 0 0 1 5.2 5.2 Z" fill="#4C5560"/>
-  <path d="M5.6 24.2 A13.8 13.8 0 0 1 24.2 5.6 L22.2 7.6 A11.0 11.0 0 0 0 7.6 22.2 Z" fill="#C7D0DA"/>
-  <circle cx="15.0" cy="15.0" r="13.8" fill="none" stroke="{INK}" stroke-width="1.8"/>
-  <circle cx="15.0" cy="15.0" r="11.8" fill="#141920" stroke="{INK}" stroke-width="1.4"/>
-  <circle cx="15.0" cy="15.0" r="10.2" fill="none" stroke="#242C36" stroke-width="2.6"/>
-  <rect x="14.2" y="2.0" width="1.6" height="2.6" fill="{INK}"/>
-  <polygon points="11.2,9.8 18.8,9.8 16.0,14.8 18.8,20.2 11.2,20.2 14.0,14.8" fill="#28303A" stroke="{INK}" stroke-width="1.2" stroke-linejoin="miter"/>
-  <polygon points="12.4,10.8 17.6,10.8 15.0,14.3" fill="#F2EDE2"/>
-  <polygon points="15.0,15.8 17.6,19.4 12.4,19.4" fill="#F2BA42"/>
-  <line x1="10.6" y1="9.6" x2="19.4" y2="9.6" stroke="#DCE2E8" stroke-width="1.5" stroke-linecap="square"/>
-  <line x1="10.6" y1="20.4" x2="19.4" y2="20.4" stroke="#DCE2E8" stroke-width="1.5" stroke-linecap="square"/>
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
+  <circle cx="19.0" cy="19.2" r="15.8" fill="#2A3038"/>
+  <circle cx="17.0" cy="17.0" r="15.8" fill="#9AA5B2"/>
+  <path d="M5.6 5.6 A15.8 15.8 0 0 0 28.4 28.4 A15.8 15.8 0 0 1 5.6 5.6 Z" fill="#5D6774"/>
+  <path d="M6.0 28.0 A15.8 15.8 0 0 1 28.0 6.0 L25.8 8.2 A12.8 12.8 0 0 0 8.2 25.8 Z" fill="#E6ECF2"/>
+  <circle cx="17.0" cy="17.0" r="15.8" fill="none" stroke="{INK}" stroke-width="1.7"/>
+  <circle cx="17.0" cy="17.0" r="13.6" fill="#181E26" stroke="{INK}" stroke-width="1.3"/>
+  <circle cx="17.0" cy="17.0" r="8.4" fill="#F2EFE7" stroke="{INK}" stroke-width="1.7"/>
+  <path d="M11.1 22.9 A8.4 8.4 0 0 0 22.9 11.1 A8.4 8.4 0 0 1 11.1 22.9 Z" fill="#CFD6DF"/>
+  <polygon points="13.5,12.3 20.5,12.3 18.0,17.0 20.5,21.7 13.5,21.7 16.0,17.0" fill="{INK}"/>
+  <polygon points="14.9,13.2 19.1,13.2 17.0,16.0" fill="#F7F4EC"/>
+  <polygon points="17.0,18.0 19.2,20.8 14.8,20.8" fill="#EDA62E"/>
+  <rect x="12.7" y="11.4" width="8.6" height="1.7" fill="{INK}"/>
+  <rect x="12.7" y="20.9" width="8.6" height="1.7" fill="{INK}"/>
 </svg>"""
 
 
@@ -448,10 +461,10 @@ def main():
     render_svg(notif_bubble_svg("connected"), 60, 48, "notif-bubble.png")
     render_svg(notif_bubble_svg("aod"), 60, 48, "notif-aod.png")
     render_svg(notif_bubble_svg("dnd"), 60, 48, "notif-dnd.png")
-    render_svg(phone_offline_svg(), 24, 24, "phone-offline.png")
-    render_svg(phone_offline_svg(aod=True), 24, 24, "phone-offline-aod.png")
+    render_svg(phone_offline_svg(), 30, 26, "phone-offline.png")
+    render_svg(phone_offline_svg(aod=True), 30, 26, "phone-offline-aod.png")
     render_svg(shoe_svg(), 34, 26, "steps-shoe.png")
-    render_svg(recovery_dial_svg(), 32, 32, "recovery-dial.png")
+    render_svg(recovery_dial_svg(), 36, 36, "recovery-dial.png")
     render_svg(star_goal_svg(), 15, 15, "star-goal.png")
     render_svg(mini_bolt_svg("#9BE8FA", "#4DB4D4"), 25, 32, "bolt-cyan.png")
     render_svg(mini_bolt_svg("#FAD678", "#D98324"), 25, 32, "bolt-amber.png")

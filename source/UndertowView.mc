@@ -98,7 +98,7 @@ class UndertowView extends WatchUi.WatchFace {
       drawActiveFace(dc, event, deferGraph, daytime);
     }
     if (light != null) {
-      drawNotifications(dc, dim, 257, 75, 100, 82);
+      drawNotifications(dc, dim, 257, 75, 96, 82);
       if (!dim) {
         drawSeconds(dc, light.secondsX(models.secondModel), 195);
       }
@@ -156,7 +156,7 @@ class UndertowView extends WatchUi.WatchFace {
     drawSteps(dc, STEP_BAR_X, minute.steps, dim);
     drawBodyBattery(dc, 2 * BODY_CENTER_X - STEP_BAR_X - BODY_BAR_WIDTH, minute.bodyBattery, dim);
     if (minute.recoveryTime > 0) {
-      Training.drawRecoveryDial(dc, 269, 58, minute.recoveryTime, icons, dim);
+      Training.drawRecoveryDial(dc, 269, 57, minute.recoveryTime, icons, dim);
     }
   }
 
@@ -394,7 +394,7 @@ class UndertowView extends WatchUi.WatchFace {
     var second = models.secondModel;
     Tide.ink(dc, Tide.PAPER, 1);
     dc.drawText(BODY_CENTER_X, 89, largeFont, second.heartRate.toString(), MIDDLE);
-    drawNotifications(dc, dim, 300, CLOCK_TOP, 324, 186);
+    drawNotifications(dc, dim, 300, CLOCK_TOP, 328, 179);
     if (second.alarm) {
       dc.drawBitmap(36, 152, icons.alarm.get(Rez.Drawables.Alarm));
     }

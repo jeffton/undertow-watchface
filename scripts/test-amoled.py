@@ -309,35 +309,37 @@ def check_training(before, after, after_aod, behind, triple, quad, cold):
     assert triple.getpixel(prev_pt) == prev_px and triple.getpixel(today_pt) == today_px, "3x rollover lost ring share"
     assert quad.getpixel(prev_pt) == prev_px and quad.getpixel(today_pt) == today_px, "4x rollover lost ring share"
 
-    cx, cy = 269, 58
-    dial_box = (cx - 13, cy - 13, cx + 14, cy + 14)
+    cx, cy = 269, 57
+    dial_box = (cx - 17, cy - 17, cx + 18, cy + 18)
     assert not cold.crop(dial_box).getbbox(), "0h recovery must hide the dial"
+    center_rgb = before.getpixel((cx - 5, cy - 1))
+    assert min(center_rgb) >= 180, f"Expected bright cream recovery center, got {center_rgb}"
     for deg in (45, 135, 225):
         rad = math.radians(deg)
-        px = int(round(cx - 1 + 10 * math.sin(rad)))
-        py = int(round(cy - 1 - 10 * math.cos(rad)))
+        px = int(round(cx - 1 + 11 * math.sin(rad)))
+        py = int(round(cy - 1 - 11 * math.cos(rad)))
         r, g, b = before.getpixel((px, py))
         assert r >= 190 and g >= 130 and b <= 100, f"Expected gold 17h recovery arc at {deg}° ({(px, py)}), got {(r, g, b)}"
     for deg in (45, 135, 225, 315):
         rad = math.radians(deg)
-        px = int(round(cx - 1 + 10 * math.sin(rad)))
-        py = int(round(cy - 1 - 10 * math.cos(rad)))
+        px = int(round(cx - 1 + 11 * math.sin(rad)))
+        py = int(round(cy - 1 - 11 * math.cos(rad)))
         r, g, b = after.getpixel((px, py))
         assert r >= 180 and g <= 110 and b <= 120, f"Expected crimson 96h recovery arc in quadrant {deg}° at {(px, py)}, got {(r, g, b)}"
     for deg in (0, 90, 180, 270):
         rad = math.radians(deg)
-        px = int(round(cx - 1 + 10 * math.sin(rad)))
-        py = int(round(cy - 1 - 10 * math.cos(rad)))
+        px = int(round(cx - 1 + 11 * math.sin(rad)))
+        py = int(round(cy - 1 - 11 * math.cos(rad)))
         assert sum(after.getpixel((px, py))) < 140, f"Expected dark 24h divider tick at {deg}° ({(px, py)}), got {after.getpixel((px, py))}"
     for deg in (45, 135, 225, 315):
         rad = math.radians(deg)
-        px = int(round(cx + 11 * math.sin(rad)))
-        py = int(round(cy - 11 * math.cos(rad)))
+        px = int(round(cx + 12 * math.sin(rad)))
+        py = int(round(cy - 12 * math.cos(rad)))
         assert has_crimson(after_aod, (px - 2, py - 2, px + 3, py + 3)), f"Expected crimson AOD recovery arc at {deg}°"
     for deg in (0, 90, 180, 270):
         rad = math.radians(deg)
-        px = int(round(cx + 11 * math.sin(rad)))
-        py = int(round(cy - 11 * math.cos(rad)))
+        px = int(round(cx + 12 * math.sin(rad)))
+        py = int(round(cy - 12 * math.cos(rad)))
         assert not has_crimson(after_aod, (px - 1, py - 1, px + 2, py + 2)), f"Expected dark AOD 24h divider at {deg}°"
 
 
@@ -349,7 +351,7 @@ def check_circular_bounds(image):
 
 
 def check_body_spacing(image, recovery_visible):
-    for gap in ((70, 78, 83, 102), (152, 80, 171, 103), (221, 80, 239, 103), (312, 80, 326, 100), (235, 50, 251, 67), (285, 50, 295, 67)):
+    for gap in ((70, 78, 83, 102), (152, 80, 171, 103), (221, 80, 239, 103), (312, 80, 326, 100), (235, 50, 251, 67), (287, 50, 295, 67)):
         assert not image.crop(gap).getbbox(), f"Body instrument encroaches on a gap at {gap}"
 
     shoe_box = (98, 100, 136, 128)
@@ -372,12 +374,19 @@ def bright_top(image, box):
     return box[1] + bright[1]
 
 
+def bright_bottom(image, box):
+    bright = image.crop(box).convert("L").point(lambda luma: 255 if luma >= 90 else 0).getbbox()
+    assert bright, (box, "Missing visible shape")
+    return box[1] + bright[3]
+
+
 def check_notifications(day, following, behind, triple, quad, cold):
     bubble_body = (298, 135, 360, 177)
-    bubble_tail = (325, 177, 360, 186)
+    bubble_tail = (305, 177, 328, 183)
     bubble_inner = (314, 147, 344, 166)
-    offline_box = (324, 187, 348, 209)
+    offline_box = (328, 179, 358, 204)
     clock_top_band = (100, 135, 282, 150)
+    clock_bottom_band = (100, 188, 282, 204)
     for name in ("watch-screen.png", "watch-screen-aod.png"):
         day_img, next_img, hidden, dnd_zero, wide, dnd_offline = [
             frame(folder, name) for folder in (day, following, behind, triple, quad, cold)
@@ -386,19 +395,23 @@ def check_notifications(day, following, behind, triple, quad, cold):
             assert abs(bright_top(image, bubble_body) - bright_top(image, clock_top_band)) <= 1, (
                 name, "Bubble must align with the visible clock top"
             )
-            assert image.crop((333, 177, 356, 186)).getbbox(), (name, "Missing bottom-right tail")
-            assert not image.crop((300, 177, 325, 183)).getbbox(), (name, "Unexpected bottom-left tail")
-            assert not image.crop((324, 186, 356, 187)).getbbox(), (name, "Missing gap between bubble and phone")
+            assert image.crop((308, 177, 327, 183)).getbbox(), (name, "Missing bottom-left tail")
+            assert not image.crop((329, 177, 358, 180)).getbbox(), (name, "Missing gap between bubble body and offline icon")
             assert not image.crop((360, 138, 366, 209)).getbbox(), (name, "Missing gap to the outer ring")
         assert not any(hidden.crop(box).getbbox() for box in (bubble_body, bubble_tail)), (
             name, "Notification bubble must be hidden at 0 when not in DND"
         )
         for image in (hidden, wide, dnd_offline):
-            assert has_amber(image, offline_box), (name, "Missing disconnected phone icon below the bubble")
-            assert not image.crop((317, 187, 324, 209)).getbbox(), (name, "Missing gap from the seconds to the phone")
-            assert not image.crop((324, 209, 348, 210)).getbbox(), (name, "Missing gap from the phone to the plot")
+            assert has_amber(image, offline_box), (name, "Missing disconnected signal icon beside the seconds")
+            assert abs(bright_bottom(image, offline_box) - bright_bottom(image, clock_bottom_band)) <= (1 if name == "watch-screen.png" else 3), (
+                name, "Offline icon must bottom-align with the clock",
+                bright_bottom(image, offline_box), bright_bottom(image, clock_bottom_band),
+            )
+            assert not image.crop((322, 186, 328, 204)).getbbox(), (name, "Missing gap from the seconds to the offline icon")
+            assert not image.crop((328, 204, 358, 209)).getbbox(), (name, "Missing gap from the offline icon to the plot")
         for image in (day_img, next_img, dnd_zero):
-            assert not image.crop(offline_box).getbbox(), (name, "Unexpected connected phone icon")
+            assert not image.crop(offline_box).getbbox(), (name, "Unexpected connected offline icon")
+            assert not image.crop((333, 177, 356, 186)).getbbox(), (name, "Unexpected bottom-right tail")
         assert not dnd_zero.crop(bubble_inner).getbbox(), (name, "DND bubble must stay empty")
         for box in (bubble_body, bubble_tail):
             assert not ImageChops.difference(dnd_zero.crop(box), dnd_offline.crop(box)).getbbox(), (
@@ -528,7 +541,7 @@ def check_modes(day, following, behind, triple, quad, cold, wide_thu, low):
         day_img = frame(day, name)
         zero_offline = frame(behind, name)
         quad_img = frame(quad, name)
-        assert not quad_img.crop((284, 178, 317, 183)).getbbox(), (name, "Notification bubble tail encroached on seconds")
+        assert not quad_img.crop((284, 183, 317, 184)).getbbox(), (name, "Notification bubble tail encroached on seconds")
 
         for img, label in ((day_img, "2-digit"), (quad_img, "2-digit-wide-sec"), (zero_offline, "1-digit")):
             assert not img.crop((56, 150, 102, 208)).getbbox(), (name, label, "Clock encroaches on left alarm/battery gap")
@@ -627,7 +640,7 @@ def check_light(work):
                 assert img.crop(box).getbbox(), (name, "Missing date, digits or weather", box)
             for gap in ((0, 0, 390, 70), (0, 124, 390, 128), (0, 212, 390, 228), (0, 259, 390, 276), (0, 313, 390, 390)):
                 assert not img.crop(gap).getbbox(), (name, "Unexpected full-face elements", gap)
-        phone = (100, 82, 124, 106)
+        phone = (96, 82, 126, 108)
         bubble = (257, 75, 317, 125)
         bubble_text = (271, 86, 301, 101)
         assert has_amber(night, phone) and has_amber(offline, phone)

@@ -92,16 +92,17 @@ module Training {
       deg = 360;
     }
     var arcColor = hours > 48 ? Tide.CRIMSON : Tide.SUN;
-    var hiColor = hours > 48 ? 0xFF8898 : Tide.SUN_HI;
+    var hiColor = hours > 48 ? 0xFF8E9E : Tide.SUN_HI;
+    var shadeColor = hours > 48 ? 0x9E1B32 : 0xB86E14;
 
     if (dim) {
-      Tide.ink(dc, Tide.RIM, 1);
-      dc.drawCircle(cx, cy, 14);
+      Tide.ink(dc, Tide.SILVER, 1);
+      dc.drawCircle(cx, cy, 15);
       if (deg > 0) {
-        drawArcAt(dc, cx, cy, 11, 2, arcColor, 90, deg);
+        drawArcAt(dc, cx, cy, 12, 3, arcColor, 90, deg);
       }
       if (days > 1) {
-        drawRecoveryDividers(dc, cx, cy, days, 8.5, 13.0, Graphics.COLOR_BLACK, 3);
+        drawRecoveryDividers(dc, cx, cy, days, 9.0, 14.5, Graphics.COLOR_BLACK, 3);
       }
       Tide.ink(dc, Tide.SILVER, 1);
       dc.fillPolygon([[cx - 4, cy - 5], [cx + 4, cy - 5], [cx, cy]]);
@@ -109,16 +110,35 @@ module Training {
       return;
     }
 
-    dc.drawBitmap(cx - 16, cy - 16, icons.recovery.get(Rez.Drawables.RecoveryDial));
+    dc.drawBitmap(cx - 18, cy - 18, icons.recovery.get(Rez.Drawables.RecoveryDial));
     var dialX = cx - 1;
     var dialY = cy - 1;
     if (deg > 0) {
-      drawArcAt(dc, dialX, dialY, 10, 3, arcColor, 90, deg);
-      drawArcAt(dc, dialX, dialY, 11, 1, hiColor, 90, deg);
+      drawArcAt(dc, dialX, dialY, 11, 5, shadeColor, 90, deg);
+      drawArcAt(dc, dialX, dialY, 11, 4, arcColor, 90, deg);
+      drawArcAt(dc, dialX, dialY, 12, 1, hiColor, 90, deg);
+      if (deg < 360) {
+        drawRecoveryCap(dc, dialX, dialY, 0.0, 8.4, 13.8);
+        drawRecoveryCap(dc, dialX, dialY, deg.toFloat(), 8.4, 13.8);
+      }
     }
     if (days > 1) {
-      drawRecoveryDividers(dc, dialX, dialY, days, 7.8, 12.2, Tide.INK, 2);
+      drawRecoveryDividers(dc, dialX, dialY, days, 8.2, 13.8, Tide.INK, 2);
     }
+    Tide.ink(dc, Tide.INK, 2);
+    dc.drawCircle(dialX, dialY, 8);
+    if (hours > 48) {
+      Tide.ink(dc, Tide.CRIMSON, 1);
+      dc.fillPolygon([[dialX, dialY + 1], [dialX + 2, dialY + 4], [dialX - 2, dialY + 4]]);
+    }
+  }
+
+  function drawRecoveryCap(dc as Dc, cx as Number, cy as Number, cwDeg as Float, r0 as Float, r1 as Float) as Void {
+    var rad = Math.toRadians(cwDeg);
+    var dx = Math.sin(rad);
+    var dy = -Math.cos(rad);
+    Tide.ink(dc, Tide.INK, 2);
+    dc.drawLine(cx + r0 * dx, cy + r0 * dy, cx + r1 * dx, cy + r1 * dy);
   }
 
   function drawRecoveryDividers(
